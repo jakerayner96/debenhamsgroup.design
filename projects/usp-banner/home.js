@@ -113,7 +113,9 @@ window.HOME_LIVE={
 
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const T=o=>[o.fs&&`font-size:${o.fs}px`,o.fw&&`font-weight:${o.fw}`,o.c&&`color:${o.c}`,o.lh&&`line-height:${o.lh}px`,o.tt&&`text-transform:${o.tt}`,o.ls&&`letter-spacing:${o.ls}`,o.bg&&`background:${o.bg}`].filter(Boolean).join(';');
+/* captured weights land on the fascia's two tiers (Jake 30 Nov 2026): under 500 = text tier, 500+ = strong tier */
+const FW=w=>+w>=500?'var(--w-strong)':'var(--w-regular)';
+const T=o=>[o.fs&&`font-size:${o.fs}px`,o.fw&&`font-weight:${FW(o.fw)}`,o.c&&`color:${o.c}`,o.lh&&`line-height:${o.lh}px`,o.tt&&`text-transform:${o.tt}`,o.ls&&`letter-spacing:${o.ls}`,o.bg&&`background:${o.bg}`].filter(Boolean).join(';');
 const A=(href,inner,cls,st)=>`<a href="#"${href?` data-live="${E(href)}"`:''} class="${cls}"${st?` style="${st}"`:''}>${inner}</a>`;
 const box=o=>[o.mt&&`margin-top:${o.mt}px`,o.pt&&`padding-top:${o.pt}px`,o.pb&&`padding-bottom:${o.pb}px`,o.bg&&`background:${o.bg}`].filter(Boolean).join(';');
 /* carousel arrows: left one at its live inset, right one mirrored; top = % of the image row (or px for rails) */
@@ -142,9 +144,9 @@ function card(p,o){
 }
 
 function products(o,Wr){
-  const t=o.tab, head=(o.title?`<div class="hm-hd" style="max-width:${t&&t.row?`calc(100% - ${Wr-t.x}px)`:"none"}"><div style="${T(o.ts)};font-weight:${o.ts.fw}">${E(o.title)}</div>${o.sub?`<div style="${T(o.ss)}">${E(o.sub)}</div>`:''}</div>`:'');
+  const t=o.tab, head=(o.title?`<div class="hm-hd" style="max-width:${t&&t.row?`calc(100% - ${Wr-t.x}px)`:"none"}"><div style="${T(o.ts)};font-weight:${FW(o.ts.fw)}">${E(o.title)}</div>${o.sub?`<div style="${T(o.ss)}">${E(o.sub)}</div>`:''}</div>`:'');
   const chips=t?`<div class="hm-tabs${t.on||t.off?'':' u'}" style="gap:${t.gap}px;${t.row?'':`margin-top:${t.mt}px;padding-left:${t.x-(o.title?o.hx:0)}px`}">${o.tabs.map((x,k)=>
-    `<span style="height:${t.h}px;font-size:${t.fs}px;font-weight:${t.fw[k?1:0]};color:${(k?t.offc:t.onc)||'inherit'};border-radius:${t.br};${t.on||t.off?`background:${(k?t.off:t.on)||'transparent'};border-color:${k?'#e5e5e5':(t.on||'#e5e5e5')}`:''}${!k&&!(t.on||t.off)?';border-bottom-color:#e5e7eb':''}">${E(x)}</span>`).join('')}</div>`:'';
+    `<span style="height:${t.h}px;font-size:${t.fs}px;font-weight:${FW(t.fw[k?1:0])};color:${(k?t.offc:t.onc)||'inherit'};border-radius:${t.br};${t.on||t.off?`background:${(k?t.off:t.on)||'transparent'};border-color:${k?'#e5e5e5':(t.on||'#e5e5e5')}`:''}${!k&&!(t.on||t.off)?';border-bottom-color:#e5e7eb':''}">${E(x)}</span>`).join('')}</div>`:'';
   const hd=t&&t.row?`<div class="hm-hrow" style="padding-left:${o.hx}px">${head}${chips.replace('style="',`style="right:${t.xr}px;`)}</div>`:`<div style="padding-left:${o.title?o.hx:0}px">${head}${chips}</div>`;
   return `<div class="hm-m hm-p" style="${box(o)}">${hd}<div class="hm-row" style="margin-top:${o.cg}px">${o.items.map((p,k)=>card(p,o).replace('class="hm-pc" style="',`class="hm-pc" style="${k===0&&o.pl?`margin-left:${o.pl}px;`:''}`)).join('')}</div>${arrows(o.arrows,Wr,a=>a.y+'px')}</div>`;
 }
