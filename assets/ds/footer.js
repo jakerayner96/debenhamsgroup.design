@@ -11,7 +11,7 @@
    ============================================================ */
 (function (root) {
 const A = (root.DG_ASSET_BASE || '') + 'assets/';
-const PAY = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', maestro: 'Maestro', 'visa-electron': 'Visa Electron', 'apple-pay': 'Apple Pay', payplus: 'Pay+', paypal: 'PayPal', klarna: 'Klarna', clearpay: 'Clearpay', 'google-pay': 'Google Pay' };
+const PAY = { 'revolut-pay': 'Revolut Pay', visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', maestro: 'Maestro', 'visa-electron': 'Visa Electron', 'apple-pay': 'Apple Pay', payplus: 'Pay+', paypal: 'PayPal', klarna: 'Klarna', clearpay: 'Clearpay', 'google-pay': 'Google Pay' };
 const PAY_ALL = ['visa', 'mastercard', 'amex', 'maestro', 'visa-electron', 'apple-pay', 'paypal', 'klarna', 'clearpay', 'google-pay'];
 const PAY_PLUS = ['visa', 'mastercard', 'amex', 'maestro', 'visa-electron', 'apple-pay', 'payplus', 'paypal', 'klarna', 'clearpay', 'google-pay'];
 const SOC = { instagram: ['social-instagram.svg', 'Instagram'], pinterest: ['social-pintrest.svg', 'Pinterest'], facebook: ['social-facebook.svg', 'Facebook'], x: ['social-x.svg', 'X'], youtube: ['you-tube.svg', 'YouTube'], tiktok: ['social-tik-tok.svg', 'TikTok'] };
@@ -65,15 +65,15 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;',
 const chev = '<i class="ftr-chev" aria-hidden="true"></i>';
 function html(slug) {
   const d = F[slug] || fallback(slug);
-  const sister = d.sisters ? SISTERS.filter(([s]) => s !== slug) : [];
-  const social = d.social.length ? `<div class="ftr-blk ftr-soc"><b class="ftr-h4">Follow Us On Social Media</b><div class="ftr-icons">${d.social.map(s => `<a href="#" aria-label="${SOC[s][1]}"><img src="${A}ds/icons/lib/${SOC[s][0]}" alt=""></a>`).join('')}</div></div>` : '';
+  const sister = Array.isArray(d.sisters) ? d.sisters.map(s => SISTERS.concat([['karenmillen', 'Karen Millen']]).find(x => x[0] === s) || [s, s]) : d.sisters ? SISTERS.filter(([s]) => s !== slug) : []; /* d.sisters: true = the group list, or an array of slugs in order (30 Nov) */
+  const social = d.social.length ? `<div class="ftr-blk ftr-soc"><b class="ftr-h4">Follow us on social media</b><div class="ftr-icons">${d.social.map(s => `<a href="#" aria-label="${SOC[s][1]}"><img src="${A}ds/icons/lib/${SOC[s][0]}" alt=""></a>`).join('')}</div></div>` : '';
   const country = d.country ? `<div class="ftr-blk ftr-ctry"><b class="ftr-h4">Country</b><button class="ftr-select" type="button"><img src="${A}ds/icons/flags/united-kingdom.svg" alt=""><span>${esc(d.country)}</span>${chev}</button></div>` : '';
-  const apps = d.apps ? `<div class="ftr-blk ftr-app"><b class="ftr-h4">Download Our App</b><div class="ftr-badges"><a href="#"><img src="${A}ds/icons/apps/google-play.png" alt="Get it on Google Play"></a><a href="#"><img src="${A}ds/icons/apps/app-store.svg" alt="Download on the App Store"></a></div></div>` : '';
+  const apps = d.apps ? `<div class="ftr-blk ftr-app"><b class="ftr-h4">Download our app</b><div class="ftr-badges"><a href="#"><img src="${A}ds/icons/apps/google-play.png" alt="Get it on Google Play"></a><a href="#"><img src="${A}ds/icons/apps/app-store.svg" alt="Download on the App Store"></a></div></div>` : '';
   return `
   <div class="ftr-news"><div class="ftr-in">
     <div class="ftr-copy">${d.news.t ? `<h3>${esc(d.news.t)}</h3>` : ''}<p>${esc(d.news.s)}</p></div>
     <div class="ftr-form"><div class="ftr-sub"><input type="email" placeholder="Please enter your email address" aria-label="Email address"><button class="bd pri" type="button">Subscribe</button></div>
-      <p class="ftr-legal">By submitting your details, you agree to receive marketing communications from ${esc(d.name)} &amp; our <a href="#">family of brands</a> by email. You can unsubscribe at any point. You also consent to the use of your details in accordance with our <a href="#">Privacy Policy.</a></p></div>
+      <p class="ftr-legal">${d.legal ? esc(d.legal) : `By submitting your details, you agree to receive marketing communications from ${esc(d.name)} &amp; our <a href="#">family of brands</a> by email. You can unsubscribe at any point. You also consent to the use of your details in accordance with our <a href="#">Privacy Policy.</a>`}</p></div>
   </div></div>
   <div class="ftr-in ftr-main">
     <nav class="ftr-cols${d.caps ? ' caps' : ''}" aria-label="Footer">${d.cols.map(([h, ls], i) => `<div class="ftr-col"><button class="ftr-h" type="button" aria-expanded="false" aria-controls="ftr-l-${slug}-${i}">${esc(h)}${chev}</button><ul id="ftr-l-${slug}-${i}">${ls.map(l => `<li><a href="#">${esc(l)}</a></li>`).join('')}</ul></div>`).join('')}</nav>
