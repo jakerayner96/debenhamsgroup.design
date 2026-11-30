@@ -2,7 +2,7 @@
 
 **Live:** jakerayner96.github.io/debenhamsgroup.design/projects/ai-generated-badge/
 **Brief:** the deck jakerayner96.github.io/ai-generated-badge/ (25 Aug 2026) — AI generated content labelling. EU AI Act Article 50(4), from 02.08.26 (penalty up to €15M or 3% of turnover); ASA treats a missing label as misleading in the UK. **Legal sign-off required.**
-**Figma:** AI-Generated-Watermark `d0zY0vt8hoz0gq8ycTimxS`: stacking `25-11775`, PLT screens `29-6665` (Home, Search, PLP, PDP)
+**Figma:** AI-Generated-Watermark `d0zY0vt8hoz0gq8ycTimxS`: stacking `25-11775`, PLT screens `29-6665` (Home, Search, PLP, PDP), **all-fascia badge board `352-7399`** (17 fascias × the DS page's four variants: On image, Strip alone, Any image, Localised; DS library instances, fascia = variable mode, overrides where the library drifts from code)
 **Deck:** jakerayner96.github.io/ai-generated-badge/
 
 Standard review shell (review-prototype skill): fascia chips · Desktop/Mobile · width preset · Full page/Fold · Screenshot · Export on top, configuration on the left, resizable frame.
