@@ -19,7 +19,7 @@ const PH = (w, h, deg=160) => `<span style="display:block;width:${w}px;height:${
 
 const CARD = (opts={}) => `<article class="pc${opts.compact?' pc--compact':''}" style="width:${opts.w||200}px">
   <div class="pc-img">${IMG(165,'--brand-light-3','--brand-light-1')}
-    ${opts.fav===false?'':`<div class="pc-actions"><button class="pc-iconbtn${opts.sq?' pc-iconbtn--sq':''}" aria-label="Add to wishlist"><img src="assets/ds/icons/${opts.sq?'bookmark':'heart-16'}.svg" alt=""></button>${opts.qa==='icon'?'<button class="pc-iconbtn" aria-label="Quick add"><img src="assets/ds/icons/quick-add-16.svg" alt=""></button>':''}</div>`}
+    ${opts.fav===false?'':`<div class="pc-actions"><button class="pc-iconbtn${opts.sq?' pc-iconbtn--sq':''}" aria-label="Add to wishlist">${opts.sq?'<img src="assets/ds/icons/lib/icon-bookmark.svg" alt="">':'<img class="wl-heart" src="assets/ds/icons/lib/icons-wishlist.svg" alt=""><img class="wl-bm" src="assets/ds/icons/lib/icon-bookmark.svg" alt="">'}</button>${opts.qa==='icon'?'<button class="pc-iconbtn" aria-label="Quick add"><img src="assets/ds/icons/quick-add-16.svg" alt=""></button>':''}</div>`}
     ${opts.badges?`<div class="pc-badges${opts.ai?' has-ai':''}">${opts.badges}</div>`:''}${opts.ai?'<div class="badge-ai"><b>AI</b> Generated</div>':''}
   </div>
   ${opts.qa==='button'?'<button class="pc-add"><img src="assets/ds/icons/quick-add-24.svg" alt="">Add</button>':''}

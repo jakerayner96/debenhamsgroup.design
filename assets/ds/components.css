@@ -38,6 +38,10 @@ a.bd{text-decoration:none} /* 16 Nov 2026 fix: a link styled as a button never u
 .pc-actions{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .pc-iconbtn{width:32px;height:32px;min-width:32px;border-radius:var(--radius-pill);background:var(--surface-raised);border:none;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-pill);padding:0} /* = Icon Only Button · Small (Figma 3504-281) */
 .pc-iconbtn img{width:16px;height:16px;display:block;object-fit:contain}
+/* Wishlist glyph per fascia (30 Nov 2026, Jake's rule): markup carrying both DS lib icons (.wl-heart + .wl-bm) shows the bookmark on boohooMAN, Karen Millen, The Brand Room and Training Dept, the heart everywhere else */
+.pc-iconbtn .wl-bm{display:none}
+:is([data-brand="boohooman"],[data-brand="karenmillen"],[data-brand="brandroom"],[data-brand="trainingdept"]) .pc-iconbtn .wl-heart{display:none}
+:is([data-brand="boohooman"],[data-brand="karenmillen"],[data-brand="brandroom"],[data-brand="trainingdept"]) .pc-iconbtn .wl-bm{display:block}
 .pc-iconbtn:focus-visible{outline:var(--border-w-focus) solid var(--border-focus);outline-offset:2px}
 .pc-iconbtn--sq{border-radius:var(--radius-default)} /* boohooMAN / KM / Brand Room run square wishlist buttons */
 .pc-iconbtn--chip{width:24px;height:24px;min-width:24px;border-radius:var(--radius-default);background:var(--badge-bg);box-shadow:none;backdrop-filter:blur(2px)} /* chip follows brand radius: 4px MAN/Deb-side, square PLT/Brand Room (Figma 3-574) */
