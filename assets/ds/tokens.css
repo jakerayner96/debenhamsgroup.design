@@ -530,3 +530,19 @@
 [data-brand="boohooman"],[data-brand="warehouse"],[data-brand="brandroom"],[data-brand="coast"],[data-brand="principles"]{--wl-tile-bg:var(--neutral);--wl-chip-on:var(--light-4)}
 [data-brand="plt"]{--wl-brand:none;--wl-name-case:uppercase}
 [data-brand="warehouse"]{--wl-brand:none}
+
+/* ---- Type weights per font (Jake 30 Nov 2026, confirmed on Figma DS 🔠 TYPOGRAPHY "Live type styles, all fascias" 14618:31) ----
+   The last word on --w-regular / --w-mid / --w-strong / --w-head / --w-btn. Every fascia runs TWO weights: a text tier (--w-regular: body,
+   inputs, captions) and a strong tier (--w-strong: CTAs, headers, emphasis, tabs). --w-mid and --w-btn follow the strong tier.
+   Fascias on the same typeface always share the same pair:
+   Geologica       Light 300 / SemiBold 600   Debenhams, Debenhams Outlet, Oasis
+   Montserrat      Regular 400 / SemiBold 600 boohoo, boohooMAN, Burton, Misspap (no Light: too light)
+   Roboto          Regular 400 / Medium 500   PLT, Warehouse, Coast (no Light)
+   Jost            Regular 400 / SemiBold 600 Karen Millen (no Light)
+   Urbanist, Public Sans, Hanken Grotesk, Archivo  Light 300 / SemiBold 600  Wallis, Dorothy Perkins, DSGN Studio, Training Dept, The Brand Room
+   Lato            Light 300 / Bold 700       Principles (web Lato has no SemiBold) */
+:root,[data-brand="debenhams"],[data-brand="debenhamsoutlet"],[data-brand="oasis"],
+[data-brand="wallis"],[data-brand="dorothyperkins"],[data-brand="dsgnstudio"],[data-brand="trainingdept"],[data-brand="brandroom"]{--w-regular:300;--w-mid:600;--w-strong:600;--w-head:600;--w-btn:600}
+[data-brand="boohoo"],[data-brand="boohooman"],[data-brand="burton"],[data-brand="misspap"],[data-brand="karenmillen"]{--w-regular:400;--w-mid:600;--w-strong:600;--w-head:600;--w-btn:600}
+[data-brand="plt"],[data-brand="warehouse"],[data-brand="coast"]{--w-regular:400;--w-mid:500;--w-strong:500;--w-head:500;--w-btn:500}
+[data-brand="principles"]{--w-regular:300;--w-mid:700;--w-strong:700;--w-head:700;--w-btn:700}

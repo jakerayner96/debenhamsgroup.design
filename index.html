@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Debenhams Group Design System"><meta property="og:description" content="Tokens, components, page templates and brand guidelines for every Debenhams Group fascia."><meta property="og:url" content="https://jakerayner96.github.io/debenhamsgroup.design/"><meta property="og:image" content="https://jakerayner96.github.io/debenhamsgroup.design/assets/brands/og-thumbnail.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://jakerayner96.github.io/debenhamsgroup.design/assets/brands/og-thumbnail.png?v=2"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Debenhams Group Design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geologica:slnt,wght,CRSV,SHRP@-12..0,100..900,0..1,0..100&family=Antonio:wght@700&family=Archivo:wght@300..800&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;700&family=Jost:wght@400;600&family=Hanken+Grotesk:wght@400;500;700&family=Urbanist:wght@400;500;600;700&family=Lato:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geologica:slnt,wght,CRSV,SHRP@-12..0,100..900,0..1,0..100&family=Antonio:wght@700&family=Archivo:wght@300..800&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;600&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Urbanist:wght@300;400;500;600;700&family=Lato:wght@300;400;700&family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ds/tokens.css">
 <link rel="stylesheet" href="assets/ds/components.css">
 <style>
@@ -833,7 +833,7 @@ body.sbm .hdrbtns{display:none}
   <section class="page" id="type" data-crumb="System / Foundations / Typography">
     <div class="kick">system / foundations <b>· rendering <span class="bn">Debenhams</span></b></div>
     <h1>Typography</h1>
-    <p class="lede">One role set, every fascia. Sizes are identical across brands — only font family and weight change with the mode. Fixed per-breakpoint sizes (no fluid clamp for v1), line-height mirrors Figma AUTO, letter-spacing defaults to 0.</p>
+    <p class="lede">One role set, every fascia. Sizes are identical across brands — only font family and weight change with the mode. Every fascia runs <b>two weights</b>: a text tier (body, inputs, captions) and a strong tier (CTAs, headers, emphasis, tabs), and fascias on the same typeface share the same pair: Geologica Light + SemiBold, Montserrat Regular + SemiBold, Roboto Regular + Medium, Jost Regular + SemiBold (Figma: Typography, Live type styles, all fascias). Fixed per-breakpoint sizes (no fluid clamp for v1), line-height mirrors Figma AUTO, letter-spacing defaults to 0.</p>
     <div class="demo">
       <div class="hd"><i></i><i></i><i></i><span>canvas — type specimen</span><span class="bn">Debenhams</span></div>
       <div class="canvas specimen">
@@ -855,20 +855,20 @@ body.sbm .hdrbtns{display:none}
       <div class="tk"><i style="background:var(--panel-2)"></i><code>heading-md</code><code>16 / 20 · strong</code><span class="role">Subsection titles</span></div>
       <div class="tk"><i style="background:var(--panel-2)"></i><code>heading-sm</code><code>16 / 16 · strong</code><span class="role">Card titles — matches existing "Header 1"</span></div>
       <div class="tk"><i style="background:var(--panel-2)"></i><code>heading-xs</code><code>14 / 14 · strong</code><span class="role">Inline section labels — matches "Header 2"</span></div>
-      <div class="tk"><i style="background:var(--panel-2)"></i><code>body-lg</code><code>16 / 16 · regular</code><span class="role">Long-form body</span></div>
-      <div class="tk"><i style="background:var(--panel-2)"></i><code>body-md</code><code>14 / 14 · regular</code><span class="role">Default body — matches "Body M"</span></div>
+      <div class="tk"><i style="background:var(--panel-2)"></i><code>body-lg</code><code>16 / 16 · text</code><span class="role">Long-form body</span></div>
+      <div class="tk"><i style="background:var(--panel-2)"></i><code>body-md</code><code>14 / 14 · text</code><span class="role">Default body — matches "Body M"</span></div>
       <div class="tk"><i style="background:var(--panel-2)"></i><code>body-md-strong</code><code>14 / 14 · strong</code><span class="role">Emphasis</span></div>
-      <div class="tk"><i style="background:var(--panel-2)"></i><code>body-sm</code><code>12 / 12 · regular</code><span class="role">Compact body</span></div>
-      <div class="tk"><i style="background:var(--panel-2)"></i><code>caption</code><code>12 / 12 · regular</code><span class="role">Captions, T&amp;Cs, legal</span></div>
-      <div class="tk"><i style="background:var(--panel-2)"></i><code>micro</code><code>10 / 10 · regular</code><span class="role">Smallest legal labels</span></div>
+      <div class="tk"><i style="background:var(--panel-2)"></i><code>body-sm</code><code>12 / 12 · text</code><span class="role">Compact body</span></div>
+      <div class="tk"><i style="background:var(--panel-2)"></i><code>caption</code><code>12 / 12 · text</code><span class="role">Captions, T&amp;Cs, legal</span></div>
+      <div class="tk"><i style="background:var(--panel-2)"></i><code>micro</code><code>10 / 10 · text</code><span class="role">Smallest legal labels</span></div>
     </div>
     <h2>Size primitives</h2>
     <p style="font-family:var(--mono);font-size:12px;color:var(--ink-2)">10 · 12 · 14 · 16 · 20 · 24 · 28 · 32 · 36 · 40 · 48</p>
     <h2>Per-fascia resolution <code>all fascias · live from each mode, as the Button renders</code></h2>
     <div class="props" id="typeFascias">
-      <div class="pr6 pr h"><span>Fascia</span><span>Font</span><span>Regular</span><span>Strong</span><span>Button</span><span>CTA case</span></div>
+      <div class="pr5 pr h"><span>Fascia</span><span>Font</span><span>Text</span><span>Strong</span><span>Button</span></div>
     </div>
-    <p>Every row is read live from that fascia's <code>data-brand</code> mode in <code>tokens.css</code> — the font and button weight / case are what the DS Button (<code>.bd</code>) computes, so this table always matches the Button page. Sizes stay the same for every fascia; if a fascia's font ever demands a size shift, it becomes a brand-mode override at the role layer — the default is consistency.</p>
+    <p>Every row is read live from that fascia's <code>data-brand</code> mode in <code>tokens.css</code> — the font and button weight are what the DS Button (<code>.bd</code>) computes. One weight pair per typeface (<code>tokens.css</code>, Type weights per font): fascias on the same font share the same weights, as the Figma Text Styles row (13557:10586), so this table always matches the Button page. Sizes stay the same for every fascia; if a fascia's font ever demands a size shift, it becomes a brand-mode override at the role layer — the default is consistency.</p>
   </section>
 
   <!-- SPACING -->
@@ -1675,7 +1675,7 @@ window.DG_FASCIAS=FASCIAS;
     probe.innerHTML=`<div data-brand="${sl}"><button class="bd pri">Add to bag</button></div>`;
     const m=probe.firstChild,cs=getComputedStyle(m),bc=getComputedStyle(m.firstChild);
     const fam=bc.fontFamily,font=fam.split(',')[0].replace(/['"]/g,'').trim();
-    return `<div class="pr6 pr"><code>${sl}</code><span class="ff" style="font-family:${fam.replace(/"/g,"'")};font-weight:${cs.getPropertyValue('--w-strong').trim()}" title="${nm}">${font}</span><span>${wt(cs.getPropertyValue('--w-regular'))}</span><span>${wt(cs.getPropertyValue('--w-strong'))}</span><span>${wt(bc.fontWeight)}</span><span>${CASE[bc.textTransform]||bc.textTransform}</span></div>`}).join(''));
+    return `<div class="pr5 pr"><code>${sl}</code><span class="ff" style="font-family:${fam.replace(/"/g,"'")};font-weight:${cs.getPropertyValue('--w-strong').trim()}" title="${nm}">${font}</span><span style="font-family:${fam.replace(/"/g,"'")};font-weight:${cs.getPropertyValue('--w-regular').trim()}">${wt(cs.getPropertyValue('--w-regular'))}</span><span style="font-family:${fam.replace(/"/g,"'")};font-weight:${cs.getPropertyValue('--w-strong').trim()}">${wt(cs.getPropertyValue('--w-strong'))}</span><span>${wt(bc.fontWeight)}</span></div>`}).join(''));
   probe.remove();
 })();
 /* a wrapping flex row can't shrink-wrap in CSS, so after layout each playground is sized to its rightmost item (+ canvas padding) */
