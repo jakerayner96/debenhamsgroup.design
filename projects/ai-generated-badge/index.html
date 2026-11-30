@@ -84,6 +84,8 @@ body.fold .device{height:calc(var(--k) * 874px);border-radius:calc(var(--k) * 44
 body.fold .device .sb,body.fold .device .tb,body.fold .device .home{display:flex}
 body.fold .device .chin{display:block;flex:none;height:calc(var(--k) * 82px);background:#FFF}
 body.fold .device iframe{box-shadow:none}
+/* App: the page draws its own glass status row (DS .app-top) and tab bar — no Safari bar, no shell status row */
+body.app.fold .device .sb,body.app.fold .device .tb,body.app.fold .device .chin{display:none}
 .device .sb{height:calc(var(--k) * 62px);flex:none;background:#FFF;position:relative;align-items:center;justify-content:space-between;padding:0 calc(var(--k) * 30px) 0 calc(var(--k) * 48px);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif}
 .device .sb .time{font-size:calc(var(--k) * 17px);font-weight:600;color:#000;letter-spacing:-.02em;width:calc(var(--k) * 54px)}
 .device .sb .island{position:absolute;left:50%;top:calc(var(--k) * 11px);transform:translateX(-50%);width:calc(var(--k) * 124px);height:calc(var(--k) * 36px);background:#000;border-radius:99px}
@@ -129,7 +131,7 @@ body.fold .device iframe{box-shadow:none}
   <div class="mid">
     <span class="chips" id="brands"></span>
     <span class="div"></span>
-    <span class="seg" id="dev"><button data-w="0">Desktop</button><button data-w="390" class="on">Mobile</button></span>
+    <span class="seg" id="dev"><button data-w="0">Desktop</button><button data-w="390" class="on">Mobile</button><button data-w="app">App</button></span>
     <select id="preset" aria-label="Width preset" title="Exact width — or drag the handle on the preview">
       <option value="390" selected>390</option><option value="402">402</option><option value="440">440</option><option value="768">768</option><option value="1024">1024</option><option value="1280">1280</option><option value="1440">1440</option><option value="0">Fit</option>
     </select>
@@ -173,7 +175,7 @@ const P={
   page:'page.html',
   brands:[['plt','PLT'],['boohoo','boohoo'],['boohooman','boohooMAN'],['karenmillen','Karen Millen'],['debenhams','Debenhams'],['warehouse','Warehouse'],['brandroom','Brand Room']],
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com'},
-  files:['page.html','search.html','README.md','../../assets/ds/ai-strip.js','../../assets/ds/i18n.js'],
+  files:['page.html','search.html','README.md','../../assets/ds/ai-strip.js','../../assets/ds/app-chrome.js','../../assets/ds/i18n.js'],
   store:'proto-ai-badge',
   initial:b=>({which:'some',lang:'en',badges:true,view:'2',tiles:false}),
 };
@@ -186,6 +188,8 @@ function renderPanel(host,S,update){
   host.innerHTML=`<h1>AI Generated badge</h1><p class="intro">The DS AI Generated strip (<b>.badge-ai</b>, live text) on every AI image a shopper meets before add to bag: home, search, PLP, PDP. From the deck <a href="https://jakerayner96.github.io/ai-generated-badge/" target="_blank" rel="noopener">AI generated content labelling</a> (EU AI Act Art. 50(4), live 02.08.26 · ASA covers the UK).</p>
   <div class="card"><h3>Page <small>${bn}</small></h3>${PAGES.map(([v,l])=>`<button class="opt${k===v?' on':''}" data-page="${v}"><span class="r"></span><span class="t"><b>${l}</b><span>${esc(SOURCE[v])}</span></span></button>`).join('')}
     <p class="rules" style="margin-top:8px">Every page is the design system’s own page or built from DS components only.</p></div>
+  <div class="card"><h3>Device <small>${S.app?'App':(S.w&&S.w<600)?'Mobile web':'Desktop'}</small></h3><p>Desktop, Mobile and App are in the top bar. Every page works on all three, on every fascia.</p>
+    ${S.app?`<p style="margin-top:8px">App = the same DS page at 390 in the native app, in iOS Liquid Glass. The web header, category nav, breadcrumb and footer go. The USP strip stays. ${k==='home'?'App Home Header: logo, glass search, AI, inbox, account.':k==='pdp'?'Back and share bar in flow; the sticky Add to bag rides above the tab bar.':'Titled nav bar: back, the page title'+(k==='plp'?', filter.':'.')} Glass tab bar at the foot${b==='plt'?' (PLT labelled bar)':['boohooman','karenmillen','brandroom'].includes(b)?' (wishlist = bookmark)':''}.</p><p class="rules" style="margin-top:8px">The strip is identical in the app: same live text, same --ai-h, same badge lift.</p>`:''}</div>
   <div class="card"><h3>AI images <small>image-level flag</small></h3>
     <div class="f"><span>Which images are AI</span>${seg('which',c.which,[['some','Some'],['all','All'],['none','None']])}<small>${c.which==='some'?'A fixed scatter of flagged images. Only flagged images carry the strip.':c.which==='all'?'Every image is flagged.':'No image is flagged: no strip anywhere.'}</small></div>
     ${bag?'<p class="warn">Bag, mini bag and checkout never show the strip: after add to bag it would be about 7px and illegible. Not in scope, legal sign-off required.</p>':''}</div>
@@ -223,28 +227,30 @@ function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);if(S
   S.app=q.get('app')==='1';if(q.has('w'))S.w=+q.get('w')||0;S.fold=q.get('fold')==='1';S.ver=q.get('ver')||'live';
   let d={};try{d=JSON.parse(q.get('s')||'{}')}catch(e){}S.by[S.brand]=Object.assign(P.initial(S.brand),d)})();
 const $=s=>document.querySelector(s),frame=$('#frame'),stage=$('#stage'),win=$('#win'),preset=$('#preset');
-const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,page:S.page,w:S.w,fold:S.fold,by:S.by}))}catch(e){}};
+const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,page:S.page,w:S.w,fold:S.fold,app:!!S.app,by:S.by}))}catch(e){}};
 /* the page gets the brand, page and this fascia's settings */
-const state=()=>Object.assign({brand:S.brand,page:S.page},S.cfg);
-const src=()=>P.page+'?s='+encodeURIComponent(JSON.stringify(state()))+'&_='+Date.now();
+const state=(o)=>Object.assign({brand:S.brand,page:S.page,app:!!S.app},S.cfg,o||{});
+const src=(o)=>P.page+'?s='+encodeURIComponent(JSON.stringify(state(o)))+'&_='+Date.now();
 function update(){save();try{frame.contentWindow.postMessage({protoSet:state()},'*')}catch(e){frame.src=src()}}
 function panel(){renderPanel($('#cfgpanel'),S,()=>{update()})}
 function apply(){
   if(matchMedia('(max-width:760px)').matches){frame.style.width='100%';win.style.width='100%';return}
+  if(S.app)S.w=390;document.body.classList.toggle('app',!!S.app);
   const avail=stage.clientWidth-16,w=Math.min(S.w||avail,avail);
   frame.style.width=w+'px';win.style.width=(w+16)+'px';
   const mobile=w<600;document.body.classList.toggle('fold',S.fold&&mobile);document.documentElement.style.setProperty('--k',(w/390).toFixed(4));
   document.querySelectorAll('#fold button').forEach(b=>{b.classList.toggle('on',(+b.dataset.f===1)===(S.fold&&mobile));b.disabled=!mobile});
   $('#urltxt').textContent=P.domains[S.brand]||'';$('#sizebox').textContent=Math.round(w)+'px';
-  document.querySelectorAll('#dev button').forEach(b=>b.classList.toggle('on',(b.dataset.w==='390'&&w<600)||(b.dataset.w==='0'&&w>=600)));
+  document.querySelectorAll('#dev button').forEach(b=>b.classList.toggle('on',S.app?b.dataset.w==='app':((b.dataset.w==='390'&&w<600)||(b.dataset.w==='0'&&w>=600))));preset.disabled=!!S.app;
+  $('#urltxt').textContent=S.app?'':P.domains[S.brand]||'';
 }
 function brands(){['#brands','#brands-m'].forEach(id=>{$(id).innerHTML=P.brands.map(([v,n])=>`<button class="chip${S.brand===v?' on':''}" data-b="${v}">${n}</button>`).join('');
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>setBrand(b.dataset.b))})}
 function setBrand(b){S.brand=b;history.replaceState(null,'','?brand='+b);$('#ttl').textContent=P.title+' · '+(P.brands.find(x=>x[0]===b)||[0,b])[1];brands();panel();save();frame.src=src();apply()}
-document.querySelectorAll('#dev button').forEach(b=>b.onclick=()=>{S.w=+b.dataset.w;preset.value=String(S.w);save();apply()});
+document.querySelectorAll('#dev button').forEach(b=>b.onclick=()=>{const a=b.dataset.w==='app';S.w=a?390:+b.dataset.w;preset.value=String(S.w);if(a!==!!S.app){S.app=a;update()}panel();save();apply()});
 preset.onchange=()=>{S.w=+preset.value;save();apply()};
 document.querySelectorAll('#fold button').forEach(b=>b.onclick=()=>{S.fold=b.dataset.f==='1';save();apply()});
-$('#hr').addEventListener('pointerdown',e=>{e.preventDefault();document.body.classList.add('dragging');const sx=e.clientX,sw=frame.offsetWidth;
+$('#hr').addEventListener('pointerdown',e=>{if(S.app)return;e.preventDefault();document.body.classList.add('dragging');const sx=e.clientX,sw=frame.offsetWidth;
   const move=ev=>{S.w=Math.max(320,sw+(ev.clientX-sx));preset.value='0';apply()};
   const up=()=>{document.body.classList.remove('dragging');removeEventListener('pointermove',move);removeEventListener('pointerup',up);save()};
   addEventListener('pointermove',move);addEventListener('pointerup',up)});
@@ -255,14 +261,14 @@ setBrand(S.brand);
 
 /* ---------- Export: one zip — full-page 390 + 1440 PNGs, config.json, the page code ---------- */
 const status=$('#status'),exp=$('#exp'),exptxt=$('#exptxt');
-function loadFrame(w){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:900px;border:0`;f.src=src();$('#hidden').appendChild(f);
+function loadFrame(w,o){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:900px;border:0`;f.src=src(o);$('#hidden').appendChild(f);
   const t=setTimeout(()=>rej(new Error('page did not answer protoReady')),20000);
   const onMsg=e=>{if(e.source!==f.contentWindow||!e.data)return;
-    if(e.data.protoReady){f.contentWindow.postMessage({protoSet:state(),exporting:true},'*');setTimeout(()=>f.contentWindow.postMessage({protoPing:1},'*'),400)}
+    if(e.data.protoReady){f.contentWindow.postMessage({protoSet:state(o),exporting:true},'*');setTimeout(()=>f.contentWindow.postMessage({protoPing:1},'*'),400)}
     if(e.data.protoPong){clearTimeout(t);removeEventListener('message',onMsg);f.style.height=(e.data.h+20)+'px';setTimeout(()=>res(f),700)}};
   addEventListener('message',onMsg)})}
 /* page.html embeds the real page — capture that document (html2canvas leaves iframes blank) */
-async function shot(w){const f=await loadFrame(w),win=f.contentWindow,doc=(win.EXPORT_DOC&&win.EXPORT_DOC())||f.contentDocument,h=Math.max(doc.documentElement.scrollHeight,doc.body?doc.body.scrollHeight:0);
+async function shot(w,o){const f=await loadFrame(w,o),win=f.contentWindow,doc=(win.EXPORT_DOC&&win.EXPORT_DOC())||f.contentDocument,h=Math.max(doc.documentElement.scrollHeight,doc.body?doc.body.scrollHeight:0);
   /* capture inside the embedded page's own realm: html2canvas's clone takes its base URL from the calling script's document, so a call started
      here would resolve the page's relative images / stylesheets against this shell. iw.Function + iw.setTimeout make the page the caller.
      The canvas belongs to that page, so its bytes come out before the frame is removed. */
@@ -273,16 +279,17 @@ async function shot(w){const f=await loadFrame(w),win=f.contentWindow,doc=(win.E
 const stamp=()=>new Date().toISOString().slice(0,16).replace('T','-').replace(':','');
 async function doExport(){const btns=[$('#exportbtn'),$('#exportbtn2')];btns.forEach(b=>b.disabled=true);exp.hidden=false;
   try{const name=`${P.name}-${S.page}-${S.brand}-${stamp()}`;
-    exptxt.textContent='Rendering mobile (390) full page…';const m=await shot(390);
-    exptxt.textContent='Rendering desktop (1440) full page…';const d=await shot(1440);
+    exptxt.textContent='Rendering mobile (390) full page…';const m=await shot(390,{app:false});
+    exptxt.textContent='Rendering app (390) full page…';const ap=await shot(390,{app:true});
+    exptxt.textContent='Rendering desktop (1440) full page…';const d=await shot(1440,{app:false});
     exptxt.textContent='Packaging…';const zip=new JSZip(),root=zip.folder(name);
-    root.file(`${name}-mobile-390.png`,m);root.file(`${name}-desktop-1440.png`,d);
+    root.file(`${name}-mobile-390.png`,m);root.file(`${name}-app-390.png`,ap);root.file(`${name}-desktop-1440.png`,d);
     root.file('config.json',JSON.stringify(Object.assign(state(),{exportedAt:new Date().toISOString()}),null,2));
     for(const f of P.files){try{const r=await fetch(f);if(r.ok)root.file(f.split("/").pop(),await r.blob())}catch(e){}}
-    root.file('README.txt',`${P.title} — ${S.brand}\nExported ${new Date().toISOString()}\n\n${name}-mobile-390.png / -desktop-1440.png = full-page designs at this configuration.\nconfig.json = the decision record. Open ${P.page} over HTTP with ?s=<config.json> to reproduce it.\n`);
+    root.file('README.txt',`${P.title} — ${S.brand}\nExported ${new Date().toISOString()}\n\n${name}-mobile-390.png / -app-390.png / -desktop-1440.png = full-page designs at this configuration (web mobile, native app, desktop).\nconfig.json = the decision record. Open ${P.page} over HTTP with ?s=<config.json> to reproduce it.\n`);
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
-    status.textContent='Exported ✓ zip (390 + 1440 PNGs)';
+    status.textContent='Exported ✓ zip (mobile 390, app 390, desktop 1440 PNGs)';
   }catch(err){console.error(err);status.textContent='Export failed: '+err.message}
   finally{btns.forEach(b=>b.disabled=false);exp.hidden=true;setTimeout(()=>status.textContent='',8000)}}
 $('#exportbtn').onclick=doExport;$('#exportbtn2').onclick=doExport;

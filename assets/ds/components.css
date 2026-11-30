@@ -1819,6 +1819,31 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
   background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
 .app-top .nav img{width:24px;height:24px}
 .app-top .nav button[aria-label=Back] img{width:22px;height:22px;margin-left:-1px}
+/* Dynamic Island in the status row (.isl, 125 × 37, 14 from the top: Figma App / Status Bar 14315:4649) — draw it when the page is the whole screen (no device frame round it) */
+.app-top .sb{position:relative}.app-top .sb .isl{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:125px;height:37px;border-radius:18.5px;background:#000}
+.app-top.app-top--flow .sb,.app-top.app-top--home .sb{height:62px;padding:0 33px 0 52px}
+/* App Home Header (.app-top--home · Figma App / Home Header · Chrome=iOS 14317:4790, 30 Nov 2026, AI Generated badge prototype): in flow, white.
+   Status 62 · logo row 48, the fascia mark centred (.app-logo, 104 wide, height follows) · search row, gap 2 (8px), 16 sides: a glass search capsule
+   (.app-sbox, 48 high, search icon 15, placeholder 16 Light, camera 18 right) then 48 glass circles (.app-gbtn): AI (the AI icon in the fascia's
+   AI colour), inbox (+ black count badge 17, 10px), account. Glass/Surface = --glass-* plus the 0 8 18 black-ish 14% drop. 8 below. */
+.app-top.app-top--home{position:relative;height:auto;padding-bottom:8px;background:var(--surface-page,#FFF);display:flex;flex-direction:column;gap:8px}
+.app-top--home .app-logo{height:48px;display:flex;align-items:center;justify-content:center}
+.app-top--home .app-logo img{width:104px;max-height:22px;height:auto;object-fit:contain;display:block}
+.app-top--home .app-srow{display:flex;align-items:center;gap:8px;padding:0 16px}
+.app-sbox,.app-gbtn{background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 8px 18px rgba(22,19,20,.14);box-sizing:border-box;border-radius:999px}
+.app-sbox{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:9px;padding:0 17px;font:var(--w-regular) 16px/1 var(--font-family-base);color:var(--text-secondary);text-align:left;cursor:text}
+.app-sbox span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-sbox img{width:15px;height:15px;flex:none}.app-sbox img:last-child{width:18px;height:18px}
+.app-gbtn{position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0;cursor:pointer}
+.app-gbtn img{width:28px;height:28px;display:block}
+.app-gbtn .ai-icon{width:22px;height:22px;color:var(--ai-glass-a,var(--ai-icon-a,var(--ai-fg)));--ai-icon-bg:linear-gradient(107deg,var(--ai-glass-a,var(--ai-icon-a,var(--ai-fg))) 0%,var(--ai-glass-b,var(--ai-icon-b,var(--ai-fg))) 100%);--ai-icon-mask:url("icons/ai.svg") center/contain no-repeat}
+.app-gbtn .cnt{position:absolute;left:25px;top:7px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#000;color:#FFF;font:var(--w-regular) 10px/17px var(--font-family-base);text-align:center}
+/* Titled nav bar (.app-top--title · Figma App / Nav Bar, iOS Glass, title types): in flow, status 62 + nav 48: back circle left, the page title
+   centred (SF 17 semibold, one line), an optional action circle right (share, filter); an empty <i></i> keeps the title centred when there is none */
+.app-top.app-top--title{position:relative;height:auto;padding-bottom:8px;background:var(--surface-page,#FFF)}
+.app-top--title .nav{height:48px;display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+.app-top--title .nav .ttl{display:block;font-size:17px;font-weight:600;line-height:22px;color:#000;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-top--title .nav i{width:44px}
 
 /* PDP buy buttons (.pdp-ctas) — every PDP: Add to bag, then PayPal, then Apple Pay, stacked full width, gap 2 (8px). Order is fixed (Jake, 16 Oct 2026).
    PayPal carries the "Checkout" label (.pp-co, 20px #2C2E2F) after the wordmark, as live. Promoted from the Shopping agent PDP. */

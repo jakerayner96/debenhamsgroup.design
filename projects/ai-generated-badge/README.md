@@ -2,9 +2,19 @@
 
 **Live:** jakerayner96.github.io/debenhamsgroup.design/projects/ai-generated-badge/
 **Brief:** the deck jakerayner96.github.io/ai-generated-badge/ (25 Aug 2026) — AI generated content labelling. EU AI Act Article 50(4), from 02.08.26 (penalty up to €15M or 3% of turnover); ASA treats a missing label as misleading in the UK. **Legal sign-off required.**
-**Figma:** AI-Generated-Watermark `d0zY0vt8hoz0gq8ycTimxS` · stacking `25-11775`
+**Figma:** AI-Generated-Watermark `d0zY0vt8hoz0gq8ycTimxS`: stacking `25-11775`, PLT screens `29-6665` (Home, Search, PLP, PDP)
+**Deck:** jakerayner96.github.io/ai-generated-badge/
 
 Standard review shell (review-prototype skill): fascia chips · Desktop/Mobile · width preset · Full page/Fold · Screenshot · Export on top, configuration on the left, resizable frame.
+
+## Devices (30 Nov 2026)
+Desktop, Mobile and **App** in the top bar, every page, every fascia (`app=1` in the URL). App = the same DS page at 390 inside the native app, iOS Liquid Glass, from the DS app chrome drop-in `assets/ds/app-chrome.js`:
+- Web header bar, category nav, breadcrumb and footer go; the USP strip stays (as the Core PDP app, Figma 11:1470).
+- Home: **App Home Header** (`.app-top--home`, Figma App / Home Header 14317:4790): logo, glass search, AI, inbox, account.
+- Search, Bag: **titled nav bar** (`.app-top--title`). PLP, PDP: back + share in flow (`.app-top--flow`); the PLP draws its own title and Sort & Filter.
+- Glass tab bar (`.app-tabbar`; PLT labelled; bookmark on boohooMAN, Karen Millen, The Brand Room). None on the PDP: the sticky Add to bag is the foot.
+- The strip is identical in the app: same live text, same `--ai-h`, same badge lift.
+Export = mobile-390 + **app-390** + desktop-1440 full-page PNGs.
 
 ## Pages (DS only)
 `page.html` embeds each DS page and adds the DS strip (`.badge-ai`) to every image the shell flags as AI:

@@ -1611,6 +1611,7 @@ presets: [require('@designsystem-debenhamsgroup/tokens/tailwind-preset')]</div>
 <script src="assets/ds/toast.js"></script>
 <script src="assets/ds/carousel.js"></script><script src="assets/ds/quickadd.js"></script>
 <script src="assets/ds/ai-strip.js"></script>
+<script src="assets/ds/app-chrome.js"></script>
 <script src="assets/ds/catalogue.js"></script>
 <script src="assets/ds/figma-lib.js"></script>
 <script src="assets/ds/palette.js"></script>
@@ -1844,7 +1845,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
     {n:'KM Premier colours',d:'2026-10-21T16:00',st:'open',u:GH+'debenhamsgroup.design/projects/km-premier-colours/',r:RP+'debenhamsgroup.design/tree/main/projects/km-premier-colours',k:'karen millen km premier membership box deliver+ deliver plus seel pdp colours colour background text black clash add to bag blush keyline orange accent options prototype'},
     {n:'Brand Room sign-up popup',f:'https://www.figma.com/design/NRsu568JGzwCDq4egvkUbn/The-Brand-Room?node-id=780-116608',d:'2026-10-21T15:00',st:'open',u:GH+'debenhamsgroup.design/projects/brandroom-signup/',r:RP+'debenhamsgroup.design/tree/main/projects/brandroom-signup',k:'brand room sign up signup popup pop-up newsletter email sms capture marketing modal weblayer bloomreach exponea lightbox flat image join no thanks prototype'},
     {n:'PDP delivery grid',f:'https://www.figma.com/design/PIh1ikzvYNH1FR4arKJbe4/Gifting?node-id=209-294935',d:'2026-10-16T13:00',st:'open',u:GH+'debenhamsgroup.design/projects/delivery-grid/',r:RP+'debenhamsgroup.design/tree/main/projects/delivery-grid',k:'delivery grid delivery methods pdp fastest cheapest click and collect home delivery northern ireland ni bulky surcharge premier unlimited modal see more delivery options app web prototype'},
-    {n:'AI Generated Badge · prototype',f:'https://www.figma.com/design/d0zY0vt8hoz0gq8ycTimxS/AI-Generated-Watermark?node-id=25-11775',d:'2026-10-26T17:45',st:'open',u:GH+'debenhamsgroup.design/projects/ai-generated-badge/',r:RP+'debenhamsgroup.design/tree/main/projects/ai-generated-badge',k:'ai generated badge strip label watermark eu ai act article 50 asa home search plp pdp bag badge stacking localisation alt text in situ prototype'},
+    {n:'AI Generated Badge · prototype',f:'https://www.figma.com/design/d0zY0vt8hoz0gq8ycTimxS/AI-Generated-Watermark?node-id=29-6665',d:'2026-11-30T17:00',dk:GH+'ai-generated-badge/',st:'open',u:GH+'debenhamsgroup.design/projects/ai-generated-badge/',r:RP+'debenhamsgroup.design/tree/main/projects/ai-generated-badge',k:'ai generated badge strip label watermark eu ai act article 50 asa home search plp pdp bag badge stacking localisation alt text in situ prototype'},
     {n:'Taggstar',f:'https://www.figma.com/design/00YKWCHwTarfwWZ1HayFUI/Taggstar?node-id=3483-23105',d:'2026-10-16T10:30',st:'open',u:GH+'debenhamsgroup.design/projects/taggstar/',r:RP+'debenhamsgroup.design/tree/main/projects/taggstar',k:'taggstar social proof selling fast trending in demand popular best seller sold viewed added to bag plp pdp bag basket icon background in situ prototype'},
     {n:'Unlimited Content Page',d:'2026-10-12T11:30',st:'open',u:GH+'debenhamsgroup.design/projects/membership-landing/',r:RP+'debenhamsgroup.design/tree/main/projects/membership-landing',k:'membership landing page unlimited unlimited+ premier premier club royalty delivery subscription free delivery calculator receipt'},
     {n:'Sign in',f:'https://www.figma.com/design/P2RiX62irafEZQjyLRhRx7/Social-Login?node-id=112-6838',d:'2026-10-12T11:00',st:'open',u:GH+'debenhamsgroup.design/projects/sign-in/',r:RP+'debenhamsgroup.design/tree/main/projects/sign-in',k:'sign in login log in magic link email me a sign in link password passwordless security social apple google facebook klarna create account account'},
@@ -1880,7 +1881,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
   const ext=(u,t)=>`class="ext" href="${u}" target="_blank" rel="noopener" title="${t}"`;
   const sbLink=x=>x.u?`<a ${ext(x.u,'Opens in a new tab')}><span class="ic">▸</span>${x.n}</a>`
     :x.pg?`<a href="#${x.pg}">${x.n}</a>`:`<a ${ext(x.r,'Opens the repo in a new tab')}><span class="ic">▸</span>${x.n}</a>`;
-  const card=x=>`<div class="launch"><b>${x.n}</b>${x.d?`<span class="lt">Latest Version · ${fd(x.d)}</span>`:`<span class="lt">${x.st}</span>`}${x.ds?`<p class="ld">${x.ds}</p>`:''}<div class="lk">${x.u?`<a class="bd pri sm" href="${x.u}" target="_blank" rel="noopener">Prototype ↗</a>`:x.pg?`<a class="bd pri sm" href="#${x.pg}">Open →</a>`:'<span class="nolive">no live build</span>'}${x.f?`<a class="lnk" href="${x.f}" target="_blank" rel="noopener">Figma ↗</a>`:(P.includes(x)?'<span class="nolive">no Figma file yet</span>':'')}${x.r?`<a class="lnk" href="${x.r}" target="_blank" rel="noopener">repo ↗</a>`:''}${x.u&&x.pg?`<a class="lnk" href="#${x.pg}">record →</a>`:''}</div></div>`;
+  const card=x=>`<div class="launch"><b>${x.n}</b>${x.d?`<span class="lt">Latest Version · ${fd(x.d)}</span>`:`<span class="lt">${x.st}</span>`}${x.ds?`<p class="ld">${x.ds}</p>`:''}<div class="lk">${x.u?`<a class="bd pri sm" href="${x.u}" target="_blank" rel="noopener">${x.st==='deck'?'Deck':'Prototype'} ↗</a>${x.dk?`<a class="lnk" href="${x.dk}" target="_blank" rel="noopener">Deck ↗</a>`:''}`:x.pg?`<a class="bd pri sm" href="#${x.pg}">Open →</a>`:'<span class="nolive">no live build</span>'}${x.f?`<a class="lnk" href="${x.f}" target="_blank" rel="noopener">Figma ↗</a>`:(P.includes(x)?'<span class="nolive">no Figma file yet</span>':'')}${x.r?`<a class="lnk" href="${x.r}" target="_blank" rel="noopener">repo ↗</a>`:''}${x.u&&x.pg?`<a class="lnk" href="#${x.pg}">record →</a>`:''}</div></div>`;
   const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
 
   put('sbTools',T.map(sbLink).join('')+'<a href="#tools">All Planning and Tools</a>');
@@ -1888,7 +1889,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
     +'<span class="sub">More fascias</span>'+F.filter(f=>!CORE.includes(f[0])).map(([sl,nm])=>`<a href="#b-${sl}">${nm}</a>`).join('')+'<span class="sub">The Brand Room</span><a href="#br-brands">Brand list</a><a href="#b-brandroom">Brand page</a><a href="#brands">All brands</a>');
   /* home: the six most recently worked-on projects as a table */
   const tlink=(u,t)=>u?`<a class="tl" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`:'<span class="tl none">—</span>';
-  const row=x=>`<div class="tr"><span class="nm">${x.n}</span><span class="d">${fd(x.d)}</span>${tlink(x.u||x.r,x.u?'Prototype':'Repo')}${tlink(x.f,'Figma')}</div>`;
+  const row=x=>`<div class="tr"><span class="nm">${x.n}</span><span class="d">${fd(x.d)}</span>${tlink(x.u||x.r,x.u?(x.st==='deck'?'Deck':'Prototype'):'Repo')}${tlink(x.f,'Figma')}</div>`;
   /* Projects: file manager. Folders (create, rename, delete, collapse, drag projects in), rename a project, type, search, sort, group.
      Your folders, names and "Opened" times live in this browser (localStorage); the defaults below are the starting layout. */
   const OK='dg-proj-opened',FK='dg-proj-fs',UK='dg-proj-ui';
@@ -1932,7 +1933,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
       <span class="pnm"><b class="pname">${esc(nm(x))}</b>${opened[x.n]?`<small>Opened ${ago(opened[x.n])}</small>`:''}${ui.group!=='folder'?`<small>${esc(folderName(folderOf(x)))}</small>`:''}</span>
       <span class="pmeta">${typeOf(x)}</span>
       <span class="pmeta">${x.d?fd(x.d):''}</span>
-      <span class="plinks">${x.u?lk(x.u,'Prototype ↗',1):x.pg?lk('#'+x.pg,'Open →'):lk()}${lk(x.f,'Figma ↗',1)}${lk(x.r,'Repo ↗',1)}</span>
+      <span class="plinks">${x.u?lk(x.u,(x.st==='deck'?'Deck':'Prototype')+' ↗',1):x.pg?lk('#'+x.pg,'Open →'):lk()}${lk(x.dk,'Deck ↗',1)}${lk(x.f,'Figma ↗',1)}${lk(x.r,'Repo ↗',1)}</span>
       <button class="pibtn pmore" aria-label="Rename or move ${esc(nm(x))}" aria-haspopup="menu">${ico('icons-more')}</button></div>`;
   const phead='<div class="prow-i phead"><span>Project</span><span>Type</span><span>Updated</span><span>Links</span><span></span></div>';
   const MOUNTS=['projGrid','homeProjects'].map(id=>document.getElementById(id)).filter(Boolean);

@@ -1,0 +1,36 @@
+/* DG Group Design System — app chrome drop-in (30 Nov 2026, AI Generated badge prototype). iOS Liquid Glass, as the App Master Prototype.
+   Markup for the DS app components, so no page hand-builds them:
+     DG_appTop('home',  {brand, search, inbox})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790)
+     DG_appTop('title', {title, action})          → .app-top.app-top--title  back + centred title + optional action (share | filter)
+     DG_appTop('flow',  {})                       → .app-top.app-top--flow   back + share, in flow (Core PDP app, Figma 11:1470)
+     DG_appTop('float', {})                       → .app-top                 back + share floating over a full-bleed gallery
+     DG_appTabbar(brand, sel)                     → .app-tabbar (PLT: .app-tabbar--plt). sel = home | shop | bag | wishlist | account | discover
+   Options: base = path to the repo root ('' when the page has <base href> at the root), island = draw the Dynamic Island (default true).
+   Rules: wishlist is the bookmark on boohooMAN, Karen Millen and The Brand Room. PLT has no Account tab. Nav icons are DS lib icons (1pt). */
+(function(root){
+  const BOOKMARK=['boohooman','karenmillen','brandroom','trainingdept'];
+  const NAME={debenhams:'Debenhams',boohoo:'boohoo',boohooman:'boohooMAN',plt:'PrettyLittleThing',karenmillen:'Karen Millen',warehouse:'Warehouse',brandroom:'The Brand Room'};
+  const SB=isl=>`<div class="sb"><span>9:41</span>${isl?'<i class="isl" aria-hidden="true"></i>':''}<span class="sys"><svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4 7a5.8 5.8 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1" fill="#000" stroke="none"/></svg><svg width="28" height="13" viewBox="0 0 28 13"><rect x=".5" y=".5" width="24" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2" fill="#000"/><path d="M26 4.5v4a2 2 0 0 0 0-4z" fill="#000" fill-opacity=".4"/></svg></span></div>`;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  root.DG_appTop=(type='flow',o={})=>{
+    const A=(o.base??'')+'assets/',L=A+'ds/icons/lib/',isl=o.island!==false;
+    const btn=(n,ic)=>`<button aria-label="${n}"><img src="${L}${ic}.svg" alt=""></button>`;
+    if(type==='home'){const b=o.brand||'debenhams';
+      return `<div class="app-top app-top--home" data-app-top>${SB(isl)}<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`
+        +`<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
+        +`<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>`
+        +`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`
+        +`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button></div></div>`}
+    if(type==='title'){const act=o.action==='filter'?btn('Filter','icons-filter'):o.action==='share'?btn('Share','icons-share'):'<i></i>';
+      return `<div class="app-top app-top--title" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span class="ttl">${esc(o.title||'')}</span>${act}</div></div>`}
+    return `<div class="app-top${type==='flow'?' app-top--flow':''}" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span>${btn('Share','icons-share')}</span></div></div>`;
+  };
+  root.DG_appTabbar=(brand='debenhams',sel='home',o={})=>{
+    const I=(o.base??'')+'assets/ds/icons/app/';
+    if(brand==='plt'){const T=[['home','plt-tab-home','Home'],['shop','plt-tab-shop','Shop'],['discover','plt-tab-discover','Discover'],['wishlist','plt-tab-wishlist','Wishlist'],['bag','plt-tab-bag','Bag']];
+      return `<div class="app-tabbar app-tabbar--plt" data-app-tabbar><div class="tabs">${T.map(([k,ic,l])=>`<button class="tab${k===sel?' on':''}"><img src="${I}${ic}.svg" alt=""><span>${l}</span></button>`).join('')}</div></div>`}
+    const fav=BOOKMARK.includes(brand)?'tab-bookmark':'tab-wishlist';
+    const T=[['home','tab-home'],['shop','tab-menusearch'],['bag','tab-bag'],['wishlist',fav],['account','tab-account']];
+    return `<div class="app-tabbar" data-app-tabbar><div class="tabs">${T.map(([k,ic])=>`<button class="tab${k===sel?' on':''}" aria-label="${k}"><img src="${I}${ic}.svg" alt=""></button>`).join('')}</div></div>`;
+  };
+})(typeof window!=='undefined'?window:globalThis);

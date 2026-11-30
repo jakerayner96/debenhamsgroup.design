@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;background:#FFF;overflow:hidden}
 <iframe class="emb" id="emb" title="Page"></iframe>
 <script src="assets/ds/usp-live.js"></script>
 <script src="assets/ds/ai-strip.js"></script>
+<script src="assets/ds/app-chrome.js"></script>
 <script src="assets/ds/i18n-copy.js"></script>
 <script src="assets/ds/i18n.js"></script>
 <script src="projects/plp-alignment/data.js"></script>
@@ -24,8 +25,8 @@ html,body{margin:0;height:100%;background:#FFF;overflow:hidden}
 /* ---- page contract with the shell (review-prototype) ----
    in:  ?s=<json state>  ·  {protoSet:state, exporting?}  ·  {protoPing:1}
    out: {protoReady:1} once loaded  ·  {protoPong:1,h} in reply to a ping (h = the embedded page's full height)
-   state: {brand, page:'home'|'search'|'plp'|'pdp'|'bag', which:'some'|'all'|'none', lang, badges, view:'2'|'3', tiles} */
-let S={brand:'debenhams',page:'plp',which:'some',lang:'en',badges:true,view:'2',tiles:false},EXPORTING=false;
+   state: {brand, page:'home'|'search'|'plp'|'pdp'|'bag', which:'some'|'all'|'none', lang, badges, view:'2'|'3', tiles, app:bool} */
+let S={brand:'debenhams',page:'plp',which:'some',lang:'en',badges:true,view:'2',tiles:false,app:false},EXPORTING=false;
 try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}  // URLSearchParams already decodes
 
 /* one translatable string, never an image asset (deck slide 03) — the DS copy table, assets/ds/ai-strip.js */
@@ -82,12 +83,36 @@ function injectHome(d){
   [...d.querySelectorAll('.hm-pc > img')].forEach((img,i)=>{if(isAI(i))wrap(img)});
   if(S.tiles)[...d.querySelectorAll('.hm-t > img')].filter(i=>!i.classList.contains('rd')).forEach((img,i)=>{if(isAI(i))wrap(img)});
 }
+/* App view (S.app): the same DS page at 390 inside the native app. The web chrome goes (header bar, category nav, breadcrumb, footer); the USP strip
+   stays, as on the Core PDP app (Figma 11:1470). The DS app chrome comes in from assets/ds/app-chrome.js: Home = App Home Header, Search / Bag =
+   titled nav bar, PLP / PDP = the in-flow back + share bar; the glass tab bar floats at the foot, except on the PDP, where the sticky Add to bag is the foot (Core PDP app). */
+const ROOT=new URL('./',document.baseURI).href;   /* absolute repo root: the embedded pages sit in different folders */
+const APP_TOP={home:()=>DG_appTop('home',{brand:S.brand,inbox:1,base:ROOT}),search:()=>DG_appTop('title',{title:'Search',base:ROOT}),
+  plp:()=>DG_appTop('flow',{base:ROOT}),   /* the PLP draws its own title and Sort & Filter: back + share only, no repeat */
+  pdp:()=>DG_appTop('flow',{base:ROOT}),bag:()=>DG_appTop('title',{title:'Bag',base:ROOT})};
+const APP_TAB={home:'home',search:'shop',plp:'shop',pdp:null,bag:'bag'};
+function appChrome(d){
+  d.querySelectorAll('[data-app-top],[data-app-tabbar]').forEach(n=>n.remove());
+  let st=d.getElementById('app-x');
+  if(!S.app){if(st)st.remove();return}
+  if(!st){st=d.createElement('style');st.id='app-x';d.head.appendChild(st)}
+  st.textContent=`.hd-bar,.hd-nav,nav.bc,.pgfoot,body>footer,#app>footer,.ftr,.ft{display:none!important}
+    .hd{border:0!important;box-shadow:none!important}
+    ${APP_TAB[S.page]?'body{padding-bottom:84px!important}':''}
+    [data-app-tabbar]{position:fixed!important;left:0;right:0;bottom:0;z-index:60}`;
+  d.body.insertAdjacentHTML('afterbegin',(APP_TOP[S.page]||APP_TOP.plp)(d));
+  if(APP_TAB[S.page])d.body.insertAdjacentHTML('beforeend',DG_appTabbar(S.brand,APP_TAB[S.page],{base:ROOT}));
+}
 function inject(){const d=D();if(!d||!d.body)return;
   if(obs)obs.disconnect();
   if(!d.getElementById('ai-x')){const st=d.createElement('style');st.id='ai-x';d.head.appendChild(st)}
   d.getElementById('ai-x').textContent=EXPORTING?'html,body{overflow:visible!important}':'';
   d.querySelectorAll('.badge-ai[data-ai],[data-ai-b]').forEach(n=>{if(!n.classList.contains('ai-wrap'))n.remove()});unwrapAll(d);
   d.querySelectorAll('img[data-alt0]').forEach(unalt);
+  appChrome(d);
+  /* export: html2canvas can't paint CSS masks (the AI icon, PLP / rail arrows) — the DS export-masks drop-in swaps them while html.exporting */
+  d.documentElement.classList.toggle('exporting',EXPORTING);
+  if(EXPORTING&&!d.defaultView.DG_exportMasks&&!d.getElementById('xm-js')){const sc=d.createElement('script');sc.id='xm-js';sc.src=ROOT+'assets/ds/export-masks.js';d.head.appendChild(sc)}
   if(S.page==='plp'||S.page==='search')cards(d);
   else if(S.page==='home')injectHome(d);
   /* PDP: the template draws it (S.ai) · Bag: never — after add to bag the strip would be ~7px (not in scope, legal sign-off) */
@@ -97,7 +122,7 @@ function inject(){const d=D();if(!d||!d.body)return;
 /* the embedded pages re-render themselves (resize, their own state) — put the strip back when they do */
 function watch(d){if(S.page==='pdp'||S.page==='bag')return;let t;obs=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{
     const sig=S.which+S.lang+S.badges,cs=[...d.querySelectorAll('article.pc')];
-    if(cs.some(c=>c.dataset.aiDone!==sig)||(S.page==='home'&&d.querySelector('.hm')&&!d.querySelector('.hm-p')&&!d.getElementById('ai-reccs')))inject();
+    if((S.app&&!d.querySelector('[data-app-top]'))||cs.some(c=>c.dataset.aiDone!==sig)||(S.page==='home'&&d.querySelector('.hm')&&!d.querySelector('.hm-p')&&!d.getElementById('ai-reccs')))inject();
   },120)});
   obs.observe(d.body,{childList:true,subtree:true})}
 
