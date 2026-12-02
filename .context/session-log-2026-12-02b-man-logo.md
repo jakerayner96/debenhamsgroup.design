@@ -19,3 +19,8 @@ Still the old wordmark: header logo (mediahub dbz_prod_boohoomens-logo-blk-tsp, 
 ## Open
 - Figma footer Device=Desktop has a pasted Debenhams logo frame (640:2293), not a Logos instance.
 - Not done: favicons, og image, emails, app splash.
+
+## Later the same day: one logo component (Jake: "should just be one logo component in the design system, used in all these screens")
+- Old Logos Brand=BOOHOOMAN (black 9891:2810, white 9891:21220) removed; the 32 Packaging instances were re-pointed to Brand=MAN first.
+- A nested instance cannot be resized, so each host component got its own MAN variant holding the one logo at the right size: Checkout Header 14635:4630 / 14635:4642, Footer 14635:6053 / 14635:6266, App / Home Header 14635:5696 / 14635:5725 (existing variants renamed with Brand=Debenhams / Fascia=Group).
+- Designs file: Jake deleted the local slot stand-ins; the local logo components section is removed too. The screens must be rebuilt from the MAN variants once the library is published (unpublished components cannot be imported).
