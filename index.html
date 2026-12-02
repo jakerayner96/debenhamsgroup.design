@@ -589,6 +589,7 @@ p code,.lede code{font-family:var(--mono);font-size:.85em;background:var(--wash)
 
 .flaggrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.flaggrid .icotile img{width:32px;height:23px;filter:none;opacity:1;border-radius:2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}.flaggrid .icotile code{font-family:var(--sans);font-size:11px;word-break:normal}
 .kd img[src$="debenhamsgroup-stacked.svg"],.kl img[src$="debenhamsgroup-stacked.svg"]{height:64px}
+.kprev img[src*="boohooman-essentials"]{height:24px}.kprev img[src*="boohooman-goingout"],.kprev img[src*="boohooman-split"]{height:40px}
 /* sidebar: each group heading sticks to the top while its items scroll under it */
 .grp>button{position:sticky;top:calc(var(--shead,12px) - 12px);z-index:2;margin:0 -24px;padding:10px 24px;width:calc(100% + 48px);background:none}
 /* items fade out as they reach the stuck heading: --cut is set on scroll (where the heading's bottom falls inside the list) */
@@ -2111,6 +2112,8 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
       <div class="krow"><span>Colours</span>${C2.map(([v,l])=>`<span class="msw"><i style="background:var(${v})"></i>${l} <code data-v="${v}"></code></span>`).join('')}</div>
       <div class="krow"><span>Checkout</span><span style="background:#FFF;padding:8px 12px;border-radius:4px;display:inline-flex">${window.DG_DPLUS_CO_LOGOS||''}</span></div>
       <div class="krow"><span>Assets</span>${a?`<a class="kbtn" href="${a}" download>Lockup <small>SVG</small></a>`:''}${b&&b!==a?`<a class="kbtn" href="${b}" download>Checkout lockup <small>SVG</small></a>`:''}<a class="kbtn" href="#c-deliver-plus">Component →</a></div></div></div>`};
+  /* extra logos per fascia, shown under the main logo on its brand page: [file, name, use, mono] */
+  const LOGO_VARS={boohooman:[['boohooman-essentials','Essentials','The round lowercase man with a full stop. Banked 2 Dec 2026 for the menu work, not in use yet.',1],['boohooman-goingout','Going Out','The script Man. Banked 2 Dec 2026 for the menu work, not in use yet.',1],['boohooman-split','Split MAN','The cut capitals, still the live apple-touch icon. Banked 2 Dec 2026, not in use in the DS.',1]]};
   F.forEach(([sl,nm],i)=>{const has=HAS.includes(sl);
     const g=(GUIDES[sl]||[]).map(([t,u,sz])=>`<a class="kbtn" href="${u}" target="_blank" rel="noopener">${t} <small>PDF · ${sz}</small></a>`).join('');
     const prev=has?`<span class="kd"><img src="assets/brands/${sl}.svg" alt=""></span><span class="kl"><img src="assets/brands/${sl}.svg" alt=""></span>`:`<span class="kd none">Logo artwork to come</span>`;
@@ -2123,7 +2126,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
       <div class="meta bmeta" data-brand="${sl}"><span>mode <b><code>data-brand="${sl}"</code></b></span><span>font <b data-v="--font-family-base"></b></span><span>radius <b data-v="--radius-default"></b></span><span>action <b data-v="--surface-action"></b></span></div>
       <p class="openrow"><a class="bd pri sm" href="#gallery">See ${nm} across the components →</a></p>
       <h2>Logo <code>self-serve · black or white · SVG or PNG</code></h2>
-      <div class="kit"><div class="kprev">${prev}</div><div class="kbody"><div class="krow"><span>Download</span>${dl}</div></div></div>
+      <div class="kit"><div class="kprev">${prev}</div><div class="kbody"><div class="krow"><span>Download</span>${dl}</div></div></div>${(LOGO_VARS[sl]||[]).length?`<h2>Other logos <code>banked for later work, not in the header yet</code></h2><div class="kits">${LOGO_VARS[sl].map(glKit).join('')}</div>`:''}
       <h2>Guidelines</h2>
       <div class="krow">${g||'<em>Not on file yet.</em>'}</div>
       <h2 id="sub-${sl}">Sub-brands <code>memberships · Deliver+</code></h2>
