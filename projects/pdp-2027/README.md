@@ -1,0 +1,46 @@
+# PDP 2027 concepts
+
+First design concepts for the group PDP redesign, built from the stakeholder interview report (13 findings) and the benchmarking FigJam.
+
+- Live: https://jakerayner96.github.io/debenhamsgroup.design/projects/pdp-2027/
+- Report: https://jakerayner96.github.io/PDP-Redesign-2027/report/
+- Benchmarks (FigJam): ghKg7BeYymOZySxl5P1EdD, section PDP
+- Old concept this replaces: Figma A3W48ozKw2E8LCbBKwxxym, node 374:71119 (PDP master concept, Home, responsive)
+- Started 2 Dec 2026
+
+## The brief (Jake, 2 Dec)
+
+A full-width image container on the left of the screen with no margins, the info on the right edge, the two moving against each other as the page scrolls (John Lewis style). The same order on desktop and mobile. Real product images and data from the live sites. Different pages for Fashion, Home and Beauty.
+
+## What is in it
+
+| Piece | Where it comes from |
+|---|---|
+| Header, USP banners, breadcrumb, PDP title, price, colour swatches, size selector, Add to bag, payment buttons, delivery grid, membership box, Deliver+, BNPL, At a Glance, accordion, product carousel, footer | DS components, unchanged |
+| `.c27-*` layout and new pieces (full-bleed gallery, info rail, promo slot, fact lines, key facts, option chips, purchase options, slide-out panel, editorial block, services band, routine set, reviews summary) | Local to this project until decided, then they move into the DS |
+
+Page order, the same on desktop and mobile: gallery, decide (title, price, one promo slot, options, add to bag, delivery, returns), product info, Goes well with this, editorial, services, reviews, More like this.
+
+### By product type (Debenhams)
+
+- **Fashion**: imagery first, colour, size, add to bag, shop the look.
+- **Home**: size, material, arrival date and returns as four facts above add to bag; room shots full bleed with white bands trimmed; protection plan as an add-on; finance line.
+- **Beauty**: shade, Makeup Advisor and Virtual Try On, one-off or Subscribe and Save, the routine as the set, reviews summary.
+
+### Panel options
+
+Gallery on desktop (two-up grid, hero then two-up, single stack, pinned), gallery on mobile (full width, peek), delivery (one line or the DS grid), express payment (one row, stacked, off), services (band, in the rail, Deliver+ at checkout only, off), product info (closed accordions or slide-out panels), editorial block.
+
+## Data
+
+`data.js`: nine products scraped from the live sites on 2 Dec 2026 (each has its `url`). Images in `img/<key>/`, 1400 wide from mediahub. Anything under `concept` is a design assumption, not live data (boohooMAN fit and range chips).
+
+## Findings each piece answers
+
+01 clutter (decide zone first, services in one band), 02 different products (three layouts), 03 bigger imagery (full-bleed gallery), 04 premium (editorial block, hero gallery on Karen Millen), 05 size and fit (range and fit chips), 06 delivery and promotions (one line each, one promo slot, accordions closed), 07 services (band, or checkout only), 08 outfits (Goes well with this), 09 zones by job (Goes well with this, More like this), 11 social proof (reviews summary higher).
+
+## Open
+
+- Pinned gallery crops landscape home shots at full screen height.
+- Karen Millen, boohooMAN, boohoo and PLT have no live arrival date in the scrape, so they use the DS one-line delivery row.
+- App view not built yet.

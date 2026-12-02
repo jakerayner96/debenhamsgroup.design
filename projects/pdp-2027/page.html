@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="debenhams">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>PDP 2027 concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;500;600&family=Archivo:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/components.css">
+<style>
+/* PDP 2027 concepts (2 Dec 2026). DS components for everything the DS has (header, USP, breadcrumb, PDP title, price, swatches, size selector, buttons,
+   payment buttons, delivery grid, membership box, Deliver+, BNPL, At a Glance, accordion, product carousel, footer).
+   .c27-* = the concept's own layout and new pieces, local until Jake decides; then they move into components.css + catalogue.js.
+   Order is the same on desktop and mobile: gallery, decide (title, price, options, add to bag, delivery, returns), product info,
+   goes well with this, editorial, services, reviews, more like this. Source: PDP redesign stakeholder report, findings 01 to 13. */
+*{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
+body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased;font-weight:var(--w-regular)}
+button{font:inherit;color:inherit}
+.c27{display:flex;flex-direction:column}
+.c27-rail{display:flex;flex-direction:column;gap:var(--gap-4);padding:var(--gap-4) var(--gap-4) var(--gap-8)}
+.c27-rail .bd{width:100%}
+/* gallery: mobile = full-bleed swipe, one image per screen width */
+.c27-gal{position:relative;background:var(--surface-media,#F5F5F5)}
+.c27-slides{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:2px}
+.c27-slides::-webkit-scrollbar{display:none}
+.c27-tile{position:relative;aspect-ratio:var(--c27-ratio,2/3);scroll-snap-align:start;overflow:hidden;background:#FFF;border:0;padding:0;display:block;width:100%;cursor:zoom-in}
+.c27-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.c27-tile.fit img{object-fit:contain}
+.c27-gal[data-m=peek] .c27-slides{grid-auto-columns:86%}
+@media(max-width:1023px){.c27-gal[data-t=home] .c27-tile{aspect-ratio:4/3!important}}
+.c27-count{position:absolute;left:var(--gap-3);bottom:var(--gap-3);background:rgba(255,255,255,.92);font-size:12px;line-height:1;padding:6px 10px;border-radius:var(--radius-pill,99px);pointer-events:none}
+.c27-tags{position:absolute;left:var(--gap-3);top:var(--gap-3);display:flex;gap:4px;z-index:2}
+.c27-tags span{background:var(--surface-page);font-size:12px;line-height:1;padding:6px 8px;font-weight:var(--w-strong)}
+.c27-thumbs{display:none}
+/* zones under the hero */
+.c27-zone{padding:var(--gap-8) var(--gap-4);display:flex;flex-direction:column;gap:var(--gap-5)}
+.c27-zone+.c27-zone{border-top:1px solid var(--border-subtle)}
+.c27-zt{font-size:20px;line-height:1.2;font-weight:var(--w-strong);margin:0}
+.c27-zs{font-size:14px;margin:4px 0 0}
+/* one promo slot, more offers behind it */
+.c27-promo{display:flex;align-items:center;gap:var(--gap-2);padding:var(--gap-3);background:var(--surface-neutral,#F5F5F5);font-size:14px;line-height:1.3;border:0;width:100%;text-align:left;cursor:pointer}
+.c27-promo img{width:20px;height:20px;flex:none}
+.c27-promo b{font-weight:var(--w-strong)}
+.c27-promo .more{margin-left:auto;white-space:nowrap;text-decoration:underline;font-size:13px}
+/* one line facts: get it by, returns, seller */
+.c27-lines{display:flex;flex-direction:column;border-top:1px solid var(--border-subtle)}
+.c27-line{display:flex;align-items:flex-start;gap:var(--gap-3);padding:var(--gap-3) 0;border-bottom:1px solid var(--border-subtle);font-size:14px;line-height:1.35;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.c27-line img{width:24px;height:24px;flex:none}
+.c27-line b{font-weight:var(--w-strong);display:block;font-size:15px}
+.c27-line .go{margin-left:auto;align-self:center;text-decoration:underline;font-size:13px;white-space:nowrap;cursor:pointer}
+/* home: the four answers up front */
+.c27-kf{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle)}
+.c27-kf div{background:var(--surface-page);padding:var(--gap-3);display:flex;flex-direction:column;gap:2px}
+.c27-kf span{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.c27-kf b{font-size:16px;font-weight:var(--w-strong);line-height:1.25}
+.c27-kf small{font-size:12px;line-height:1.3}
+/* option chips (fit, range, shade, variants) */
+.c27-opts{display:flex;flex-wrap:wrap;gap:var(--gap-2)}
+.c27-opt{border:1px solid var(--border-control,#C8C8C8);background:var(--surface-page);padding:10px 14px;font-size:14px;line-height:1;border-radius:var(--radius-default);cursor:pointer}
+.c27-opt.on{border-color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--text-primary);font-weight:var(--w-strong)}
+.c27-shade{display:flex;align-items:center;gap:var(--gap-2)}
+.c27-shade i{width:20px;height:20px;border-radius:99px;background:#EBD3BF;border:1px solid rgba(0,0,0,.12);flex:none}
+.c27-tools{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-2)}
+.c27-tool{display:flex;align-items:center;gap:var(--gap-2);border:1px solid var(--border-subtle);background:var(--surface-page);padding:var(--gap-3);font-size:13px;line-height:1.25;text-align:left;cursor:pointer;border-radius:var(--radius-default)}
+.c27-tool img{width:24px;height:24px;flex:none}
+.c27-tool b{display:block;font-weight:var(--w-strong);font-size:14px}
+/* purchase options (beauty: one-off or subscribe) and add-ons (home: protection plan) */
+.c27-buyopts{display:flex;flex-direction:column;gap:var(--gap-2)}
+.c27-buyopt{display:flex;align-items:center;gap:var(--gap-3);border:1px solid var(--border-subtle);padding:var(--gap-3);font-size:14px;cursor:pointer;background:var(--surface-page);text-align:left;width:100%;border-radius:var(--radius-default)}
+.c27-buyopt.on{border-color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--text-primary)}
+.c27-buyopt .r{width:18px;height:18px;border-radius:99px;border:1px solid var(--text-primary);flex:none;display:grid;place-items:center}
+.c27-buyopt.sq .r{border-radius:2px}
+.c27-buyopt.on .r::after{content:"";width:10px;height:10px;border-radius:inherit;background:var(--text-primary)}
+.c27-buyopt b{font-weight:var(--w-strong)}
+.c27-buyopt .p{margin-left:auto;font-weight:var(--w-strong);white-space:nowrap}
+.c27-buyopt small{display:block;font-size:12px;margin-top:2px}
+.c27-atb{display:flex;gap:var(--gap-2);align-items:stretch}
+.c27-atb .pdp-ctas{flex:1;min-width:0}
+.c27-atb .qty{align-self:center}
+.c27-payrow{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-2)}
+.c27-payrow .pay{width:100%}
+.c27-note{font-size:13px;line-height:1.4;margin:0}
+/* info rows: slide-out panels instead of accordions */
+.c27-rows{display:flex;flex-direction:column;border-top:1px solid var(--border-subtle)}
+.c27-row{display:flex;align-items:center;justify-content:space-between;padding:var(--gap-4) 0;border:0;border-bottom:1px solid var(--border-subtle);background:none;font-size:16px;width:100%;text-align:left;cursor:pointer}
+.c27-row img{width:20px;height:20px}
+.c27-scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.c27-scrim.on{opacity:1;pointer-events:auto}
+.c27-drawer{position:fixed;z-index:81;background:var(--surface-page);left:0;right:0;bottom:0;max-height:82vh;overflow:auto;padding:var(--gap-5) var(--gap-4) var(--gap-8);transform:translateY(100%);transition:transform .25s}
+.c27-drawer.on{transform:none}
+.c27-drawer h3{font-size:20px;font-weight:var(--w-strong);margin:0 0 var(--gap-4);display:flex;justify-content:space-between;align-items:center}
+.c27-drawer h3 button{border:0;background:none;padding:0;cursor:pointer;line-height:0}
+.c27-drawer p{font-size:15px;line-height:1.55;margin:0 0 var(--gap-3)}
+.c27-drawer li{font-size:15px;line-height:1.5;margin-bottom:6px}
+/* editorial: why this product (premium, full price) */
+.c27-edit{display:grid;gap:var(--gap-5)}
+.c27-edit figure{margin:0;aspect-ratio:var(--ratio-product,2/3);overflow:hidden}
+.c27-edit figure img{width:100%;height:100%;object-fit:cover;display:block}
+.c27-edit h2{font-size:28px;line-height:1.15;font-weight:var(--w-strong);margin:0 0 var(--gap-4)}
+.c27-edit p{font-size:16px;line-height:1.6;margin:0 0 var(--gap-3)}
+.c27-spec{display:grid;grid-template-columns:auto 1fr;gap:var(--gap-2) var(--gap-5);font-size:14px;margin-top:var(--gap-5);padding-top:var(--gap-5);border-top:1px solid var(--border-subtle)}
+.c27-spec dt{font-weight:var(--w-strong)}.c27-spec dd{margin:0}
+/* services: one compact band, after the product */
+.c27-svc{display:grid;gap:var(--gap-3)}
+.c27-svc>*{min-width:0}
+/* routine / set */
+.c27-set{display:grid;gap:var(--gap-3)}
+.c27-step{display:grid;grid-template-columns:96px 1fr;gap:var(--gap-3);border:1px solid var(--border-subtle);padding:var(--gap-3);align-items:center}
+.c27-step.cur{border-color:var(--text-primary)}
+.c27-step figure{margin:0;aspect-ratio:var(--ratio-product,2/3);overflow:hidden;background:#FFF}
+.c27-step img{width:100%;height:100%;object-fit:cover;display:block}
+.c27-step span{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.c27-step b{display:block;font-weight:var(--w-strong);font-size:15px;line-height:1.3;margin:2px 0}
+.c27-step em{font-style:normal;font-size:14px}
+.c27-total{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-4);flex-wrap:wrap}
+.c27-total b{font-size:18px;font-weight:var(--w-strong)}
+.c27-total .bd{width:auto;flex:1;min-width:200px}
+/* reviews summary */
+.c27-rev{display:grid;gap:var(--gap-5)}
+.c27-score{display:flex;align-items:baseline;gap:var(--gap-3)}
+.c27-score b{font-size:56px;line-height:1;font-weight:var(--w-strong)}
+.c27-stars{display:flex;gap:2px}.c27-stars img{width:20px;height:20px}
+.c27-bars{display:grid;gap:6px;font-size:13px}
+.c27-bars div{display:grid;grid-template-columns:48px 1fr 40px;gap:var(--gap-2);align-items:center}
+.c27-bars i{height:4px;background:var(--border-subtle);position:relative;display:block}
+.c27-bars i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--text-primary)}
+.c27-zoom{position:fixed;inset:0;background:#FFF;z-index:90;display:none;overflow:auto}
+.c27-zoom.on{display:block}
+.c27-zoom img{width:100%;display:block}
+.c27-zoom button{position:fixed;right:16px;top:16px;width:44px;height:44px;border-radius:99px;border:0;background:#FFF;box-shadow:0 2px 12px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center}
+@media(min-width:1024px){
+  .c27{display:grid;grid-template-columns:minmax(0,1fr) clamp(420px,36vw,560px);align-items:start}
+  /* full-bleed image container on the left, flush to the screen edge, no margins; the info rail rides the right edge */
+  .c27-slides{display:grid;grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;overflow:visible;gap:2px}
+  .c27-gal[data-g=stack] .c27-slides{grid-template-columns:1fr}
+  .c27-gal[data-g=hero] .c27-tile:first-child,.c27-gal[data-t=home] .c27-tile.full{grid-column:1/-1}
+  .c27-count{display:none}
+  .c27-gal{background:none}
+  .c27-tags{left:var(--gap-6);top:var(--gap-6)}
+  /* pinned: one image fills the screen height and stays; thumbs on its left edge */
+  .c27-gal[data-g=pinned]{position:sticky;top:0;height:100vh}
+  .c27-gal[data-g=pinned] .c27-slides{display:block;height:100%}
+  .c27-gal[data-g=pinned] .c27-tile{position:absolute;inset:0;aspect-ratio:auto;height:100%;opacity:0;transition:opacity .35s;pointer-events:none}
+  .c27-gal[data-g=pinned] .c27-tile.on,.c27-gal[data-g=pinned] .c27-tile.on2{opacity:1;pointer-events:auto}
+  /* portrait shots pin two-up so nothing is cropped away; landscape (home) pins one */
+  .c27-gal[data-g=pinned]:not([data-t=home]) .c27-tile{width:calc(50% - 1px)}
+  .c27-gal[data-g=pinned]:not([data-t=home]) .c27-tile.on2{left:auto;right:0}
+  .c27-gal[data-g=pinned][data-t=home] .c27-tile.on2{opacity:0;pointer-events:none}
+  .c27-gal[data-g=pinned] .c27-thumbs{display:flex;flex-direction:column;gap:6px;position:absolute;left:var(--gap-6);top:50%;transform:translateY(-50%);z-index:3}
+  .c27-thumbs button{width:44px;aspect-ratio:var(--c27-ratio,2/3);padding:0;border:1px solid transparent;background:#FFF;cursor:pointer;overflow:hidden;opacity:.75}
+  .c27-thumbs button.on{border-color:var(--text-primary);opacity:1}
+  .c27-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .c27-rail{position:sticky;top:var(--rail-top,0px);padding:var(--gap-6) var(--gap-10) var(--gap-12);gap:var(--gap-5)}
+  .c27-zone{padding:var(--gap-16) var(--gap-12);gap:var(--gap-8)}
+  .c27-zt{font-size:28px}
+  .c27-edit{grid-template-columns:1fr 1fr;gap:var(--gap-16);align-items:center}
+  .c27-edit h2{font-size:40px}
+  .c27-edit .tx{max-width:520px}
+  .c27-svc{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap-6);align-items:start}
+  .c27-set{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .c27-total{flex-direction:column;align-items:stretch;justify-content:center;border:1px solid var(--border-subtle);padding:var(--gap-5)}
+  .c27-rev{grid-template-columns:320px 1fr;gap:var(--gap-16);align-items:start}
+  .c27-drawer{left:auto;top:0;bottom:0;right:0;width:480px;max-height:none;padding:var(--gap-8) var(--gap-10);transform:translateX(100%)}
+  .c27-zoom img{max-width:1200px;margin:0 auto}
+}
+html.exporting .c27-rail{position:static}html.exporting .c27-gal[data-g=pinned]{position:relative}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="c27-scrim" id="scrim"></div><aside class="c27-drawer" id="drawer" aria-hidden="true"></aside>
+<div class="c27-zoom" id="zoom"><button aria-label="Close"><img src="assets/ds/icons/lib/icons-close.svg" alt=""></button><div></div></div>
+<script src="assets/ds/header.js"></script>
+<script src="assets/ds/nav-live.js"></script>
+<script src="assets/ds/nav.js"></script>
+<script src="assets/ds/usp-live.js"></script>
+<script src="assets/ds/usp.js"></script>
+<script src="assets/ds/footer.js"></script>
+<script src="assets/ds/membership.js"></script>
+<script src="assets/ds/delivery.js"></script>
+<script src="assets/ds/dplus-logos.js"></script>
+<script src="assets/ds/catalogue.js"></script>
+<script src="assets/ds/carousel.js"></script>
+<script src="assets/ds/export-masks.js"></script>
+<script src="assets/ds/toast.js"></script>
+<script src="assets/ds/pdp-sticky.js"></script>
+<script src="templates/products.js"></script>
+<script src="projects/plp-alignment/data.js"></script>
+<script src="templates/feed.js"></script>
+<script src="projects/pdp-2027/data.js"></script>
+<script>
+/* in: ?s={"brand":…,"type":…}; {protoSet} / {protoPing}. out: {protoReady}, {protoPong,h}. */
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const q=new URLSearchParams(location.search);
+let S={brand:q.get('brand')||'debenhams',type:'fashion',gal:'grid2',mgal:'full',del:'line',pay:'row',svc:'band',info:'acc',edit:'auto',alt:false},EXPORTING=false;
+try{const s=q.get('s');if(s)S=Object.assign(S,JSON.parse(s))}catch(e){}
+const desk=()=>innerWidth>=1024;
+const IC='assets/ds/icons/',LIB=IC+'lib/';
+const WISH={boohooman:'icon-bookmark',karenmillen:'icon-bookmark',brandroom:'icon-bookmark'};
+const wishIcon=b=>LIB+(WISH[b]||'icons-wishlist')+'.svg';
+const C=window.DG_CATALOGUE||[],V=(slug,i=0)=>{const c=C.find(x=>x.slug===slug);return c&&c.variants[i]?c.variants[i].html:''};
+const strip=h=>h.replace(/ style="width:[^"]*"/,'');
+const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
+const ico=n=>`<img src="${LIB}${n}.svg" alt="">`;
+const type=()=>S.brand==='debenhams'?S.type:'fashion';
+function product(){const D=window.PDP27||{};if(S.brand!=='debenhams')return D[S.brand]||D.fashion;
+  return type()==='home'?D.home:type()==='beauty'?(S.alt?D.skin:D.beauty):D.fashion}
+const DG_OPTS=P=>({layout:S.del==='grid'?'tabs':'line',tab:'home',retIn:'acc',sellerIn:'acc',ccLabel:'Collection',scen:P.cat==='home'?'bulky':'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:'site'});
+const DPLUS=['debenhams','boohoo','boohooman','plt','karenmillen','warehouse'];
+
+function header(){const dev=desk()?'desktop':'mobile';
+  return `<header class="hd${desk()?' hd--desktop':''}${((window.DG_HEADER||{})[S.brand]||{}).inv?' hd--inv':''}" data-hd-brand="${S.brand}" data-hd-kind="main" data-hd-device="${dev}">${window.DG_headerHTML?DG_headerHTML(S.brand,'main',dev):''}</header><div data-usp-banners data-usp-auto="${EXPORTING?0:5}"></div>`}
+function gallery(P){const t=P.cat,g=S.gal,R=P.r||[];
+  /* home: marketplace shots come in mixed shapes (white bands trimmed). Lead with a landscape room shot, pair tiles of the same shape, give wide packshots the full width. */
+  let order=P.imgs.map((s,i)=>({s,i,r:R[i]||.667}));
+  if(t==='home'){const land=order.filter(x=>x.r>1.2&&x.r<=1.9),sq=order.filter(x=>x.r<=1.2),wide=order.filter(x=>x.r>1.9);
+    const hero=land.shift()||sq.shift();hero.full=1;if(land.length%2)land[land.length-1].full=1;if(sq.length%2)sq[sq.length-1].full=1;wide.forEach(x=>x.full=1);
+    order=[hero].concat(land,wide.slice(0,1),sq,wide.slice(1))}
+  const ar=x=>t==='home'?`aspect-ratio:${x.r>1.9?x.r:x.r>1.2?'3/2':'1/1'};`:'';
+  return `<div class="c27-gal" data-slot="gallery" data-g="${g}" data-m="${S.mgal}" data-t="${t}" style="--c27-ratio:${t==='home'?'3/2':'2/3'}">
+    ${(P.tags||[]).length?`<span class="c27-tags">${P.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}
+    <div class="c27-thumbs">${order.map((x,n)=>`<button class="${n?'':'on'}" data-i="${n}" aria-label="Image ${n+1}"><img src="${x.s}" alt=""></button>`).join('')}</div>
+    <div class="c27-slides">${order.map((x,n)=>`<button class="c27-tile${n?'':' on'}${x.full?' full':''}${x.r>1.9?' fit':''}" data-i="${x.i}" style="${ar(x)}" aria-label="Zoom image ${n+1}"><img src="${x.s}" alt="${esc(P.name)}, view ${n+1}"${n>1&&!EXPORTING?' loading="lazy"':''}></button>`).join('')}</div>
+    <span class="c27-count"><b>1</b> / ${P.imgs.length}</span></div>`}
+function price(P){return `<div class="price-blk price-blk--pdp"><div class="price"><span class="now${P.was?' sale':''}">${esc(P.price)}</span>${P.was?`<span class="was">${esc(P.was)}</span>${P.save?`<span class="save">${esc(P.save)}</span>`:''}`:''}</div></div>`}
+function promo(P){const p=P.promo||[];if(!p.length)return '';
+  return `<button class="c27-promo" data-panel="offers">${ico('icons-offers')}<span>${esc(p[0])}</span>${p.length>1?`<span class="more">${p.length-1} more offer${p.length>2?'s':''}</span>`:''}</button>`}
+function options(P){const t=P.cat,c=P.concept||{};let h='';
+  if(t==='fashion'){
+    h+=`<div class="opt-label">Colour: <b>${esc(P.colour)}</b></div><div class="cswatches"><button class="cswatch on" aria-label="${esc(P.colour)}"><img src="${P.imgs[0]}" alt=""></button></div>`;
+    if(c.ranges)h+=`<div class="opt-label">Range: <b>${esc(c.ranges[0])}</b></div><div class="c27-opts" data-pick>${c.ranges.map((x,i)=>`<button class="c27-opt${i?'':' on'}">${esc(x)}</button>`).join('')}</div>`;
+    if(c.fits)h+=`<div class="opt-label">Fit: <b>${esc(c.fits[0])}</b></div><div class="c27-opts" data-pick>${c.fits.map((x,i)=>`<button class="c27-opt${i?'':' on'}">${esc(x)}</button>`).join('')}</div>`;
+    h+=`<div class="sizes"><div class="sizes-head"><span>Size: <b>Select a size</b></span><span class="guide">Size guide</span></div><div class="set">${P.sizes.map(z=>`<button class="sz">${esc(z)}</button>`).join('')}</div></div>`;
+    if(P.model)h+=`<p class="c27-note">${esc(P.model)}</p>`}
+  if(t==='home'){
+    h+=`<div class="c27-kf">${(P.facts||[]).map(f=>`<div><span>${esc(f[0])}</span><b>${esc(f[1])}</b><small>${esc(f[2])}</small></div>`).join('')}</div>`;
+    const vs=(P.hp||[]).filter(x=>/Ripple Duo/.test(x.name)).slice(0,4);
+    h+=`<div class="opt-label">Colour: <b>${esc(P.colour)}</b></div><div class="cswatches"><button class="cswatch on" aria-label="${esc(P.colour)}"><img src="${P.imgs[0]}" alt=""></button>${vs.map(v=>`<button class="cswatch" aria-label="${esc(v.name)}"><img src="${v.img}" alt=""></button>`).join('')}</div>`}
+  if(t==='beauty'){
+    if(P.shade)h+=`<div class="opt-label">Shade: <b>${esc(P.shade)}</b></div><div class="c27-opts"><button class="c27-opt on"><span class="c27-shade"><i></i>${esc(P.shade)}</span></button></div>
+      <div class="c27-tools"><button class="c27-tool">${ico('icons-makeup-advisor')}<span><b>Makeup Advisor</b>Find the right products for your look</span></button><button class="c27-tool">${ico('icons-mirror')}<span><b>Virtual Try On</b>See the shade on you</span></button></div>`;
+    if(P.sns)h+=`<div class="c27-buyopts" data-pick><button class="c27-buyopt on"><span class="r"></span><span><b>One-off purchase</b></span><span class="p">${esc(P.price)}</span></button><button class="c27-buyopt"><span class="r"></span><span><b>Subscribe &amp; Save ${esc(P.snsPct)}%</b><small>Choose how often it arrives. Cancel any time.</small></span><span class="p">${esc(P.sns)}</span></button></div>`}
+  return h}
+function ctas(P){const qty=P.cat!=='fashion'?`<span class="qty"><button aria-label="Fewer" disabled><img src="${LIB}icons-minus.svg" alt=""></button><span>1</span><button aria-label="More"><img src="${LIB}icons-add.svg" alt=""></button></span>`:'';
+  const pp=`<button class="pay pay--paypal"><img src="assets/ds/icons/payments/paypal-wordmark.svg" alt="PayPal"><span class="pp-co">Checkout</span></button>`,ap=`<button class="pay pay--apple"><img src="assets/ds/icons/payments/applepay-onblack.svg" alt="Apple Pay"></button>`;
+  const plan=P.plan?`<div class="c27-buyopts"><button class="c27-buyopt sq" data-toggle><span class="r"></span><span><b>Add ${esc(P.plan)}</b><small>Covers accidental damage and defects.</small></span><span class="p">${esc(P.planP)}</span></button></div>`:'';
+  return `${plan}<div class="c27-atb">${qty}<div class="pdp-ctas" data-slot="ctas"><button class="bd pri">Add to bag</button>${S.pay==='stack'?pp+ap:''}</div></div>${S.pay==='row'?`<div class="c27-payrow">${pp}${ap}</div>`:''}`}
+function lines(P){const svc=S.svc==='rail';
+  const del=window.DG_delivery?DG_delivery.grid(DG_OPTS(P)):'';
+  return `${S.del==='grid'?del:`${P.getby?'':del}<div class="c27-lines">
+    ${P.getby?`<div class="c27-line">${ico('icons-delivery')}<span><b>Get it by ${esc(P.getby)}</b>${esc(P.getbyM||'')}</span><span class="go" data-panel="delivery">All options</span></div>`:''}
+    <div class="c27-line">${ico('icons-return')}<span><b>${esc(P.ret||'')}</b>${P.cat==='home'?'New, unused and in its original packaging':'Exclusions apply'}</span><span class="go" data-panel="returns">Returns</span></div>
+    ${P.seller?`<div class="c27-line">${ico('icons-order')}<span><b>Sold and delivered by ${esc(P.seller)}</b></span></div>`:''}</div>`}
+  ${P.cat==='home'?`<p class="c27-note">Or 3 payments of <b>£${(num(P.price)/3).toFixed(2)}</b> with no fees. 18+, T&amp;C apply. Credit subject to status.</p>`:''}
+  ${svc?services(P,true):''}`}
+const INFO=P=>[['desc','Description',`<p>${esc(P.desc)}</p>`],
+  ['care',P.cat==='beauty'?'How to use and ingredients':P.cat==='home'?'Dimensions and materials':'Details and care',P.cat==='home'?`<ul>${(P.facts||[]).slice(0,2).map(f=>`<li><b>${esc(f[0])}:</b> ${esc(f[1])}. ${esc(f[2])}.</li>`).join('')}</ul><p>${esc(P.care||'')}</p>`:`<p>${esc(P.care||'From the product feed.')}</p>`],
+  ['delivery','Delivery',P.getby?`<p><b>Get it by ${esc(P.getby)}</b>. ${esc(P.getbyM||'')}.</p>${P.cheap?`<p>${esc(P.cheap)}.</p>`:''}`:'<p>Every way to get this item, and its price, is in the delivery row above.</p>'],
+  ['returns','Returns',`<p>${esc(P.ret||'')}. Exclusions apply.</p>`],
+  ['offers','Offers',`<ul>${(P.promo||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`]];
+function info(P){const rows=INFO(P).filter(r=>r[0]!=='offers');
+  const gl=P.glance&&P.glance.length?`<ul class="glance glance--chips" data-slot="glance">${P.glance.map(g=>`<li><i>${ico('icons-tick')}</i>${esc(g)}</li>`).join('')}</ul>`:'';
+  return gl+(S.info==='panel'?`<div class="c27-rows">${rows.map(r=>`<button class="c27-row" data-panel="${r[0]}">${r[1]}${ico('icons-right')}</button>`).join('')}</div>`
+    :`<div class="acc-set" data-slot="info">${rows.map(r=>`<div class="acc"><button class="acc-h">${r[1]}<img src="${LIB}icons-down.svg" alt=""></button><div class="acc-b">${r[2]}</div></div>`).join('')}</div>`)}
+function services(P,inRail){if(S.svc==='off')return '';const d=desk()&&!inRail;
+  const bnpl=P.cat==='home'?'':strip(V('bnpl',0)).replace(/£23\.33/g,'£'+(num(P.price)/3).toFixed(2)).replace(/£17\.50/g,'£'+(num(P.price)/4).toFixed(2));
+  const dplus=DPLUS.includes(S.brand)&&S.svc!=='nodplus'?strip(V('deliver-plus',d?1:0)):'';
+  const mem=window.DG_memberBoxHTML?DG_memberBoxHTML(S.brand):'';
+  return [mem,dplus,bnpl].filter(Boolean).join('')}
+const R=o=>window.DG_pcarHTML?DG_pcarHTML(Object.assign({per:5,eager:EXPORTING,round:S.brand==='plt'},o)):'';
+function zone(t,s,body,slot){return body?`<section class="c27-zone" data-slot="${slot}">${t?`<div><h2 class="c27-zt">${t}</h2>${s?`<p class="c27-zs">${s}</p>`:''}</div>`:''}${body}</section>`:''}
+function goes(P){
+  if(P.cat==='beauty'&&P.routine){const im=x=>x.current?P.imgs[0]:(P.like[1]||P.like[0]||{}).img;
+    const tot=P.routine.reduce((a,x)=>a+num(x.price),0);
+    return zone('Goes well with this','Complete the routine',`<div class="c27-set">${P.routine.map((x,i)=>`<div class="c27-step${x.current?' cur':''}"><figure><img src="${im(x)}" alt=""></figure><div><span>Step ${i+1}, ${esc(x.step)}</span><b>${esc(x.name)}</b><em>${esc(x.price)} <s>${esc(x.was)}</s></em></div></div>`).join('')}
+      <div class="c27-total"><b>Both for £${tot.toFixed(2)}</b><button class="bd pri">Add both to bag</button></div></div>`,'goes')}
+  if(P.cat==='home'){const it=(P.like||[]).filter(x=>x.brand===P.brand).slice(0,8);
+    return it.length?`<section class="c27-zone" data-slot="goes">${R({id:'goes',full:true,title:'Goes well with this',sub:'From the same range',items:it})}</section>`:''}
+  if(!window.DG_feed)return '';
+  const WEAR=/dress|boot|shoe|heel|court|sandal|trainer|top|jumper|cardigan|coat|jacket|blazer|trouser|jean|skirt|knit|hoodie|shirt|suit|bag|scarf|belt|jogger|short|tee/i;
+  const it=DG_feed(S.brand,0,60,1).filter(x=>WEAR.test(x.name)&&x.name!==P.name).slice(2,12);
+  return it.length?`<section class="c27-zone" data-slot="goes">${R({id:'look',full:true,look:true,title:'Goes well with this',sub:'Shop the look',items:it})}</section>`:''}
+function editorial(P){const on=S.edit==='on'||(S.edit==='auto'&&(S.brand==='karenmillen'||P.cat==='home'));if(!on||P.imgs.length<3)return '';
+  const paras=P.desc.split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0,4);
+  const spec=[P.comp&&['Composition',P.comp],P.length&&['Length',P.length],P.cat==='home'&&P.facts&&['Size',P.facts[0][1]],P.cat==='home'&&P.facts&&['Made of',P.facts[1][1]],P.sku&&['Product code',P.sku]].filter(Boolean);
+  const i=P.cat==='home'?4:Math.min(P.imgs.length-1,4);
+  return `<section class="c27-zone" data-slot="editorial"><div class="c27-edit"><figure style="${P.cat==='home'?'aspect-ratio:4/3':''}"><img src="${P.imgs[i]}" alt=""></figure><div class="tx"><h2>${P.cat==='home'?'Made for the room':'The detail'}</h2>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}${spec.length?`<dl class="c27-spec">${spec.map(s=>`<dt>${esc(s[0])}</dt><dd>${esc(s[1])}</dd>`).join('')}</dl>`:''}</div></div></section>`}
+function reviews(P){if(!P.reviews)return '';const star=n=>`<span class="c27-stars">${[1,2,3,4,5].map(i=>ico(i<=Math.floor(n)?'icons-star-fill':n>i-1?'icons-star-half':'icons-star-outline')).join('')}</span>`;
+  return zone('Customer reviews','',`<div class="c27-rev"><div><div class="c27-score"><b>${esc(P.rating||'')}</b>${star(+P.rating||0)}</div><p class="c27-zs">${esc(P.reviews)} reviews. ${esc(P.recommend||'')} of reviewers recommend this product.</p></div>
+    <div><button class="bd sec" style="width:auto">Read all ${esc(P.reviews)} reviews</button></div></div>`,'reviews')}
+function more(P){let it=(P.like||[]).filter(x=>P.cat!=='home'||x.brand!==P.brand);if(P.cat==='home')it=it.concat((P.like||[]).filter(x=>x.brand===P.brand).slice(8),(P.hp||[]).slice(0,6));it=it.slice(0,10);if(!it.length)return '';
+  const sp=S.brand==='debenhams'?[1,3]:[];
+  return `<section class="c27-zone" data-slot="more">${R({id:'more',full:true,title:'More like this',items:it.map((x,i)=>Object.assign({},x,sp.includes(i)?{sponsored:true}:{}))})}</section>`}
+function page(){const P=product(),d=desk();
+  const crumbs=(P.crumbs||[]).filter(Boolean).map((c,i,a)=>i<a.length-1?`<a href="#">${esc(c)}</a><span class="sep">/</span>`:`<span class="cur">${esc(c)}</span>`).join('');
+  const rail=`<aside class="c27-rail" data-slot="buy">
+    ${d?`<nav class="bc" aria-label="Breadcrumb" style="padding:0">${crumbs}</nav>`:''}
+    <div class="pdp-head"><div class="titles"><span class="brand">${esc(P.brand)}</span><h1 class="name">${esc(P.name)}</h1></div><button class="wish" aria-label="Add to wishlist"><img src="${wishIcon(S.brand)}" alt=""></button></div>
+    ${P.reviews?V('ratings',1).replace(/ style="[^"]*"/,'').replace(/\(\d[\d,]*\)/,'('+esc(P.reviews)+')'):''}
+    ${price(P)}
+    ${promo(P)}
+    ${options(P)}
+    ${ctas(P)}
+    ${lines(P)}
+    ${info(P)}
+  </aside>`;
+  const svc=S.svc==='band'||S.svc==='nodplus'?zone('','',`<div class="c27-svc">${services(P)}</div>`,'services'):'';
+  return `${header()}<main><div class="c27">${gallery(P)}${rail}</div>
+  ${goes(P)}${editorial(P)}${svc}${reviews(P)}${more(P)}</main><footer data-ftr="${S.brand}"></footer>`}
+
+/* ---- behaviour ---- */
+function openPanel(k){const P=product(),r=INFO(P).find(x=>x[0]===k);if(!r)return;
+  const dr=document.getElementById('drawer');dr.innerHTML=`<h3>${r[1]}<button aria-label="Close"><img src="${LIB}icons-close.svg" alt=""></button></h3>${r[2]}`;
+  dr.classList.add('on');document.getElementById('scrim').classList.add('on');dr.querySelector('button').onclick=closePanel}
+function closePanel(){document.getElementById('drawer').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
+function railTop(){const r=document.querySelector('.c27-rail');if(!r)return;
+  /* both columns scroll together until the shorter one ends, then it holds: a rail taller than the screen sticks by its bottom edge */
+  document.documentElement.style.setProperty('--rail-top',Math.min(0,innerHeight-r.offsetHeight)+'px')}
+function wire(){const P=product(),g=document.querySelector('.c27-gal'),sl=g.querySelector('.c27-slides');
+  const NT=g.querySelectorAll('.c27-tile').length,show=i=>{g.querySelectorAll('.c27-tile').forEach((t,n)=>{t.classList.toggle('on',n===i);t.classList.toggle('on2',n===(i+1)%NT)});g.querySelectorAll('.c27-thumbs button').forEach((t,n)=>t.classList.toggle('on',n===i))};
+  g.querySelectorAll('.c27-thumbs button').forEach((b,n)=>{b.onclick=()=>show(n);b.onmouseenter=()=>show(n)});
+  sl.onscroll=()=>{const c=g.querySelector('.c27-count b');if(c)c.textContent=Math.min(P.imgs.length,Math.round(sl.scrollLeft/(sl.firstElementChild.offsetWidth+2))+1)};
+  show(0);
+  const z=document.getElementById('zoom');
+  g.querySelectorAll('.c27-tile').forEach(t=>t.onclick=()=>{z.lastElementChild.innerHTML=P.imgs.map(s=>`<img src="${s}" alt="">`).join('');z.classList.add('on');const im=z.querySelectorAll('img')[+t.dataset.i];if(im)requestAnimationFrame(()=>im.scrollIntoView())});
+  z.querySelector('button').onclick=()=>z.classList.remove('on');
+  document.querySelectorAll('.acc-h').forEach(h=>h.onclick=()=>{h.parentElement.classList.toggle('open');railTop()});
+  document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sz').forEach(x=>x.classList.toggle('on',x===b));const l=document.querySelector('.sizes-head b');if(l)l.textContent=b.textContent});
+  document.querySelectorAll('[data-pick]').forEach(gp=>gp.querySelectorAll('button').forEach(b=>b.onclick=()=>{gp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const l=gp.previousElementSibling;if(l&&l.classList.contains('opt-label')&&l.querySelector('b'))l.querySelector('b').textContent=b.textContent}));
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
+  document.getElementById('scrim').onclick=closePanel;
+  if(window.DG_delivery&&(S.del==='grid'||!P.getby))DG_delivery.mount(document,DG_OPTS(P));
+  if(window.DG_pdpSticky)DG_pdpSticky.mount(document);
+  railTop();setTimeout(railTop,400)}
+function render(){document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);
+  document.getElementById('app').innerHTML=page();
+  if(window.DG_uspMount)DG_uspMount();
+  document.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));
+  wire();document.dispatchEvent(new CustomEvent('dg:render'))}
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});
+render();
+let rz,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if((lw>=1024)!==desk()){lw=innerWidth;render()}else railTop()},150)});
+addEventListener('message',e=>{const d=e.data||{};
+  if(d.protoSet){S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;render()}
+  if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
+addEventListener('load',()=>{railTop();parent.postMessage({protoReady:1},'*')});
+</script>
+</body>
+</html>
