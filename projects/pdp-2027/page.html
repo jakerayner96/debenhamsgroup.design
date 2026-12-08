@@ -43,6 +43,10 @@ button{font:inherit;color:inherit}
 .c27-zone{padding:var(--gap-8) 0;display:flex;flex-direction:column;gap:var(--gap-5)}
 .c27-zone{border-top:1px solid var(--border-subtle)}
 .c27-rail--more{border-top:1px solid var(--border-subtle);padding-top:var(--gap-8)}
+.c27-info{gap:var(--gap-6)}
+.c27-info .tabs--lg{margin-right:calc(var(--page-margin)*-1);padding-right:var(--page-margin)}
+.c27-pane{font-size:15px;line-height:1.6;max-width:720px}
+.c27-pane p{margin:0 0 var(--gap-3)}.c27-pane ul{margin:0;padding-left:var(--gap-5)}.c27-pane li{margin-bottom:6px}
 .c27-zt{font-size:20px;line-height:1.2;font-weight:var(--w-strong);margin:0}
 .c27-zs{font-size:14px;margin:4px 0 0}
 /* one promo slot, more offers behind it */
@@ -176,6 +180,7 @@ button{font:inherit;color:inherit}
   .c27-zone{padding:var(--gap-12) 0;gap:var(--gap-8)}
   .c27-flixg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .c27-zt{font-size:28px}
+  .c27-info{gap:var(--gap-8)}.c27-info .tabs--lg{margin-right:0;padding-right:0}.c27-pane{font-size:16px}
   .c27-edit{grid-template-columns:1fr 1fr;gap:var(--gap-16);align-items:center}
   .c27-edit h2{font-size:40px}
   .c27-edit .tx{max-width:520px}
@@ -280,7 +285,9 @@ const INFO=P=>[['desc','Description',`<p>${esc(P.desc)}</p>`],
   ['returns','Returns',`<p>${esc(P.ret||'')}. Exclusions apply.</p>`],
   ['offers','Offers',`<ul>${(P.promo||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`]];
 const glance=P=>P.glance&&P.glance.length?`<ul class="glance glance--chips" data-slot="glance">${P.glance.map(g=>`<li><i>${ico('icons-tick')}</i>${esc(g)}</li>`).join('')}</ul>`:'';
-function info(P){const rows=INFO(P).filter(r=>r[0]!=='offers');   /* every accordion closed by default, Description included (Option A) */
+function info(P){const rows=INFO(P).filter(r=>r[0]!=='offers');
+  /* tabs: big horizontal tabs in a full-width section under the gallery and panel, above the recs (DS .tabs--lg + .tab-panes) */
+  if(S.info==='tabs')return `<section class="c27-zone c27-info" data-slot="info"><div class="tabs tabs--lg" role="tablist" aria-label="Product information">${rows.map((r,i)=>`<button role="tab" id="it-${r[0]}" aria-selected="${!i}" aria-controls="ip-${r[0]}"${i?' tabindex="-1"':''} class="${i?'':'on'}">${r[1]}</button>`).join('')}</div><div class="tab-panes">${rows.map((r,i)=>`<div role="tabpanel" id="ip-${r[0]}" aria-labelledby="it-${r[0]}" class="c27-pane${i?'':' on'}">${r[2]}</div>`).join('')}</div></section>`;   /* every accordion closed by default, Description included (Option A) */
   return S.info==='panel'?`<div class="c27-rows">${rows.map(r=>`<button class="c27-row" data-panel="${r[0]}">${r[1]}${ico('icons-right')}</button>`).join('')}</div>`
     :`<div class="acc-set" data-slot="info">${rows.map(r=>`<div class="acc"><button class="acc-h">${r[1]}<img src="${LIB}icons-down.svg" alt=""></button><div class="acc-b">${r[2]}</div></div>`).join('')}</div>`}
 const bnpl=P=>strip(V('bnpl',0)).replace(/£23\.33/g,'£'+(num(P.price)/3).toFixed(2)).replace(/£17\.50/g,'£'+(num(P.price)/4).toFixed(2));
@@ -345,7 +352,7 @@ function modules(P){const M={gwp,bnpl,member,delivery:lines,dplus,cover,task,gla
 function page(){const P=product(),d=desk(),bc=d?S.bc:'off';
   const crumbs=(P.crumbs||[]).filter(Boolean).map((c,i,a)=>i<a.length-1?`<a href="#">${esc(c)}</a><span class="sep">/</span>`:`<span class="cur">${esc(c)}</span>`).join('');
   const nav=`<nav class="bc" aria-label="Breadcrumb">${crumbs}</nav>`;
-  const mods=modules(P),inP=x=>PANEL.includes(x[0]);
+  const mods=modules(P),inP=x=>PANEL.includes(x[0])&&!(x[0]==='acc'&&S.info==='tabs');
   /* desktop: every panel module rides in the right panel, in order; zones follow full width. mobile: one column in the exact order */
   let lead=mods.filter(inP),rest=mods.filter(x=>!inP(x));
   if(!d){const n=mods.findIndex(x=>!inP(x));lead=n<0?mods:mods.slice(0,n);rest=n<0?[]:mods.slice(n)}
@@ -381,6 +388,8 @@ function wire(){const P=product(),g=document.querySelector('.c27-gal'),sl=g.quer
   g.querySelectorAll('.c27-tile').forEach(t=>t.onclick=()=>{z.lastElementChild.innerHTML=P.imgs.map(s=>`<img src="${s}" alt="">`).join('');z.classList.add('on');const im=z.querySelectorAll('img')[+t.dataset.i];if(im)requestAnimationFrame(()=>im.scrollIntoView())});
   z.querySelector('button').onclick=()=>z.classList.remove('on');
   document.querySelectorAll('.acc-h').forEach(h=>h.onclick=()=>{h.parentElement.classList.toggle('open');railTop()});
+  document.querySelectorAll('.c27-info').forEach(z=>{const tb=[...z.querySelectorAll('[role=tab]')],pick=(b,f)=>{tb.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',on)});if(f)b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'})};
+    tb.forEach((b,i)=>{b.onclick=()=>pick(b);b.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();pick(tb[(i+d+tb.length)%tb.length],true)}}})});
   document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sz').forEach(x=>x.classList.toggle('on',x===b));const l=document.querySelector('.sizes-head b');if(l)l.textContent=b.textContent});
   document.querySelectorAll('[data-pick]').forEach(gp=>gp.querySelectorAll('button').forEach(b=>b.onclick=()=>{gp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const l=gp.previousElementSibling;if(l&&l.classList.contains('opt-label')&&l.querySelector('b'))l.querySelector('b').textContent=b.textContent}));
   document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));

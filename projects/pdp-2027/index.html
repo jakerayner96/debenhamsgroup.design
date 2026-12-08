@@ -207,7 +207,9 @@ function renderPanel(host,S,update){
     ${radio('bc','rail','In the info panel','Above the product title.')}
     ${radio('bc','off','Hidden','No breadcrumb on the PDP.')}</div>
   <div class="card"><h3>Product info</h3>
-    ${seg('info',[['acc','Accordions, closed'],['panel','Slide-out panels']])}
+    ${radio('info','acc','Accordions, closed','In the info panel, under At a Glance.')}
+    ${radio('info','tabs','Horizontal tabs','Big tabs across the full width, under the images and the panel, above the recommendations.')}
+    ${radio('info','panel','Slide-out panels','Rows in the info panel that open a panel.')}
     <div class="f" style="margin-top:8px"><span>Editorial block</span>${seg('edit',[['auto','Auto'],['on','On'],['off','Off']])}<small>Auto: on for Karen Millen and Home.</small></div></div>`;
   host.querySelectorAll('.opt[data-k]').forEach(x=>x.onclick=()=>{c[x.dataset.k]=x.dataset.v;re()});
   host.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(x=>x.onclick=()=>{const k=g.dataset.seg,v=x.dataset.v;c[k]=v==='true'?true:v==='false'?false:v;re()}));

@@ -2368,6 +2368,17 @@ html.exporting .ai-fab,body.exporting .ai-fab{animation:none}
 .tabs button .tagpill{margin-left:6px}
 /* .tabs--wrap (27 Oct 2026, DS site brand tabs): more tabs than fit wrap onto another row instead of scrolling out of sight; one baseline under the last row */
 .tabs--wrap{flex-wrap:wrap;overflow:visible;row-gap:0}
+/* Tabs, large (.tabs--lg, 8 Dec 2026, PDP 2027 concepts): big section tabs across the full page width, e.g. the PDP product info under the gallery
+   (Description, Details and care, Delivery, Returns) in place of the accordions. 16/22 on mobile (scrolls sideways), 20/26 from 1024. Off = black regular,
+   on = strong + 2px underline. Pair with .tab-panes: every pane shares one grid cell, so the section is as tall as the longest pane and never jumps. */
+.tabs--lg{gap:var(--gap-6,24px);overflow-y:hidden}
+.tabs--lg button{flex:none;padding:var(--gap-4,16px) 0;font-size:16px;line-height:22px;font-weight:var(--w-regular);color:var(--text-primary);white-space:nowrap}
+.tabs--lg button.on{font-weight:var(--w-strong,600)}
+.tabs--lg button:focus-visible{outline:var(--border-w-focus,2px) solid var(--border-focus,#2797FF);outline-offset:-2px}
+.tab-panes{display:grid}
+.tab-panes>*{grid-area:1/1;min-width:0;visibility:hidden}
+.tab-panes>.on{visibility:visible}
+@media(min-width:1024px){.tabs--lg{gap:var(--gap-12,48px)}.tabs--lg button{padding:var(--gap-5,20px) 0;font-size:20px;line-height:26px}}
 
 /* ===== Sign-up modal (.mdl--signup) — 21 Oct 2026, Brand Room sign-up popup (projects/brandroom-signup) =====
    The marketing email / SMS capture that opens over the page on entry. On live it is a Bloomreach Engagement weblayer ("A - Email & SMS Signup",

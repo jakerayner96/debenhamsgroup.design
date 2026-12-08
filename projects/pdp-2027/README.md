@@ -60,3 +60,12 @@ Jake, after desktop screenshots of Passenger, M&S and John Lewis.
 - Desktop: every box module (BNPL to Accordions, plus Bundle, Finder, Subscribe & Save) sits in the right panel; rails run full width below. So on desktop Bundle sits above the Handpicked rail in Fashion. Mobile keeps the exact order.
 - Recommendations: Handpicked slot = "Goes well with this" (the outfit, the range), Bundle = this product plus what completes it, We Think You'll Like slot = "More like this" (alternatives), then Sponsored, then Recently viewed.
 - No DS design yet, placeholders in page.html: Reviews, Gift with purchase, Cover Genius plan, Taskrabbit assembly, Flixmedia brand content, the beauty finder tools.
+
+## 8 Dec 2026: product info as horizontal tabs
+
+Jake, with a Frankie Shop mobile PDP as the reference: an option for the accordions to be big horizontal tabs instead, in the full-width section under the images and the info panel, above the recommendations. Tabbing through the info, not expanding and contracting.
+
+- Panel option Product info: Accordions, closed (default) / Horizontal tabs / Slide-out panels (`info`: `acc`, `tabs`, `panel`).
+- Tabs: Description, Details and care (Home: Dimensions and materials, Beauty: How to use and ingredients), Delivery, Returns.
+- Built on the DS: Tabs, large (`.tabs--lg`) and Tab panes (`.tab-panes`), both added to the DS for this (changelog 2026.12.08b). Panes share one grid cell, so the section keeps one height.
+- Desktop: first full-width section, above Goes well with this. Mobile: same place in the order as the accordions, tabs scroll sideways.
