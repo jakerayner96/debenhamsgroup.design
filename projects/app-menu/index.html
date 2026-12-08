@@ -160,6 +160,9 @@ body.app .handle{visibility:hidden}
 .pk .up{display:grid;place-items:center;cursor:pointer;color:var(--ink);border:1px dashed rgba(255,255,255,.4);background:none}.pk .up svg{width:14px;height:14px}
 #dropz{position:absolute;inset:0;z-index:6;display:none}body.dnd #dropz{display:block}
 #dropl{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--accent);pointer-events:none}#dropl[hidden]{display:none}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 6px}.panel .ph h1{margin:0}
+.ph .sw{flex-direction:row;font-size:11.5px;color:#C8C8C8}
+.ldkind{display:flex;justify-content:flex-end;margin:0 0 8px}
 
 </style>
 </head>
@@ -170,6 +173,7 @@ body.app .handle{visibility:hidden}
   <div class="mid">
     <span class="chips" id="brands"></span>
     <span class="div"></span>
+    <span class="seg" id="devs"><button data-app="1" class="on">App</button><button data-app="0">Mobile web</button></span>
     <span class="seg" id="lvl"><button data-l="1" class="on">Level 1</button><button data-l="2">Level 2</button></span>
     <select id="preset" aria-label="Width preset" title="Exact width — or drag the handle on the preview">
       <option value="390">390</option><option value="402" selected>402</option><option value="440">440</option>
@@ -212,15 +216,15 @@ body.app .handle{visibility:hidden}
 const P={
   name:'app-menu',title:'App menu',page:'page.html',
   brands:[['debenhams','Debenhams'],['boohoo','boohoo'],['boohooman','boohooMAN'],['plt','PLT'],['karenmillen','Karen Millen']],
-  domains:{},
+  domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com'},
   files:['page.html','menu.css','data.js'],
   store:'proto-app-menu',
   /* one menu per level. A block keeps only what differs from its defaults (data.js TYPES), so the share URL stays short. */
-  initial:b=>({level:1,load:'loaded',t2:AM.B[b].t2,
+  initial:b=>({level:1,load:'loaded',menu:1,t2:AM.B[b].t2,
     l1:[{id:'a1',t:'grid'},{id:'a2',t:'cards'}],
     l2:[{id:'b1',t:'carousel',n:3},{id:'b2',t:'tiles',offer:1},{id:'b3',t:'banner'},{id:'b4',t:'brands'}]}),
 };
-let SEL='',PICK=null,DRAG=null,DROP=-1;   /* selected block, open image picker {id,i}, what is being dragged, where it would land */
+let SEL='',PICK=null,DRAG=null,DROP=-1,LOADK='skeleton';   /* selected block, open image picker {id,i}, what is being dragged, where it would land */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=p=>p.startsWith('data:')?p:'../../'+p;
 const uid=()=>'x'+Math.random().toString(36).slice(2,7);
@@ -262,26 +266,28 @@ function editor(b){const c=AM.conf(b),t=b.t,lv=S.cfg.level===2?2:1;
   return rw('Tiles',cnt(2,8))+its(1)}
 /* Fill the left panel: the components to drag in, the menu as a list to reorder, the selected one's settings. */
 function renderPanel(host,S,update){
-  const c=S.cfg,L=blocks(),lv=c.level===2?2:1,rer=()=>{panel();update()};
-  host.innerHTML=`<h1>App menu</h1><p class="intro">Drag a component into the menu. Drag to reorder. Click one to change it.</p>
+  const c=S.cfg,L=blocks(),lv=c.level===2?2:1,rer=()=>{panel();update()},ld=(c.load||'loaded')!=='loaded';if(ld)LOADK=c.load;
+  host.innerHTML=`<div class="ph"><h1>App menu</h1><label class="sw">Loading state<input type="checkbox" data-load${ld?' checked':''}><i></i></label></div>
+  ${ld?`<div class="ldkind"><span class="seg sm" data-seg="load">${[['skeleton','Skeleton'],['images','Images loading']].map(([v,l])=>`<button data-v="${v}"${c.load===v?' class="on"':''}>${l}</button>`).join('')}</span></div>`:''}
+  <p class="intro">Drag a component into the menu. Drag to reorder. Click one to change it. Tap a tile on level 1 to open level 2.</p>
   <div class="card"><h3>Components</h3><div class="pal">${Object.keys(AM.TYPES).map(k=>`<button class="pi" draggable="true" data-add="${k}"><i class="g">${G[k]}</i><span>${AM.TYPES[k].name}</span></button>`).join('')}</div></div>
   <div class="card"><h3>Level ${lv} menu</h3>
     ${lv===2?`<label class="f" style="margin:0 0 10px"><span>Screen title</span><input data-k="t2" value="${esc(c.t2)}"></label>`:''}
-    <div class="lay" id="lay">${L.map(b=>{const on=b.id===SEL;return `<div class="ly${on?' on':''}" data-id="${b.id}"><div class="ly-h" draggable="true"><i class="grip"></i><i class="g">${G[b.t]}</i><b>${AM.TYPES[b.t].name}</b><button class="x" data-del="${b.id}" aria-label="Remove" title="Remove">${XI}</button></div>${on?`<div class="ly-b">${editor(b)}</div>`:''}</div>`}).join('')||'<p class="empty">Drag a component here</p>'}</div></div>
-  <div class="card"><h3>Loading</h3><span class="seg sm" data-seg="load">${[['loaded','Loaded'],['images','Images loading'],['skeleton','Skeleton']].map(([v,l])=>`<button data-v="${v}"${(c.load||'loaded')===v?' class="on"':''}>${l}</button>`).join('')}</span></div>`;
+    <div class="lay" id="lay">${L.map(b=>{const on=b.id===SEL;return `<div class="ly${on?' on':''}" data-id="${b.id}"><div class="ly-h" draggable="true"><i class="grip"></i><i class="g">${G[b.t]}</i><b>${AM.TYPES[b.t].name}</b><button class="x" data-del="${b.id}" aria-label="Remove" title="Remove">${XI}</button></div>${on?`<div class="ly-b">${editor(b)}</div>`:''}</div>`}).join('')||'<p class="empty">Drag a component here</p>'}</div></div>`;
   document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lv));
   host.onclick=e=>{const t=e.target.closest('button,.ly-h');if(!t||!host.contains(t))return;const d=t.dataset,b=cur();
-    if(d.add){const nb={id:uid(),t:d.add};blocks().push(nb);SEL=nb.id;PICK=null;rer();return}
+    if(d.add){const nb={id:uid(),t:d.add};blocks().push(nb);SEL=nb.id;PICK=null;S.cfg.menu=1;rer();return}
     if(d.del){const A=blocks(),i=A.findIndex(x=>x.id===d.del);if(i>=0)A.splice(i,1);if(SEL===d.del)SEL='';PICK=null;rer();return}
     const sg=t.closest('[data-seg]');
-    if(sg&&d.v!==undefined){const k=sg.dataset.seg,v=/^\d+$/.test(d.v)?+d.v:d.v;if(k==='load')S.cfg.load=v;else setProp(b,k,v);if(k==='img')PICK=null;rer();return}
+    if(sg&&d.v!==undefined){const k=sg.dataset.seg,v=/^\d+$/.test(d.v)?+d.v:d.v;if(k==='load'){LOADK=v;S.cfg.load=v}else setProp(b,k,v);if(k==='img')PICK=null;rer();return}
     if(d.n){setProp(b,'n',AM.conf(b).n+ +d.n);rer();return}
     if(d.pick!==undefined){const i=+d.pick;PICK=(PICK&&PICK.id===SEL&&PICK.i===i)?null:{id:SEL,i};panel();return}
     if(d.img!==undefined&&PICK){setItem(b,PICK.i,'i',d.img);PICK=null;rer();return}
-    if(t.classList.contains('ly-h')){const id=t.parentNode.dataset.id;SEL=SEL===id?'':id;PICK=null;rer()}};
+    if(t.classList.contains('ly-h')){const id=t.parentNode.dataset.id;SEL=SEL===id?'':id;PICK=null;S.cfg.menu=1;rer()}};
   host.oninput=e=>{const t=e.target,d=t.dataset,b=cur();if(t.type==='file'||t.type==='checkbox')return;
     if(d.k){S.cfg[d.k]=t.value;update()}else if(d.bk){setProp(b,d.bk,t.value);update()}else if(d.il!==undefined){setItem(b,+d.il,'l',t.value);update()}};
   host.onchange=e=>{const t=e.target,b=cur();
+    if(t.type==='checkbox'&&t.dataset.load!==undefined){S.cfg.load=t.checked?LOADK:'loaded';rer();return}
     if(t.type==='checkbox'&&t.dataset.sw){setProp(b,t.dataset.sw,t.checked?1:0);rer()}
     if(t.type==='file'&&t.files[0]&&PICK){const i=PICK.i;upload(t.files[0],key=>{setItem(b,i,'i','@'+key);PICK=null;rer()})}};
   host.querySelectorAll('[data-add]').forEach(el=>el.ondragstart=e=>dstart(e,{type:el.dataset.add}));
@@ -300,14 +306,14 @@ function dend(){DRAG=null;document.body.classList.remove('dnd');const l=document
 function drop(idx){const A=blocks(),d=DRAG;dend();if(!d||idx<0)return;
   if(d.type){const nb={id:uid(),t:d.type};A.splice(idx,0,nb);SEL=nb.id}
   else{const from=A.findIndex(b=>b.id===d.id);if(from<0)return;const m=A.splice(from,1)[0];A.splice(from<idx?idx-1:idx,0,m)}
-  PICK=null;panel();update()}
+  PICK=null;S.cfg.menu=1;panel();update()}
 /* an uploaded picture is scaled down and kept in the settings as pic_<id> (left out of the share URL) */
 function upload(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const png=/png|webp|gif|svg/.test(file.type),m=png?720:1000,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   const key='pic_'+uid();S.cfg[key]=c.toDataURL(png?'image/png':'image/jpeg',.86);cb(key)};im.src=r.result};r.readAsDataURL(file)}
 /* ============================================================================= */
 
-let S={brand:new URLSearchParams(location.search).get('brand')||'',w:402,fold:true,by:{}};
+let S={brand:new URLSearchParams(location.search).get('brand')||'',w:402,fold:true,app:true,by:{}};
 try{const s=JSON.parse(localStorage.getItem(P.store)||'null');if(s)S=Object.assign(S,s,{brand:S.brand||s.brand})}catch(e){}
 if(!P.brands.some(b=>b[0]===S.brand))S.brand=P.brands[0][0];
 Object.defineProperty(S,'cfg',{get(){return S.by[S.brand]||(S.by[S.brand]=P.initial(S.brand))},set(v){S.by[S.brand]=v},enumerable:false});
@@ -315,18 +321,18 @@ Object.defineProperty(S,'cfg',{get(){return S.by[S.brand]||(S.by[S.brand]=P.init
    the panel shown or hidden, and every setting (page, open chat, options …) as the difference from the fascia's defaults (?s=, pictures left out).
    Set it up, copy the URL from the browser, send it: it opens exactly like that for them. A link wins over what this browser had saved. */
 function cfgDiff(){const d=P.initial(S.brand)||{},c=S.cfg||{},o={};for(const k in c){const v=c[k];if(typeof v==='string'&&(v.startsWith('data:')||v.length>3000))continue;if(JSON.stringify(v)!==JSON.stringify(d[k]))o[k]=v}return o}
-function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);if(S.app)q.set('app','1');else q.set('w',String(S.w||0));if(S.fold)q.set('fold','1');if(S.ver&&S.ver!=='live')q.set('ver',S.ver);
+function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);q.set('w',String(S.w||0));if(S.app===false)q.set('web','1');if(S.fold)q.set('fold','1');if(S.ver&&S.ver!=='live')q.set('ver',S.ver);
   try{if(ui&&ui.nopanel)q.set('panel','0')}catch(e){}const d=cfgDiff();if(Object.keys(d).length)q.set('s',JSON.stringify(d));history.replaceState(null,'','?'+q.toString()+location.hash)}catch(e){}}
 (()=>{const q=new URLSearchParams(location.search);if(!q.has('w')&&!q.has('app')&&!q.has('s'))return;   /* an old ?brand= link keeps what this browser saved */
-  S.app=q.get('app')==='1';if(q.has('w'))S.w=+q.get('w')||0;S.fold=q.get('fold')==='1';S.ver=q.get('ver')||'live';
+  S.app=q.get('web')!=='1';if(q.has('w'))S.w=+q.get('w')||0;S.fold=q.get('fold')==='1';S.ver=q.get('ver')||'live';
   let d={};try{d=JSON.parse(q.get('s')||'{}')}catch(e){}S.by[S.brand]=Object.assign(P.initial(S.brand),d)})();
 const $=s=>document.querySelector(s),frame=$('#frame'),stage=$('#stage'),win=$('#win'),preset=$('#preset');
-const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,w:S.w,fold:S.fold,by:S.by}))}catch(e){}};
-const state=()=>Object.assign({brand:S.brand,sel:SEL},S.cfg);
+const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,w:S.w,fold:S.fold,app:S.app!==false,by:S.by}))}catch(e){}};
+const state=()=>Object.assign({brand:S.brand,sel:SEL,app:S.app!==false},S.cfg);
 const src=()=>{const s=state();for(const k in s)if(k.startsWith('pic_'))delete s[k];return P.page+'?s='+encodeURIComponent(JSON.stringify(s))+'&_='+Date.now()};   /* uploaded pictures follow by message */
 function update(){save();try{frame.contentWindow.postMessage({protoSet:state()},'*')}catch(e){frame.src=src()}}
 function panel(){renderPanel($('#cfgpanel'),S,()=>{update()})}
-function apply(){
+function apply(){document.body.classList.toggle('app',S.app!==false);document.querySelectorAll('#devs button').forEach(b=>b.classList.toggle('on',(b.dataset.app==='1')===(S.app!==false)));
   if(matchMedia('(max-width:760px)').matches){frame.style.width='100%';win.style.width='100%';return}
   const fs=document.body.classList.contains('full'),avail=stage.clientWidth-(fs?0:16),w=Math.min(S.w||avail,avail);
   frame.style.width=w+'px';win.style.width=(w+(fs&&w>=avail?0:16))+'px';
@@ -362,15 +368,18 @@ if(![390,402,440].includes(S.w))S.w=402;preset.value=String(S.w);
 setBrand(S.brand);
 
 /* ---- App menu wiring: the level switch, messages from the page, dropping a component on the phone ---- */
-document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>{S.cfg.level=+b.dataset.l;SEL='';PICK=null;panel();update()});
+document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>{S.cfg.level=+b.dataset.l;S.cfg.menu=1;SEL='';PICK=null;panel();update()});
+/* App or Mobile web: the same menu in the DS app chrome, or in the DS menu drawer over the home page */
+document.querySelectorAll('#devs button').forEach(b=>b.onclick=()=>{S.app=b.dataset.app==='1';save();apply();update()});
 addEventListener('message',e=>{const d=e.data||{};if(e.source!==frame.contentWindow)return;
   if(d.protoReady)frame.contentWindow.postMessage({protoSet:state()},'*');   /* the full state, uploaded pictures included */
   if(d.amSel!==undefined&&d.amSel!==SEL){SEL=d.amSel;PICK=null;panel();update();const r=document.querySelector('.ly.on');if(r)r.scrollIntoView({block:'nearest'})}
-  if(d.amLevel){S.cfg.level=d.amLevel;SEL='';PICK=null;panel();update()}});
+  if(d.amNav){S.cfg.level=d.amNav.level===2?2:1;if(d.amNav.title!=null)S.cfg.t2=String(d.amNav.title);SEL='';PICK=null;panel();update()}   /* a tile tapped on level 1, or Back */
+  if(d.amMenu!==undefined){S.cfg.menu=d.amMenu?1:0;update()}});
 addEventListener('dragend',dend);
 const dz=$('#dropz'),dl=$('#dropl');
 dz.ondragover=e=>{if(!DRAG)return;e.preventDefault();const fr=frame.getBoundingClientRect(),y=e.clientY-fr.top;let bl=[],ly=120;
-  try{const doc=frame.contentDocument;bl=[...doc.querySelectorAll('[data-block]')];const m=doc.querySelector('.am');if(m)ly=m.getBoundingClientRect().top}catch(err){}
+  try{const doc=frame.contentDocument,q='[data-lv="'+(S.cfg.level===2?2:1)+'"] ';bl=[...doc.querySelectorAll(q+'[data-block]')];const m=doc.querySelector(q+'.am');if(m)ly=m.getBoundingClientRect().top}catch(err){}
   let idx=bl.length;if(bl.length)ly=bl[bl.length-1].getBoundingClientRect().bottom;
   for(let i=0;i<bl.length;i++){const r=bl[i].getBoundingClientRect();if(y<r.top+r.height/2){idx=i;ly=r.top;break}}
   DROP=idx;dl.style.top=(Math.max(0,Math.min(fr.height-3,ly))+(fr.top-dz.getBoundingClientRect().top)-1)+'px';dl.hidden=false};

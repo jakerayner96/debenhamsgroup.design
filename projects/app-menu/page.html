@@ -9,42 +9,61 @@
 <link rel="stylesheet" href="assets/ds/components.css">
 <link rel="stylesheet" href="projects/app-menu/menu.css">
 <style>
-/* Page scaffolding only. The chrome is the DS app chrome (assets/ds/app-chrome.js); the menu components are menu.css. */
+/* Page scaffolding only. App chrome = DS app chrome (assets/ds/app-chrome.js). Mobile web = the DS Navigation menu drawer (.mnav, components.css)
+   over the DS home template. The menu components are menu.css. */
 *{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
-body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased;position:relative;min-height:100vh;padding-bottom:96px}
-[data-app-tabbar]{position:fixed;left:0;right:0;bottom:0;z-index:60}
-html.exporting [data-app-tabbar]{position:absolute}
+body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased}
+/* App: both levels sit side by side in the screen; level 2 slides in over level 1 (push), Back slides it away. The tab bar stays put. */
+.am-app{position:fixed;inset:0;overflow:hidden;background:var(--surface-page)}
+.am-pane{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-page);padding-bottom:96px;scrollbar-width:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.am-pane::-webkit-scrollbar{display:none}
+.am-pane--l2{transform:translateX(100%)}
+.am-app.l2 .am-pane--l2{transform:none}.am-app.l2 .am-pane--l1{transform:translateX(-30%)}
+.am-app [data-app-tabbar]{position:absolute;left:0;right:0;bottom:0;z-index:60}
+@media(prefers-reduced-motion:reduce){.am-pane{transition:none}}
+/* Mobile web: the page behind the drawer */
+.am-bg{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--surface-page)}
+/* Export: one level, full length, nothing fixed */
+html.exporting body{position:relative;min-height:100vh}
+html.exporting.is-app body{padding-bottom:96px}
+html.exporting [data-app-tabbar]{position:absolute;left:0;right:0;bottom:0;z-index:60}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="assets/ds/app-chrome.js"></script>
+<script src="assets/ds/nav-live.js"></script>
 <script src="projects/app-menu/data.js"></script>
 <script>
 /* ---- page contract with the shell ----
    in:  ?s=<json state>, postMessage {protoSet:state, exporting?:bool}, postMessage {protoPing:1}
-   out: {protoReady:1} once loaded, {protoPong:1,h} in reply to a ping, {amSel:id} when a component is clicked, {amLevel:1} on Back.
-   state = {brand, level 1|2, load loaded|skeleton|images, t2, l1:[blocks], l2:[blocks], sel, pic_<id>: uploaded pictures}. */
-const ROOT=new URL('./',document.baseURI).href;
-let S={brand:'debenhams',level:1,load:'loaded',l1:[],l2:[]},EXPORTING=false,LASTSEL='';
+   out: {protoReady:1} once loaded, {protoPong:1,h} in reply to a ping,
+        {amSel:id} a component was clicked, {amNav:{level,title}} a tile was tapped or Back, {amMenu:0|1} the web drawer closed or opened.
+   state = {brand, app (false = mobile web), level 1|2, t2 (level 2 title), load loaded|skeleton|images, menu (web drawer open), l1:[blocks], l2:[blocks], sel, pic_<id>}. */
+const ROOT=new URL('./',document.baseURI).href,app=document.getElementById('app');
+let S={brand:'debenhams',app:true,level:1,load:'loaded',menu:1,l1:[],l2:[]},EXPORTING=false,LASTSEL='',BUILT='';
 try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const U=p=>p.startsWith('data:')?p:ROOT+p;
 const bg=p=>`style="background-image:url('${U(p)}')"`;
 const tx=s=>`<span class="am-tx">${esc(s)}</span>`;
+const LV=()=>S.level===2?2:1,WEB=()=>S.app===false;
+const title2=()=>S.t2||AM.B[S.brand].t2;
+const tell=m=>{if(parent!==window)parent.postMessage(m,'*');else{if(m.amNav){S.level=m.amNav.level;if(m.amNav.title!=null)S.t2=m.amNav.title}if(m.amMenu!==undefined)S.menu=m.amMenu;if(m.amSel!==undefined)S.sel=m.amSel;render()}};
+/* one component. On level 1 the category items (Tiles, Full width tiles, Full width grid) open level 2: data-go = the title it opens with. */
 function block(b,lv){if(!AM.TYPES[b.t])return '';
-  const c=AM.conf(b),X=Array.from({length:Math.max(0,c.n)},(_,i)=>AM.item(S.brand,lv,b,i,S));let h='';
+  const c=AM.conf(b),X=Array.from({length:Math.max(0,c.n)},(_,i)=>AM.item(S.brand,lv,b,i,S)),go=x=>lv===1?` data-go="${esc(x.label)}"`:'';let h='';
   if(b.t==='tiles')h=`<div class="am-tiles am-tiles--${c.size}" data-img="${c.img}">`
     +(c.offer?`<a class="am-tile am-tile--offer"><span class="am-tile__l">${tx(c.offerL)}</span><span class="am-tile__offer">${tx(c.offerT)}</span></a>`:'')
-    +X.map(x=>`<a class="am-tile"><span class="am-tile__l">${tx(x.label)}</span><span class="am-slot" ${bg(x.img)}></span></a>`).join('')+`</div>`;
+    +X.map(x=>`<a class="am-tile"${go(x)}><span class="am-tile__l">${tx(x.label)}</span><span class="am-slot" ${bg(x.img)}></span></a>`).join('')+`</div>`;
   else if(b.t==='carousel')h=`<div class="am-car${c.title?'':' am-car--bare'}">${c.title?`<div class="am-head"><span class="am-head__t">${tx(c.title)}</span></div>`:''}<div class="am-rail">`
     +X.map(x=>`<a class="am-card am-card--${c.shape}"><span class="am-slot" ${bg(x.img)}></span><span class="am-card__l">${tx(x.label)}</span></a>`).join('')+`</div></div>`;
   else if(b.t==='banner')h=`<a class="am-banner"><span class="am-slot" ${bg(X[0].img)}></span>${c.label?`<span class="am-banner__l">${tx(c.label)}</span>`:''}</a>`;
   else if(b.t==='brands')h=`<div class="am-brands am-brands--${c.style}"><div class="am-head am-head--tight"><span class="am-head__t">${tx(c.title)}</span><a class="am-head__link">${esc(c.link)}<img src="${ROOT}assets/ds/icons/lib/icons-right.svg" alt=""></a></div><div class="am-logos">`
     +X.map(x=>`<a class="am-logo"><span class="am-slot${x.img.startsWith('data:')?' am-slot--tight':''}" ${bg(x.img)}></span></a>`).join('')+`</div></div>`;
-  else if(b.t==='bands')h=`<div class="am-bands">`+X.map(x=>`<a class="am-band"><span class="am-slot" ${bg(x.img)}></span><span class="am-band__l">${tx(x.label)}</span></a>`).join('')+`</div>`;
-  else if(b.t==='grid'){const cell=(x,k)=>`<a class="am-cell${k||''}"><span class="am-slot" ${bg(x.img)}></span><span class="am-cell__l">${tx(x.label)}</span></a>`;let o='',i=0,flip=0;
+  else if(b.t==='bands')h=`<div class="am-bands">`+X.map(x=>`<a class="am-band"${go(x)}><span class="am-slot" ${bg(x.img)}></span><span class="am-band__l">${tx(x.label)}</span></a>`).join('')+`</div>`;
+  else if(b.t==='grid'){const cell=(x,k)=>`<a class="am-cell${k||''}"${go(x)}><span class="am-slot" ${bg(x.img)}></span><span class="am-cell__l">${tx(x.label)}</span></a>`;let o='',i=0,flip=0;
     /* mosaic: threes (one tall + two), alternating sides; two left over = a pair of squares; one left over = full width */
     if(c.layout==='even')o=`<div class="am-grid__2">${X.map((x,k)=>cell(x,(X.length%2&&k===X.length-1)?' wide':'')).join('')}</div>`;
     else while(i<X.length){const r=X.length-i;
@@ -54,17 +73,42 @@ function block(b,lv){if(!AM.TYPES[b.t])return '';
     h=`<div class="am-grid">${o}</div>`}
   else if(b.t==='cards')h=`<div class="am-cards">`+X.map(x=>`<a class="am-sq"><span class="am-slot" ${bg(x.img)}></span><span class="am-sq__l">${tx(x.label)}</span></a>`).join('')+`</div>`;
   return `<section class="am-blk${(b.id===S.sel&&!EXPORTING)?' sel':''}" data-block="${esc(b.id)}" data-t="${b.t}">${h}</section>`}
+const menu=lv=>{const L=(lv===2?S.l2:S.l1)||[];return L.map(b=>block(b,lv)).join('')||'<p class="am-empty">Drag a component in from the left</p>'};
+/* the chrome of each view */
+const appTop=lv=>lv===1?DG_appTop('home',{brand:S.brand,inbox:1,base:ROOT}):DG_appTop('title',{title:title2(),base:ROOT});
+const line=()=>(((window.DG_NAV_LIVE||{})[S.brand]||{}).st||{}).line||'#E7E7E7';
+const webHead=()=>`<div class="mnav-hd"><img class="lg" src="${ROOT}assets/brands/${S.brand}.svg" alt="${esc(S.brand)}"><i class="dv"></i><span class="cur"><img src="${ROOT}assets/ds/icons/flags/united-kingdom.svg" alt="">GBP £</span><button class="mnav-x" data-x aria-label="Close menu"><img src="${ROOT}assets/ds/icons/lib/icons-close.svg" alt=""></button></div>`;
+const webBack=()=>`<button class="mnav-back" data-back><img src="${ROOT}assets/ds/icons/lib/icons-left.svg" alt="">${esc(title2())}</button>`;
+const drawer=()=>`<div class="mnav${LV()===2?' l2':''}" role="dialog" aria-modal="true" aria-label="Menu" data-shell data-mnav style="--mn-line:${line()}">${webHead()}
+  <div class="mnav-body"><div class="mnav-pane mnav-pane--l1" data-lv="1"><main class="am" data-menu="1"></main></div>
+  <div class="mnav-pane mnav-pane--l2" data-lv="2"><div data-top="2"></div><main class="am" data-menu="2"></main></div></div></div>`;
+/* Export: the current level only, in the page flow, so the capture is the full length */
+function renderStatic(){const lv=LV(),m=`<main class="am" data-state="${esc(S.load||'loaded')}">${menu(lv)}</main>`;BUILT='';
+  app.innerHTML=WEB()?`<div style="--mn-line:${line()}">${webHead()}${lv===2?webBack():''}${m}</div>`:appTop(lv)+m+DG_appTabbar(S.brand,'shop',{base:ROOT})}
+/* Live: build the view once, then only refresh what changed, so the levels can slide */
 function render(){if(!AM.B[S.brand])S.brand='debenhams';
-  const lv=S.level===2?2:1,L=(lv===2?S.l2:S.l1)||[];
-  document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);
-  const top=lv===1?DG_appTop('home',{brand:S.brand,inbox:1,base:ROOT}):DG_appTop('title',{title:S.t2||AM.B[S.brand].t2,base:ROOT});
-  document.getElementById('app').innerHTML=top+`<main class="am" data-state="${esc(S.load||'loaded')}">${L.map(b=>block(b,lv)).join('')||'<p class="am-empty">Drag a component in from the left</p>'}</main>`+DG_appTabbar(S.brand,'shop',{base:ROOT});
-  if(S.sel&&S.sel!==LASTSEL){const el=document.querySelector('[data-block="'+S.sel+'"]');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const H=document.documentElement;H.setAttribute('data-brand',S.brand);H.classList.toggle('exporting',EXPORTING);H.classList.toggle('is-app',!WEB());
+  if(EXPORTING){renderStatic();return}
+  const key=(WEB()?'web':'app')+'|'+S.brand;
+  if(key!==BUILT){BUILT=key;
+    if(WEB()){app.innerHTML=`<iframe class="am-bg" data-bg title="Home page" src="${ROOT}templates/home.html?brand=${S.brand}"></iframe>`;
+      const f=app.querySelector('[data-bg]');   /* the DS home page behind: its burger opens this menu, not the old drawer */
+      /* on the frame's window, capture phase: ahead of the DS nav.js listener (document, capture), which would open the old drawer as well */
+      f.addEventListener('load',()=>{try{f.contentWindow.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.hd-burger')){e.preventDefault();e.stopImmediatePropagation();tell({amMenu:1})}},true)}catch(err){}})}
+    else app.innerHTML=`<div class="am-app" data-shell><div class="am-pane am-pane--l1" data-lv="1"><div data-top="1">${appTop(1)}</div><main class="am" data-menu="1"></main></div>
+      <div class="am-pane am-pane--l2" data-lv="2"><div data-top="2"></div><main class="am" data-menu="2"></main></div>${DG_appTabbar(S.brand,'shop',{base:ROOT})}</div>`}
+  if(WEB()){const d=app.querySelector('[data-mnav]');if(S.menu===0){if(d)d.remove()}else if(!d)app.insertAdjacentHTML('beforeend',drawer())}
+  for(const n of [1,2]){const m=app.querySelector('[data-menu="'+n+'"]');if(m){m.setAttribute('data-state',S.load||'loaded');m.innerHTML=menu(n)}}
+  const t2=app.querySelector('[data-top="2"]');if(t2)t2.innerHTML=WEB()?webBack():appTop(2);
+  const sh=app.querySelector('[data-shell]');if(sh){const was=sh.classList.contains('l2'),now=LV()===2;sh.classList.toggle('l2',now);if(now&&!was){const p=app.querySelector('[data-lv="2"]');if(p)p.scrollTop=0}}
+  if(S.sel&&S.sel!==LASTSEL){const el=app.querySelector('[data-lv="'+LV()+'"] [data-block="'+S.sel+'"]');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
   LASTSEL=S.sel||''}
 render();
-document.getElementById('app').addEventListener('click',e=>{
-  if(e.target.closest('[data-app-top] [aria-label="Back"]')){parent.postMessage({amLevel:1},'*');return}
-  const b=e.target.closest('[data-block]');if(b)parent.postMessage({amSel:b.dataset.block},'*')});
+app.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-x]')){tell({amMenu:0});return}
+  if(t.closest('[data-back],[data-app-top] [aria-label="Back"]')){tell({amNav:{level:1}});return}
+  const go=t.closest('[data-go]');if(go&&LV()===1){tell({amNav:{level:2,title:go.dataset.go}});return}
+  const b=t.closest('[data-block]');if(b)tell({amSel:b.dataset.block})});
 addEventListener('message',e=>{const d=e.data||{};
   if(d.protoSet){S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;render()}
   if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});

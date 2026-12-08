@@ -27,3 +27,10 @@ Drag from the list into the menu list and onto the phone, reorder, edit a label,
 ## Open
 - Department tabs, in-phone reordering, the other fascias.
 - Bank the components into the DS once Jake decides.
+
+## Later the same day: navigation, mobile web, loading switch
+Jake: add the navigation between level 1 and level 2, include mobile web, and put a switch at the top of the left panel for the loading state.
+- `page.html` now builds both levels side by side and refreshes only their content, so level 2 slides in (app: `.am-pane`; web: the DS `.mnav-pane` transition). Category items on level 1 carry `data-go` and post `{amNav:{level:2,title}}`; Back posts `{amNav:{level:1}}`. The shell keeps level and title in `S.cfg`, so the URL follows.
+- Mobile web = the DS Navigation menu drawer chrome (`.mnav`, `.mnav-hd`, `.mnav-back`) with the new menu inside, over `templates/home.html` in an inner frame. The home page's burger is caught on the inner window in the capture phase (DS nav.js listens on the document in capture and would open the old drawer as well).
+- Shell: `#devs` App / Mobile web (`S.app`, `web=1` in the URL, app when absent), Safari frame in web Fold, domains filled, loading switch in the panel header with `LOADK` remembering Skeleton or Images loading. Dropping on the phone reads the active level's pane only.
+- Checked with Playwright: tap through and Back in both views, close and reopen the drawer from the burger, loading switch, drop on the phone in web, share link (web), an old link opens as the app, export zip in web. No console errors.
