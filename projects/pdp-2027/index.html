@@ -176,7 +176,7 @@ const P={
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com'},
   files:['page.html','data.js'],
   store:'proto-pdp-2027',
-  initial:b=>({type:'fashion',gal:b==='karenmillen'?'hero':'grid2',mgal:'full',del:'line',pay:'row',svc:'band',info:'acc',edit:'auto',alt:false}),
+  initial:b=>({type:'fashion',gal:b==='karenmillen'?'hero':'grid2',mgal:'full',bc:'top',del:'grid',pay:'stack',info:'acc',edit:'auto',alt:false}),
 };
 /* Fill the left panel. Call update() after changing S.cfg to push the change into the frame. */
 function renderPanel(host,S,update){
@@ -184,29 +184,28 @@ function renderPanel(host,S,update){
   const radio=(k,v,t,s)=>`<button class="opt${c[k]===v?' on':''}" data-k="${k}" data-v="${v}"><span class="r"></span><span class="t"><b>${t}</b>${s?`<span>${s}</span>`:''}</span></button>`;
   const seg=(k,opts)=>`<span class="seg" data-seg="${k}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(c[k])===String(v)?'on':''}">${l}</button>`).join('')}</span>`;
   if(!deb)c.type='fashion';
-  host.innerHTML=`<h1>PDP 2027 concepts</h1><p class="intro">Concepts from the stakeholder report: a full-bleed image container on the left, the info rail on the right edge, the same order on desktop and mobile. Real products and copy from the live sites, 2 Dec 2026.</p>
+  host.innerHTML=`<h1>PDP 2027 concepts</h1><p class="intro">Concepts from the stakeholder report. One page container: the header, the product and the footer share the same margins and max width, the image grid on the left, the info panel on the right. Modules under Add to bag follow Option A of the PDP layout tests. Real products and copy from the live sites.</p>
   <div class="card"><h3>Product type <small>${deb?'Debenhams':'fashion only'}</small></h3>
     ${deb?seg('type',[['fashion','Fashion'],['home','Home'],['beauty','Beauty']]):''}
-    <p style="margin-top:8px">${c.type==='home'?'Home: size, material, arrival and returns up front, room shots full bleed, protection plan as an add-on, finance line.':c.type==='beauty'?'Beauty: shade, Makeup Advisor and Virtual Try On, one-off or Subscribe and Save, the routine as the set.':'Fashion: imagery first, colour, size, add to bag, then the look.'}</p>
+    <p style="margin-top:8px">${c.type==='home'?'Home: size, material, arrival and returns up front. Protection plan and assembly after Deliver+. The range as the bundle.':c.type==='beauty'?'Beauty: shade and quantity, gift with purchase first under Add to bag, brand content, the routine as the bundle, advisor tools, Subscribe and Save.':'Fashion: colour, size, add to bag, then the winning Option A order. The outfit, then alternatives.'}</p>
     ${deb&&c.type==='beauty'?`<div class="f"><span>Product</span>${seg('alt',[['false','Make-up'],['true','Skincare']])}</div>`:''}</div>
   <div class="card"><h3>Gallery, desktop</h3>
-    ${radio('gal','grid2','Two-up grid','Images two across, edge to edge, no margins. The info rail holds on the right while they scroll.')}
+    ${radio('gal','grid2','Two-up grid','Images two across inside the page margin. The info panel holds on the right while they scroll.')}
     ${radio('gal','hero','Hero, then two-up','The first image fills the whole container, the rest two across.')}
     ${radio('gal','stack','Single stack','One image per row at full container width.')}
     ${radio('gal','pinned','Pinned','The images hold at full screen height while the info scrolls. Thumbnails on the left edge.')}</div>
   <div class="card"><h3>Gallery, mobile</h3>
     ${seg('mgal',[['full','Full width'],['peek','Peek next']])}</div>
   <div class="card"><h3>Delivery and returns</h3>
-    ${seg('del',[['line','Get it by line'],['grid','Delivery grid']])}
+    ${seg('del',[['grid','Delivery grid'],['line','Get it by line']])}
     <p style="margin-top:8px">${c.del==='line'?'One line each for the arrival date, returns and the seller. All options open in a panel.':'The DS delivery grid with Delivery and Collection tabs.'}</p></div>
   <div class="card"><h3>Express payment</h3>
-    ${seg('pay',[['row','One row'],['stack','Stacked'],['none','Add to bag only']])}
+    ${seg('pay',[['stack','Stacked'],['row','One row'],['none','Add to bag only']])}
     <p style="margin-top:8px">PayPal express stays on the PDP in every option but the last, which is here only to show the page without it.</p></div>
-  <div class="card"><h3>Services</h3>
-    ${radio('svc','band','One band under the product','Membership, Deliver+ and pay later sit together after Goes well with this.')}
-    ${radio('svc','rail','In the info rail','Under delivery and returns, as today.')}
-    ${radio('svc','nodplus','Band, Deliver+ at checkout only','Membership and pay later only.')}
-    ${radio('svc','off','Off the PDP','All three move to the bag and checkout.')}</div>
+  <div class="card"><h3>Breadcrumb <small>desktop</small></h3>
+    ${radio('bc','top','Above the gallery','Where it is on the live PDP: under the header, on the page margin.')}
+    ${radio('bc','rail','In the info panel','Above the product title.')}
+    ${radio('bc','off','Hidden','No breadcrumb on the PDP.')}</div>
   <div class="card"><h3>Product info</h3>
     ${seg('info',[['acc','Accordions, closed'],['panel','Slide-out panels']])}
     <div class="f" style="margin-top:8px"><span>Editorial block</span>${seg('edit',[['auto','Auto'],['on','On'],['off','Off']])}<small>Auto: on for Karen Millen and Home.</small></div></div>`;

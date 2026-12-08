@@ -304,9 +304,9 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .hd--compact .hd-icons button{width:40px;height:44px}
 .hd-icons button:focus-visible,.hd-burger:focus-visible{outline:var(--border-w-focus) solid var(--border-focus);outline-offset:2px}
 /* desktop bar (≥1024): logo · centred pill search · icons */
-.hd-bar--desktop{height:88px;padding:16px var(--plp-margin,16px);max-width:2000px;margin:0 auto}
+.hd-bar--desktop{height:88px;padding:16px var(--plp-margin,16px);max-width:var(--page-frame,2000px);margin:0 auto}
 .hd-bar--desktop{gap:var(--gap-10,40px)}
-.hd--desktop .hd-bar--desktop{padding:var(--gap-4,16px) 52px} /* live 1440: logo and icons sit 52px in (gap 13) */
+.hd--desktop .hd-bar--desktop{padding:var(--gap-4,16px) var(--page-margin,52px)} /* live 1440: logo and icons sit 52px in (gap 13). A page that sets --page-margin (+ --page-frame) puts the header, the page and the footer on one margin and one max width (PDP 2027, 8 Dec 2026) */
 .hd-bar--desktop .hd-logo{width:141px;max-height:40px;flex:none} /* live: 141 wide on desktop for every fascia */
 .hd-search{flex:1;max-width:800px;margin:0 auto;height:56px;/* production: h-14 */background:var(--surface-media);border:none;border-radius:var(--radius-pill);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;font-family:var(--font-family-base);font-size:16px;font-weight:var(--w-regular);color:var(--text-secondary);cursor:text}
 .hd-search .ics{display:flex;gap:20px;align-items:center}
@@ -440,7 +440,7 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .ftr a{color:inherit;text-decoration:none}
 .ftr ul{list-style:none;margin:0;padding:0}
 .ftr h3,.ftr p{margin:0}
-.ftr-in{width:100%;max-width:1440px;margin:0 auto;padding:0 var(--gap-4,16px)}
+.ftr-in{width:100%;max-width:var(--page-frame,1440px);margin:0 auto;padding:0 var(--gap-4,16px)}
 /* newsletter band — mobile: gap 8 (32px) top/bottom, centred stack, gap 4 (16px) between */
 .ftr-news{background:var(--ftr-band,#FAFAFA)}
 .ftr-news .ftr-in{display:flex;flex-direction:column;gap:var(--gap-4,16px);padding-top:var(--gap-8,32px);padding-bottom:var(--gap-8,32px);text-align:center}
@@ -497,7 +497,7 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 
 /* ---- desktop ≥ 1024: Figma 664-1062 ---- */
 @container (min-width:1024px){
-  .ftr-in{padding:0 var(--gap-20,80px)}
+  .ftr-in{padding:0 var(--page-margin,var(--gap-20,80px))}
   .ftr-news .ftr-in{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--gap-10,40px);text-align:left}
   .ftr-copy{max-width:532px}
   .ftr-copy h3{font-size:36px;line-height:1.2;font-weight:var(--ftr-strong);white-space:nowrap}
@@ -507,7 +507,7 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
   .ftr-sub input{flex:1;min-width:0}
   .ftr-sub .bd{width:auto;flex:none}
   .ftr>.ftr-main{order:1}.ftr>.ftr-strip{order:2}
-  .ftr-main{flex-direction:row;justify-content:space-between;gap:var(--gap-8,32px);padding:var(--gap-10,40px) var(--gap-20,80px) 0}
+  .ftr-main{flex-direction:row;justify-content:space-between;gap:var(--gap-8,32px);padding:var(--gap-10,40px) var(--page-margin,var(--gap-20,80px)) 0}
   .ftr-cols{order:0;display:flex;gap:var(--gap-8,32px);border:0;margin:0}
   .ftr-col{border:0;min-width:0;max-width:none} /* columns hug their links, 32 apart (Figma 14:2013 footer) */
   .ftr-h{padding:0 0 var(--gap-4,16px);cursor:default;font-weight:var(--ftr-strong);line-height:25px;pointer-events:none;text-transform:none}
@@ -521,13 +521,13 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
   .ftr-badges{flex-direction:column;align-items:flex-start;gap:var(--gap-3,12px)}
   .ftr-select{width:248px}
   .ftr-strip{flex-direction:row;justify-content:space-between;align-items:center;gap:var(--gap-6,24px);margin-top:var(--gap-10,40px);padding-top:var(--gap-10,40px);position:relative}
-  .ftr-strip::before{content:"";position:absolute;top:0;left:72px;right:72px;border-top:1px solid var(--border-subtle,#E7E7E7)}
+  .ftr-strip::before{content:"";position:absolute;top:0;left:var(--page-margin,72px);right:var(--page-margin,72px);border-top:1px solid var(--border-subtle,#E7E7E7)}
   .ftr-strip>span:empty{display:none}
   .ftr-strip:has(>span:empty){justify-content:flex-end}
   .ftr-sis{gap:var(--gap-5,20px);justify-content:flex-start;flex-wrap:nowrap}
   .ftr-sis img{height:9px;max-width:none}.ftr-sis img[alt="Warehouse"]{height:4px}.ftr-sis img[alt="Karen Millen"]{width:26px}
   .ftr-pay{flex-wrap:nowrap}
-  .ftr-base{padding:var(--gap-10,40px) var(--gap-20,80px) var(--gap-12,48px)}
+  .ftr-base{padding:var(--gap-10,40px) var(--page-margin,var(--gap-20,80px)) var(--gap-12,48px)}
   .ftr-logo{display:none} /* desktop: copyright only (Figma 14:2013) */
 }
 

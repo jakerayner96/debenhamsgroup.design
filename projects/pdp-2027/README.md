@@ -44,3 +44,19 @@ Gallery on desktop (two-up grid, hero then two-up, single stack, pinned), galler
 - Pinned gallery crops landscape home shots at full screen height.
 - Karen Millen, boohooMAN, boohoo and PLT have no live arrival date in the scrape, so they use the DS one-line delivery row.
 - App view not built yet.
+
+
+## 8 Dec 2026: one container, Option A order
+
+Jake, after desktop screenshots of Passenger, M&S and John Lewis.
+
+- One page container. `page.html` sets `--page-margin` (gap 12, 48px desktop; gap 4, 16px mobile) and `--page-frame` (1440px). The DS header and footer read both, so the logo, the image grid, the info panel, every rail and the footer share the same edges. Wider screens add side space only.
+- Image grid on the left inside the margin (gap 1, 4px between images), info panel on the right, gap 12 (48px) between them.
+- Breadcrumb option (`bc`): above the gallery (live position, default), in the info panel, hidden. Desktop only, as the DS template.
+- Module order under Add to bag = Option A of the PDP layout A/B tests (`ORDER` in page.html). Fashion A won. Home and Beauty A both underperformed, so those two orders are not confirmed; they are used because the shared modules sit in the same positions.
+  - Fashion: BNPL, Unlimited, Delivery / Returns, Deliver+, At a Glance, Accordions (all closed), Handpicked, Bundle, Subscribe & Save, Reviews, We Think You'll Like, Sponsored, Recently Viewed.
+  - Home: BNPL, Unlimited, Delivery / Returns, Deliver+, Cover Genius, Taskrabbit, At a Glance, Accordions, Bundle, Handpicked, Reviews, We Think You'll Like, Sponsored, Recently Viewed.
+  - Beauty: GWP, BNPL, Unlimited, Delivery / Returns, Deliver+, At a Glance, Accordions, Flixmedia, Bundle, Finder, Subscribe & Save, Reviews, We Think You'll Like, Sponsored, Recently Viewed.
+- Desktop: every box module (BNPL to Accordions, plus Bundle, Finder, Subscribe & Save) sits in the right panel; rails run full width below. So on desktop Bundle sits above the Handpicked rail in Fashion. Mobile keeps the exact order.
+- Recommendations: Handpicked slot = "Goes well with this" (the outfit, the range), Bundle = this product plus what completes it, We Think You'll Like slot = "More like this" (alternatives), then Sponsored, then Recently viewed.
+- No DS design yet, placeholders in page.html: Reviews, Gift with purchase, Cover Genius plan, Taskrabbit assembly, Flixmedia brand content, the beauty finder tools.
