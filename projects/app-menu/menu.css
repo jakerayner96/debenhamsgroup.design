@@ -1,0 +1,99 @@
+/* App menu components (App Menu 2027, Figma 4L7TvkBb65PiJqnFiyOtYe). Local to this project until Jake signs them off,
+   then they move into assets/ds/components.css. DS tokens only. Character spacing is 0 everywhere (Jake, 8 Dec 2026).
+   Seven components: Carousel, Tiles (Compact / Large x Cutout / Fill / Circle, optional offer tile), Banner, Brands,
+   Full width tiles, Full width grid, Square tiles. Loading: .am[data-state="skeleton" | "images"], flat blocks, no shine. */
+.am{--am-skel:var(--grey-2,#E7E7E7);--am-skel-img:var(--grey-1,#F2F2F2);display:block;font-family:var(--font-family-base);color:var(--text-primary)}
+[data-brand="plt"] .am{--am-skel:#EFE8D6}   /* PLT: loaders are sand, never grey */
+.am,.am *{letter-spacing:0;box-sizing:border-box}
+.am a{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.am-blk{position:relative}
+.am-blk.sel::after{content:"";position:absolute;inset:0;border:2px solid #0D99FF;pointer-events:none;z-index:4}
+.am-blk[data-t="carousel"]+.am-blk:is([data-t="banner"],[data-t="bands"],[data-t="grid"],[data-t="brands"]){margin-top:24px}
+.am-slot{display:block;background-position:50% 20%;background-size:cover;background-repeat:no-repeat}
+.am-empty{margin:0;padding:64px 24px;text-align:center;font-size:12px;line-height:16px;color:var(--text-secondary,#767676)}
+
+/* Section title, inside Carousel and Brands */
+.am-head{display:flex;align-items:center;gap:8px;padding:24px 16px 12px}
+.am-head__t{flex:1;min-width:0;font-size:20px;line-height:25px;font-weight:var(--w-strong,600)}
+.am .am-head__link{display:flex;align-items:center;gap:4px;font-size:14px;line-height:18px;font-weight:var(--w-regular,300);white-space:nowrap}
+.am-head__link img{width:16px;height:16px;display:block}
+.am-head--tight{height:36px;padding:11px 16px 0}
+
+/* Tiles */
+.am-tiles{display:flex;flex-direction:column;gap:8px;padding:24px 16px}
+.am-tiles--large{gap:12px;padding:16px 16px 24px}
+.am .am-tile{position:relative;display:flex;align-items:center;height:72px;padding:0 24px;background:var(--surface-media);overflow:hidden}
+.am .am-tiles--large .am-tile{height:120px}
+.am-tile__l{position:relative;z-index:1;max-width:190px;font-size:14px;line-height:18px;font-weight:var(--w-strong,600);text-transform:uppercase}
+.am-tiles--large .am-tile__l{font-size:16px;line-height:20px}
+.am-tile--offer .am-tile__l{max-width:160px}
+.am-tile__offer{position:absolute;right:0;top:0;bottom:0;width:150px;padding:0 12px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--surface-action);color:var(--text-on-action);font-size:14px;line-height:18px;font-weight:var(--w-strong,600);text-transform:uppercase}
+.am-tile .am-slot{position:absolute}
+.am-tiles[data-img="cutout"] .am-slot{right:24px;top:8px;width:108px;height:136px;background-size:contain;background-position:center}   /* transparent image floating on the tile */
+.am-tiles--large[data-img="cutout"] .am-slot{width:180px;height:228px}
+.am-tiles[data-img="fill"] .am-slot{right:0;top:0;bottom:0;width:34.865%;background-color:var(--am-skel)}                                /* 129 of 370, flush right */
+.am-tiles[data-img="circle"] .am-slot{right:24px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background-color:var(--am-skel)}
+.am-tiles--large[data-img="circle"] .am-slot{width:96px;height:96px;margin-top:-48px}
+
+/* Carousel */
+.am-rail{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px}
+.am-rail::-webkit-scrollbar{display:none}
+.am-car--bare .am-rail{padding-top:16px}
+.am .am-card{flex:none;width:150px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
+.am-card .am-slot{aspect-ratio:2/3;border-radius:var(--radius-default,4px);background-color:var(--am-skel-img)}
+.am-card--square .am-slot{aspect-ratio:1}
+.am-card__l{font-size:15px;line-height:19px;font-weight:var(--w-strong,600)}
+
+/* Banner */
+.am .am-banner{position:relative;aspect-ratio:402/240;overflow:hidden}
+.am-banner .am-slot{position:absolute;inset:0;background-color:var(--am-skel-img)}
+.am-banner__l{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);padding:8px 12px;background:var(--background-white,#FFF);font-size:15px;line-height:19px;font-weight:var(--w-strong,600)}
+
+/* Brands */
+.am-brands--inverted{background:var(--grey-05,#FAFAFA)}
+.am-logos{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 16px 16px}
+.am .am-logo{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--background-white,#FFF)}
+.am .am-brands--tiles .am-logo{background:var(--surface-media)}
+.am-logo .am-slot{width:93.4%;height:93.4%;background-size:contain;background-position:center}   /* portfolio PNGs are padded squares: 96 x 54 of artwork in a 122 cell */
+.am-logo .am-slot--tight{width:78.7%;height:44.3%}
+
+/* Full width tiles + Full width grid */
+.am-bands{display:flex;flex-direction:column;gap:4px}
+.am .am-band{position:relative;aspect-ratio:402/132;overflow:hidden}
+.am .am-cell{position:relative;overflow:hidden;min-height:0;min-width:0}
+.am-band .am-slot,.am-cell .am-slot{position:absolute;inset:0;background-color:var(--am-skel-img)}
+.am-band::after,.am-cell::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.45));pointer-events:none}
+.am-band__l,.am-cell__l{position:absolute;z-index:1;left:16px;right:16px;bottom:16px;color:var(--text-inverse,#FFF);font-weight:var(--w-strong,600)}
+.am-band__l{font-size:18px;line-height:23px}
+.am-cell__l{font-size:14px;line-height:18px;text-transform:uppercase}
+.am-grid{display:flex;flex-direction:column;gap:2px}
+.am-grid__3{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:402/298}
+.am-grid__3>:nth-child(1){grid-area:1/1/3/2}.am-grid__3>:nth-child(2){grid-area:1/2}.am-grid__3>:nth-child(3){grid-area:2/2}
+.am-grid__3.flip>:nth-child(1){grid-area:1/1}.am-grid__3.flip>:nth-child(2){grid-area:2/1}.am-grid__3.flip>:nth-child(3){grid-area:1/2/3/3}
+.am-grid__2{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.am-grid__2 .am-cell{aspect-ratio:1}
+.am-grid__2 .am-cell.wide{grid-column:1/3;aspect-ratio:402/200}
+
+/* Square tiles */
+.am-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.am .am-sq{display:flex;flex-direction:column}
+.am-sq .am-slot{aspect-ratio:1;background-color:var(--am-skel-img)}
+.am-sq__l{min-height:56px;padding:12px 8px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--surface-media);font-size:13px;line-height:16px;font-weight:var(--w-strong,600);text-transform:uppercase}
+
+/* Loading. images = the copy is in, pictures still to come. skeleton = nothing in yet. Flat blocks, no shine. */
+.am:is([data-state="skeleton"],[data-state="images"]) .am-slot{background-image:none!important}
+.am:is([data-state="skeleton"],[data-state="images"]) .am-tiles[data-img="cutout"] .am-slot{top:12px;width:48px;height:48px;background-color:var(--am-skel);border-radius:var(--radius-default,4px)}
+.am:is([data-state="skeleton"],[data-state="images"]) .am-tiles--large[data-img="cutout"] .am-slot{width:96px;height:96px}
+.am:is([data-state="skeleton"],[data-state="images"]) .am-logo .am-slot{width:78.7%;height:26.2%;border-radius:var(--radius-default,4px);background-color:var(--am-skel-img)}
+.am:is([data-state="skeleton"],[data-state="images"]) .am-brands--tiles .am-logo .am-slot{background-color:var(--am-skel)}
+.am:is([data-state="skeleton"],[data-state="images"]) :is(.am-band,.am-cell)::after{display:none}
+.am:is([data-state="skeleton"],[data-state="images"]) :is(.am-band__l,.am-cell__l){color:var(--text-primary)}
+.am[data-state="skeleton"] .am-tx{display:inline-block;min-width:72px;max-width:100%;height:14px;line-height:14px;border-radius:var(--radius-default,4px);background:var(--am-skel);color:transparent;overflow:hidden;vertical-align:middle;user-select:none}
+.am[data-state="skeleton"] :is(.am-head__t,.am-card__l) .am-tx{background:var(--am-skel-img)}
+.am[data-state="skeleton"] .am-head__t .am-tx{height:20px;min-width:140px}
+.am[data-state="skeleton"] .am-brands--inverted .am-head__t .am-tx{background:var(--am-skel)}
+.am[data-state="skeleton"] .am-head__link{visibility:hidden}
+.am[data-state="skeleton"] .am-tile__offer{background:var(--am-skel)}
+.am[data-state="skeleton"] .am-tile__offer .am-tx{visibility:hidden}
+.am[data-state="skeleton"] .am-banner__l{background:var(--am-skel)}
+.am[data-state="skeleton"] .am-banner__l .am-tx{background:none}

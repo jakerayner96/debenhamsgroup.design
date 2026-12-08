@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="debenhams">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>App menu, page</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;500;600&family=Archivo:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/components.css">
+<link rel="stylesheet" href="projects/app-menu/menu.css">
+<style>
+/* Page scaffolding only. The chrome is the DS app chrome (assets/ds/app-chrome.js); the menu components are menu.css. */
+*{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased;position:relative;min-height:100vh;padding-bottom:96px}
+[data-app-tabbar]{position:fixed;left:0;right:0;bottom:0;z-index:60}
+html.exporting [data-app-tabbar]{position:absolute}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/ds/app-chrome.js"></script>
+<script src="projects/app-menu/data.js"></script>
+<script>
+/* ---- page contract with the shell ----
+   in:  ?s=<json state>, postMessage {protoSet:state, exporting?:bool}, postMessage {protoPing:1}
+   out: {protoReady:1} once loaded, {protoPong:1,h} in reply to a ping, {amSel:id} when a component is clicked, {amLevel:1} on Back.
+   state = {brand, level 1|2, load loaded|skeleton|images, t2, l1:[blocks], l2:[blocks], sel, pic_<id>: uploaded pictures}. */
+const ROOT=new URL('./',document.baseURI).href;
+let S={brand:'debenhams',level:1,load:'loaded',l1:[],l2:[]},EXPORTING=false,LASTSEL='';
+try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const U=p=>p.startsWith('data:')?p:ROOT+p;
+const bg=p=>`style="background-image:url('${U(p)}')"`;
+const tx=s=>`<span class="am-tx">${esc(s)}</span>`;
+function block(b,lv){if(!AM.TYPES[b.t])return '';
+  const c=AM.conf(b),X=Array.from({length:Math.max(0,c.n)},(_,i)=>AM.item(S.brand,lv,b,i,S));let h='';
+  if(b.t==='tiles')h=`<div class="am-tiles am-tiles--${c.size}" data-img="${c.img}">`
+    +(c.offer?`<a class="am-tile am-tile--offer"><span class="am-tile__l">${tx(c.offerL)}</span><span class="am-tile__offer">${tx(c.offerT)}</span></a>`:'')
+    +X.map(x=>`<a class="am-tile"><span class="am-tile__l">${tx(x.label)}</span><span class="am-slot" ${bg(x.img)}></span></a>`).join('')+`</div>`;
+  else if(b.t==='carousel')h=`<div class="am-car${c.title?'':' am-car--bare'}">${c.title?`<div class="am-head"><span class="am-head__t">${tx(c.title)}</span></div>`:''}<div class="am-rail">`
+    +X.map(x=>`<a class="am-card am-card--${c.shape}"><span class="am-slot" ${bg(x.img)}></span><span class="am-card__l">${tx(x.label)}</span></a>`).join('')+`</div></div>`;
+  else if(b.t==='banner')h=`<a class="am-banner"><span class="am-slot" ${bg(X[0].img)}></span>${c.label?`<span class="am-banner__l">${tx(c.label)}</span>`:''}</a>`;
+  else if(b.t==='brands')h=`<div class="am-brands am-brands--${c.style}"><div class="am-head am-head--tight"><span class="am-head__t">${tx(c.title)}</span><a class="am-head__link">${esc(c.link)}<img src="${ROOT}assets/ds/icons/lib/icons-right.svg" alt=""></a></div><div class="am-logos">`
+    +X.map(x=>`<a class="am-logo"><span class="am-slot${x.img.startsWith('data:')?' am-slot--tight':''}" ${bg(x.img)}></span></a>`).join('')+`</div></div>`;
+  else if(b.t==='bands')h=`<div class="am-bands">`+X.map(x=>`<a class="am-band"><span class="am-slot" ${bg(x.img)}></span><span class="am-band__l">${tx(x.label)}</span></a>`).join('')+`</div>`;
+  else if(b.t==='grid'){const cell=(x,k)=>`<a class="am-cell${k||''}"><span class="am-slot" ${bg(x.img)}></span><span class="am-cell__l">${tx(x.label)}</span></a>`;let o='',i=0,flip=0;
+    /* mosaic: threes (one tall + two), alternating sides; two left over = a pair of squares; one left over = full width */
+    if(c.layout==='even')o=`<div class="am-grid__2">${X.map((x,k)=>cell(x,(X.length%2&&k===X.length-1)?' wide':'')).join('')}</div>`;
+    else while(i<X.length){const r=X.length-i;
+      if(r>=3){o+=`<div class="am-grid__3${flip?' flip':''}">${cell(X[i])}${cell(X[i+1])}${cell(X[i+2])}</div>`;i+=3;flip^=1}
+      else if(r===2){o+=`<div class="am-grid__2">${cell(X[i])}${cell(X[i+1])}</div>`;i+=2}
+      else{o+=`<div class="am-grid__2">${cell(X[i],' wide')}</div>`;i+=1}}
+    h=`<div class="am-grid">${o}</div>`}
+  else if(b.t==='cards')h=`<div class="am-cards">`+X.map(x=>`<a class="am-sq"><span class="am-slot" ${bg(x.img)}></span><span class="am-sq__l">${tx(x.label)}</span></a>`).join('')+`</div>`;
+  return `<section class="am-blk${(b.id===S.sel&&!EXPORTING)?' sel':''}" data-block="${esc(b.id)}" data-t="${b.t}">${h}</section>`}
+function render(){if(!AM.B[S.brand])S.brand='debenhams';
+  const lv=S.level===2?2:1,L=(lv===2?S.l2:S.l1)||[];
+  document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);
+  const top=lv===1?DG_appTop('home',{brand:S.brand,inbox:1,base:ROOT}):DG_appTop('title',{title:S.t2||AM.B[S.brand].t2,base:ROOT});
+  document.getElementById('app').innerHTML=top+`<main class="am" data-state="${esc(S.load||'loaded')}">${L.map(b=>block(b,lv)).join('')||'<p class="am-empty">Drag a component in from the left</p>'}</main>`+DG_appTabbar(S.brand,'shop',{base:ROOT});
+  if(S.sel&&S.sel!==LASTSEL){const el=document.querySelector('[data-block="'+S.sel+'"]');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  LASTSEL=S.sel||''}
+render();
+document.getElementById('app').addEventListener('click',e=>{
+  if(e.target.closest('[data-app-top] [aria-label="Back"]')){parent.postMessage({amLevel:1},'*');return}
+  const b=e.target.closest('[data-block]');if(b)parent.postMessage({amSel:b.dataset.block},'*')});
+addEventListener('message',e=>{const d=e.data||{};
+  if(d.protoSet){S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;render()}
+  if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
+addEventListener('load',()=>parent.postMessage({protoReady:1},'*'));
+</script>
+</body>
+</html>

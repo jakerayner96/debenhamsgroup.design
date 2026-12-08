@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App menu configurator</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* ============================================================
+   Review shell — Jake's standard prototype format (model: Core PDP 2026, jakerayner96.github.io/core-pdp-2026).
+   TOP BAR = window controls: fascia chips · Desktop/Mobile · width preset · live width · Full page/Fold · Export.
+   LEFT PANEL = page configuration (project-specific — fill renderPanel()).
+   STAGE = the page in an iframe, drag handle on its right edge to resize; Fold = iPhone Safari frame.
+   EXPORT = one zip: <name>-mobile-390.png + <name>-desktop-1440.png (full page) + config.json + the page code.
+   ============================================================ */
+:root{--bg:#161616;--bar:#000;--panel:#000;--line:rgba(255,255,255,.14);--ink:#F7F7F7;--muted:#9A9A9A;--dim:#707070;--accent:#0D99FF;--ok:#1FA971;--warn:#E8A23B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);font-family:'Google Sans','Montserrat',system-ui,sans-serif;color:var(--muted);display:grid;grid-template-rows:48px 1fr;grid-template-columns:360px 1fr;height:100%;overflow:hidden;font-size:12px}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
+a{color:var(--accent)}
+/* ---- top bar ---- */
+.top{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--bar);border-bottom:1px solid var(--line)}
+.top .ttl{font-weight:600;font-size:12px;color:var(--ink);white-space:nowrap}
+.top .mid{margin:0 auto;display:flex;align-items:center;gap:10px;min-width:0}
+.top .div{width:1px;height:20px;background:rgba(255,255,255,.15);margin:0 4px;flex:none}
+.top .w{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.top .status{font-size:11px;color:var(--muted);white-space:nowrap}
+.top select{background:#161616;color:var(--ink);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:4px 8px;font:inherit;font-size:11.5px}
+.export{display:flex;align-items:center;gap:8px;background:var(--ink);color:#000;padding:6px 12px;border-radius:99px;font-weight:600;font-size:12px;flex:none}
+.export:disabled{opacity:.5;cursor:progress}.export svg{width:13px;height:13px}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden;flex:none}
+.seg button{padding:5px 12px;color:#B0B0B0;font-size:11.5px;white-space:nowrap}
+.seg button.on{background:var(--ink);color:#000;font-weight:700}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.top .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chip{padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.2);font-size:11.5px;color:#B0B0B0;white-space:nowrap}
+.chip.on{background:var(--ink);color:#000;border-color:var(--ink);font-weight:600}
+.chip[disabled]{opacity:.35;cursor:not-allowed}
+/* ---- left panel ---- */
+.panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px 14px 40px}
+.panel h1{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:4px 0 4px;color:var(--ink)}
+.panel .intro{font-size:11px;color:var(--dim);line-height:1.45;margin-bottom:14px}
+.panel select,.panel input{background:#161616;color:var(--ink);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 8px;font:inherit;font-size:11.5px}
+.panel option:disabled{color:#555}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#0E0E0E}
+.card h3{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.card h3 small{font-weight:400;color:var(--dim);font-size:10.5px;margin-left:6px}
+.card p{font-size:11px;color:var(--dim);line-height:1.45;margin-bottom:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:7px 0;cursor:pointer;border-top:1px solid rgba(255,255,255,.07);width:100%;text-align:left}
+.opt:first-child{border-top:none}
+.opt .r{flex:none;width:16px;height:16px;border-radius:99px;border:1.5px solid #6A6A6A;margin-top:1px;position:relative}
+.opt.on .r{border-color:var(--accent);background:var(--accent)}
+.opt.on .r::after{content:"";position:absolute;inset:4px;border-radius:99px;background:#0A0A0A}
+.opt .t{flex:1;min-width:0}.opt .t b{display:block;font-size:12px;font-weight:500;color:#D8D8D8}.opt.on .t b{font-weight:600;color:var(--ink)}
+.opt .t span{display:block;font-size:10.5px;color:var(--dim);line-height:1.4}
+.f{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.f>span{font-size:11px;color:#C8C8C8;font-weight:500}
+.f input,.f select{width:100%}
+.f small{font-size:10.5px;color:var(--dim)}.f small.warn{color:var(--warn)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink);cursor:pointer;font-weight:400}
+.sw input{display:none}.sw i{width:30px;height:18px;border-radius:99px;background:#3A3A3A;position:relative;transition:.15s;flex:none}.sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:99px;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i::after{left:14px}
+.rules{font-size:10.5px;color:var(--dim);line-height:1.55}.rules b{color:#C8C8C8;font-weight:600}
+/* ---- stage: frame + drag handle ---- */
+.stage{position:relative;overflow:hidden;display:flex;align-items:stretch;justify-content:center;padding:0}
+.win{display:flex;height:100%;max-width:100%}
+.holder{display:flex;flex:1;min-height:0}
+iframe{border:none;display:block;height:100%;background:#FFF;box-shadow:0 0 60px rgba(0,0,0,.5)}
+.handle{width:16px;display:flex;align-items:center;justify-content:center;cursor:col-resize;flex:none}
+.handle i{width:5px;height:56px;border-radius:99px;background:#3A3A3A}
+.handle:hover i,.dragging .handle i{background:#6A6A6A}
+body.dragging{user-select:none;cursor:col-resize}body.dragging iframe{pointer-events:none}
+/* ---- fold view: iOS 26 Safari frame (SEEL Enhancements 2026 · 3366-199353) ---- */
+.device{position:relative;display:flex;flex-direction:column;height:100%;background:#FFF}
+.device iframe{flex:1;min-height:0}
+.device .sb,.device .tb,.device .home,.device .chin{display:none}
+body.fold .stage{align-items:center}body.fold .win{height:auto}
+body.fold .device{height:calc(var(--k) * 874px);border-radius:calc(var(--k) * 44px);overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.5)}
+body.fold .device .sb,body.fold .device .tb,body.fold .device .home{display:flex}
+body.fold .device .chin{display:block;flex:none;height:calc(var(--k) * 82px);background:#FFF}
+body.fold .device iframe{box-shadow:none}
+.device .sb{height:calc(var(--k) * 62px);flex:none;background:#FFF;position:relative;align-items:center;justify-content:space-between;padding:0 calc(var(--k) * 30px) 0 calc(var(--k) * 48px);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif}
+.device .sb .time{font-size:calc(var(--k) * 17px);font-weight:600;color:#000;letter-spacing:-.02em;width:calc(var(--k) * 54px)}
+.device .sb .island{position:absolute;left:50%;top:calc(var(--k) * 11px);transform:translateX(-50%);width:calc(var(--k) * 124px);height:calc(var(--k) * 36px);background:#000;border-radius:99px}
+.device .sb .sys{display:flex;align-items:center;gap:calc(var(--k) * 6px)}
+.device .sb .sig{width:calc(var(--k) * 18px);height:calc(var(--k) * 12px)}.device .sb .wifi{width:calc(var(--k) * 16px);height:calc(var(--k) * 12px)}.device .sb .bat{width:calc(var(--k) * 28px);height:calc(var(--k) * 13px)}
+.device .tb{position:absolute;left:0;right:0;bottom:calc(var(--k) * 34px);height:calc(var(--k) * 48px);padding:0 calc(var(--k) * 28px);align-items:center;justify-content:space-between;gap:calc(var(--k) * 8px);pointer-events:none}
+.device .tb .circ{width:calc(var(--k) * 48px);height:calc(var(--k) * 48px);border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.18);display:grid;place-items:center;flex:none;backdrop-filter:blur(12px)}
+.device .tb .circ svg{width:calc(var(--k) * 12px);height:calc(var(--k) * 20px)}.device .tb .circ:last-child svg{width:calc(var(--k) * 22px);height:calc(var(--k) * 6px)}
+.device .tb .url{flex:1;height:calc(var(--k) * 48px);border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--k) * 14px);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;font-size:calc(var(--k) * 17px);color:#000;backdrop-filter:blur(12px)}
+.device .tb .url .pg{width:calc(var(--k) * 20px);height:calc(var(--k) * 18px)}.device .tb .url .rl{width:calc(var(--k) * 20px);height:calc(var(--k) * 20px)}
+.device .home{position:absolute;left:50%;bottom:calc(var(--k) * 8px);transform:translateX(-50%);width:calc(var(--k) * 134px);height:calc(var(--k) * 5px);border-radius:99px;background:#000}
+/* ---- export overlay ---- */
+#exp{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:50}
+#exp[hidden]{display:none}
+#exp .box{background:#0A0A0A;border:1px solid var(--line);color:#FFF;padding:16px 22px;border-radius:12px;font-size:13px;display:flex;gap:12px;align-items:center;max-width:420px}
+#exp .sp{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#FFF;border-radius:99px;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+#hidden{position:fixed;left:-20000px;top:0;width:1px;height:1px;overflow:hidden}
+/* ---- collapse the panel / full screen (desktop) ---- */
+.ib{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#B0B0B0;border:1px solid rgba(255,255,255,.2)}
+.ib:hover{color:var(--ink);border-color:rgba(255,255,255,.45)}.ib svg{width:16px;height:16px}
+.ib.on{background:var(--ink);color:#000;border-color:var(--ink)}
+@media(min-width:761px){.stage{grid-column:2;grid-row:2}
+  body.nopanel{grid-template-columns:0 1fr}body.nopanel .panel{display:none}
+  body.full{grid-template-columns:0 1fr;grid-template-rows:0 1fr}body.full .top,body.full .panel{display:none}body.full .handle{display:none}body.full iframe{box-shadow:none}}
+#fsexit{display:none;position:fixed;right:14px;bottom:14px;z-index:90;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.78);color:#FFF;font-size:11.5px;font-weight:600;opacity:.35;transition:opacity .15s;backdrop-filter:blur(6px)}
+#fsexit:hover{opacity:1}#fsexit svg{width:13px;height:13px}body.full #fsexit{display:flex}
+/* ---- phones: page fills the window; the panel slides over it from a settings tab ---- */
+#mtab,.mhead{display:none}
+@media(max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:1fr}.top{display:none}.stage{padding:0}
+  .win,.holder,.device{width:100%!important}.device{flex:1}iframe{width:100%!important;box-shadow:none}.stage .handle{display:none!important}
+  #mtab{display:grid;place-items:center;position:fixed;left:0;top:64px;z-index:70;width:44px;height:44px;background:#000;color:#FFF;border-radius:0 12px 12px 0;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  #mtab svg{width:22px;height:22px}
+  .panel{position:fixed;inset:0;z-index:80;border-right:none;transform:translateX(-100%);transition:transform .25s ease;padding-top:12px}.panel.open{transform:none}
+  .mhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mhead .chips{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .mhead .mclose{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(255,255,255,.3);color:var(--ink)}
+}
+/* ---- App Menu 2027: app only. The DS app chrome draws its own status bar, so the Safari frame parts go. ---- */
+body.app.fold .device .sb,body.app.fold .device .tb,body.app.fold .device .chin{display:none}
+body.fold .device{max-height:calc(100vh - 72px)}body.full.fold .device{max-height:calc(100vh - 24px)}
+body.app .handle{visibility:hidden}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pi{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#161616;color:#D8D8D8;font-size:11.5px;text-align:left;cursor:grab}
+.pi:hover{border-color:rgba(255,255,255,.45);color:var(--ink)}.pi:active{cursor:grabbing}
+.g{flex:none;display:block;width:28px;height:20px;color:#8A8A8A}.g svg{display:block;width:28px;height:20px}
+.pi:hover .g,.ly.on .g{color:var(--ink)}
+.lay{display:flex;flex-direction:column;gap:6px;min-height:40px}
+.lay .empty{margin:0;padding:12px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;text-align:center}
+.ly{position:relative;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#161616}
+.ly.on{border-color:var(--accent)}
+.ly.da::before,.lay.dz::after{content:"";display:block;height:2px;border-radius:2px;background:var(--accent)}
+.ly.da::before{position:absolute;left:0;right:0;top:-5px}
+.ly-h{display:flex;align-items:center;gap:8px;padding:8px;cursor:grab;color:#D8D8D8}
+.ly-h b{flex:1;font-weight:500;font-size:12px}.ly.on .ly-h b{color:var(--ink);font-weight:600}
+.grip{flex:none;width:10px;height:10px;background:linear-gradient(#6A6A6A,#6A6A6A) 0 1px/100% 1.5px no-repeat,linear-gradient(#6A6A6A,#6A6A6A) 0 4.25px/100% 1.5px no-repeat,linear-gradient(#6A6A6A,#6A6A6A) 0 7.5px/100% 1.5px no-repeat}
+.x{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#8A8A8A}.x:hover{color:var(--ink);background:rgba(255,255,255,.1)}.x svg{width:12px;height:12px}
+.ly-b{padding:10px;border-top:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:10px}
+.ly-b .f{margin-top:0}.ly input{background:#0E0E0E}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#C8C8C8;font-weight:500}
+.seg.sm button{padding:4px 10px;font-size:11px}
+.cnt{display:inline-flex;align-items:center;gap:8px}
+.cnt button{width:24px;height:24px;border-radius:99px;border:1px solid rgba(255,255,255,.25);color:var(--ink);font-size:14px;line-height:1}
+.cnt button:disabled{opacity:.35;cursor:not-allowed}
+.cnt b{min-width:18px;text-align:center;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.its{display:flex;flex-direction:column;gap:6px}
+.its.nolab{flex-direction:row;flex-wrap:wrap}.its.nolab .pk{flex-basis:100%}
+.it{display:flex;align-items:center;gap:8px}.it input{flex:1;min-width:0}
+.th{flex:none;width:34px;height:34px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:#2A2A2A 50% 20%/cover no-repeat}
+.th:hover{border-color:var(--ink)}
+.th.fit,.pk button.fit{background-size:contain;background-position:center;background-color:#F2F2F2}
+.pk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;border:1px solid rgba(255,255,255,.14);border-radius:8px;max-height:132px;overflow-y:auto}
+.pk button,.pk .up{aspect-ratio:1;border-radius:4px;border:1px solid transparent;background:#2A2A2A 50% 20%/cover no-repeat}
+.pk button:hover{border-color:var(--accent)}
+.pk .up{display:grid;place-items:center;cursor:pointer;color:var(--ink);border:1px dashed rgba(255,255,255,.4);background:none}.pk .up svg{width:14px;height:14px}
+#dropz{position:absolute;inset:0;z-index:6;display:none}body.dnd #dropz{display:block}
+#dropl{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--accent);pointer-events:none}#dropl[hidden]{display:none}
+
+</style>
+</head>
+<body class="app">
+<header class="top">
+  <button class="ib" id="pnlbtn" title="Hide the panel ( [ )" aria-label="Hide the panel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+  <span class="ttl" id="ttl">App menu</span>
+  <div class="mid">
+    <span class="chips" id="brands"></span>
+    <span class="div"></span>
+    <span class="seg" id="lvl"><button data-l="1" class="on">Level 1</button><button data-l="2">Level 2</button></span>
+    <select id="preset" aria-label="Width preset" title="Exact width — or drag the handle on the preview">
+      <option value="390">390</option><option value="402" selected>402</option><option value="440">440</option>
+    </select>
+    <span class="w" id="sizebox"></span>
+    <span class="seg" id="fold"><button data-f="0" class="on">Full page</button><button data-f="1">Fold</button></span>
+  </div>
+  <span class="status" id="status"></span>
+  <button class="ib" id="fsbtn" title="Full screen ( F ) — Esc to exit" aria-label="Full screen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+  <button class="export" id="exportbtn" title="Export a zip: full-page PNGs of level 1 and level 2, the config and the page code"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5h11"/></svg>Export</button>
+</header>
+<button id="mtab" aria-label="Open the configurator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<aside class="panel" id="panel">
+  <div class="mhead"><span class="chips" id="brands-m"></span><button class="export" id="exportbtn2">Export</button><button class="mclose" id="mclose" aria-label="Close"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+  <!-- {{PANEL_HTML}} — page configuration lives here; renderPanel() fills #cfgpanel -->
+  <div id="cfgpanel"></div>
+</aside>
+<button id="fsexit" title="Exit full screen (Esc)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>Exit full screen</button>
+<main class="stage" id="stage">
+  <div class="win" id="win"><div class="holder">
+    <div class="device" id="device">
+      <div class="sb"><span class="time">9:41</span><span class="island"></span><span class="sys">
+        <svg class="sig" viewBox="0 0 18 12" fill="#000"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+        <svg class="wifi" viewBox="0 0 16 12" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4 7a5.8 5.8 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1" fill="#000" stroke="none"/></svg>
+        <svg class="bat" viewBox="0 0 28 13"><rect x=".5" y=".5" width="24" height="12" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2" fill="#000"/><path d="M26 4.5v4a2 2 0 0 0 0-4z" fill="#000" fill-opacity=".4"/></svg>
+      </span></div>
+      <iframe id="frame" title="Page preview"></iframe>
+      <div id="dropz"><i id="dropl" hidden></i></div>
+      <div class="tb"><span class="circ"><svg viewBox="0 0 12 20" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg></span><span class="url"><svg class="pg" viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="2" width="14" height="10" rx="1.5"/><path d="M6 6h8M6 9h5M7 16h6"/></svg><span id="urltxt"></span><svg class="rl" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M15 2v4h-4"/></svg></span><span class="circ"><svg viewBox="0 0 22 6" fill="#000"><circle cx="3" cy="3" r="2.2"/><circle cx="11" cy="3" r="2.2"/><circle cx="19" cy="3" r="2.2"/></svg></span></div>
+      <div class="chin"></div><div class="home"></div>
+    </div>
+    <div class="handle" id="hr" title="Drag to resize width"><i></i></div>
+  </div></div>
+</main>
+<div id="exp" hidden><div class="box"><span class="sp"></span><span id="exptxt">Exporting…</span></div></div>
+<div id="hidden"></div>
+<script src="data.js"></script>
+<script>
+/* ======================= PROJECT CONFIG: App Menu 2027 ======================= */
+const P={
+  name:'app-menu',title:'App menu',page:'page.html',
+  brands:[['debenhams','Debenhams'],['boohoo','boohoo'],['boohooman','boohooMAN'],['plt','PLT'],['karenmillen','Karen Millen']],
+  domains:{},
+  files:['page.html','menu.css','data.js'],
+  store:'proto-app-menu',
+  /* one menu per level. A block keeps only what differs from its defaults (data.js TYPES), so the share URL stays short. */
+  initial:b=>({level:1,load:'loaded',t2:AM.B[b].t2,
+    l1:[{id:'a1',t:'grid'},{id:'a2',t:'cards'}],
+    l2:[{id:'b1',t:'carousel',n:3},{id:'b2',t:'tiles',offer:1},{id:'b3',t:'banner'},{id:'b4',t:'brands'}]}),
+};
+let SEL='',PICK=null,DRAG=null,DROP=-1;   /* selected block, open image picker {id,i}, what is being dragged, where it would land */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=p=>p.startsWith('data:')?p:'../../'+p;
+const uid=()=>'x'+Math.random().toString(36).slice(2,7);
+const lkey=()=>S.cfg.level===2?'l2':'l1';
+const blocks=()=>S.cfg[lkey()]||(S.cfg[lkey()]=[]);
+const cur=()=>blocks().find(b=>b.id===SEL);
+function setProp(b,k,v){if(!b)return;if(v===AM.TYPES[b.t].d[k])delete b[k];else b[k]=v}
+function setItem(b,i,k,v){if(!b)return;b.o=b.o||{};b.o[i]=b.o[i]||{};b.o[i][k]=v}
+const sv=x=>`<svg viewBox="0 0 28 20" fill="currentColor">${x}</svg>`;
+const G={
+  carousel:sv('<rect x="1" y="3" width="8" height="12" rx="1"/><rect x="10.5" y="3" width="8" height="12" rx="1"/><rect x="20" y="3" width="8" height="12" rx="1"/><rect x="1" y="16.5" width="5" height="1.5"/><rect x="10.5" y="16.5" width="5" height="1.5"/>'),
+  tiles:sv('<rect x="1" y="2" width="26" height="4.5" rx="1"/><rect x="1" y="7.75" width="26" height="4.5" rx="1"/><rect x="1" y="13.5" width="26" height="4.5" rx="1"/>'),
+  banner:sv('<rect x="1" y="3" width="26" height="14" rx="1"/><rect x="3.5" y="11.5" width="10" height="3.5" fill="#161616"/>'),
+  brands:sv('<rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="19" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/><rect x="19" y="11" width="6" height="6"/>'),
+  bands:sv('<rect x="0" y="1" width="28" height="5.3"/><rect x="0" y="7.35" width="28" height="5.3"/><rect x="0" y="13.7" width="28" height="5.3"/>'),
+  grid:sv('<rect x="0" y="1" width="13.5" height="18"/><rect x="14.5" y="1" width="13.5" height="8.5"/><rect x="14.5" y="10.5" width="13.5" height="8.5"/>'),
+  cards:sv('<rect x="3" y="2" width="10" height="10"/><rect x="15" y="2" width="10" height="10"/><rect x="3" y="13" width="10" height="4" opacity=".5"/><rect x="15" y="13" width="10" height="4" opacity=".5"/>')};
+const XI='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const UP='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M2.5 13.5h11"/></svg>';
+/* the settings of the selected component */
+function editor(b){const c=AM.conf(b),t=b.t,lv=S.cfg.level===2?2:1;
+  const seg=(k,o)=>`<span class="seg sm" data-seg="${k}">${o.map(([v,l])=>`<button data-v="${v}"${String(c[k])===String(v)?' class="on"':''}>${l}</button>`).join('')}</span>`;
+  const rw=(l,x)=>`<div class="rw"><span>${l}</span>${x}</div>`;
+  const tx=(k,l)=>`<label class="f"><span>${l}</span><input data-bk="${k}" value="${esc(c[k])}"></label>`;
+  const cnt=(a,z)=>`<span class="cnt"><button data-n="-1"${c.n<=a?' disabled':''} aria-label="Fewer">−</button><b>${c.n}</b><button data-n="1"${c.n>=z?' disabled':''} aria-label="More">+</button></span>`;
+  const fit=t==='brands'||(t==='tiles'&&c.img==='cutout');
+  const its=lab=>{let h=`<div class="its${lab?'':' nolab'}">`;
+    for(let i=0;i<c.n;i++){const it=AM.item(S.brand,lv,b,i,S.cfg);
+      h+=`<div class="it"><button class="th${fit?' fit':''}" data-pick="${i}" title="Change the image" aria-label="Change image ${i+1}" style="background-image:url('${R(it.img)}')"></button>${lab?`<input data-il="${i}" value="${esc(it.label)}" aria-label="Label ${i+1}">`:''}</div>`;
+      if(PICK&&PICK.id===b.id&&PICK.i===i)h+=`<div class="pk">${AM.pool(S.brand,b).map(p=>`<button data-img="${p}"${fit?' class="fit"':''} style="background-image:url('${R(p)}')"></button>`).join('')}<label class="up" title="Upload an image">${UP}<input type="file" accept="image/*" hidden></label></div>`}
+    return h+'</div>'};
+  if(t==='tiles')return rw('Size',seg('size',[['compact','Compact'],['large','Large']]))+rw('Image',seg('img',[['cutout','Cutout'],['fill','Fill'],['circle','Circle']]))+rw('Tiles',cnt(1,12))
+    +rw('Offer tile',`<label class="sw"><input type="checkbox" data-sw="offer"${c.offer?' checked':''}><i></i></label>`)+(c.offer?`<div class="row2">${tx('offerL','Label')}${tx('offerT','Offer')}</div>`:'')+its(1);
+  if(t==='carousel')return tx('title','Title')+rw('Shape',seg('shape',[['portrait','Portrait'],['square','Square']]))+rw('Cards',cnt(2,8))+its(1);
+  if(t==='banner')return tx('label','Label')+its(0);
+  if(t==='brands')return tx('title','Title')+rw('Background',seg('style',[['inverted','Grey'],['tiles','White']]))+rw('Logos',seg('n',[[3,'3'],[6,'6'],[9,'9']]))+its(0);
+  if(t==='bands')return rw('Tiles',cnt(1,8))+its(1);
+  if(t==='grid')return rw('Layout',seg('layout',[['mosaic','Mosaic'],['even','Even']]))+rw('Cells',cnt(2,12))+its(1);
+  return rw('Tiles',cnt(2,8))+its(1)}
+/* Fill the left panel: the components to drag in, the menu as a list to reorder, the selected one's settings. */
+function renderPanel(host,S,update){
+  const c=S.cfg,L=blocks(),lv=c.level===2?2:1,rer=()=>{panel();update()};
+  host.innerHTML=`<h1>App menu</h1><p class="intro">Drag a component into the menu. Drag to reorder. Click one to change it.</p>
+  <div class="card"><h3>Components</h3><div class="pal">${Object.keys(AM.TYPES).map(k=>`<button class="pi" draggable="true" data-add="${k}"><i class="g">${G[k]}</i><span>${AM.TYPES[k].name}</span></button>`).join('')}</div></div>
+  <div class="card"><h3>Level ${lv} menu</h3>
+    ${lv===2?`<label class="f" style="margin:0 0 10px"><span>Screen title</span><input data-k="t2" value="${esc(c.t2)}"></label>`:''}
+    <div class="lay" id="lay">${L.map(b=>{const on=b.id===SEL;return `<div class="ly${on?' on':''}" data-id="${b.id}"><div class="ly-h" draggable="true"><i class="grip"></i><i class="g">${G[b.t]}</i><b>${AM.TYPES[b.t].name}</b><button class="x" data-del="${b.id}" aria-label="Remove" title="Remove">${XI}</button></div>${on?`<div class="ly-b">${editor(b)}</div>`:''}</div>`}).join('')||'<p class="empty">Drag a component here</p>'}</div></div>
+  <div class="card"><h3>Loading</h3><span class="seg sm" data-seg="load">${[['loaded','Loaded'],['images','Images loading'],['skeleton','Skeleton']].map(([v,l])=>`<button data-v="${v}"${(c.load||'loaded')===v?' class="on"':''}>${l}</button>`).join('')}</span></div>`;
+  document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lv));
+  host.onclick=e=>{const t=e.target.closest('button,.ly-h');if(!t||!host.contains(t))return;const d=t.dataset,b=cur();
+    if(d.add){const nb={id:uid(),t:d.add};blocks().push(nb);SEL=nb.id;PICK=null;rer();return}
+    if(d.del){const A=blocks(),i=A.findIndex(x=>x.id===d.del);if(i>=0)A.splice(i,1);if(SEL===d.del)SEL='';PICK=null;rer();return}
+    const sg=t.closest('[data-seg]');
+    if(sg&&d.v!==undefined){const k=sg.dataset.seg,v=/^\d+$/.test(d.v)?+d.v:d.v;if(k==='load')S.cfg.load=v;else setProp(b,k,v);if(k==='img')PICK=null;rer();return}
+    if(d.n){setProp(b,'n',AM.conf(b).n+ +d.n);rer();return}
+    if(d.pick!==undefined){const i=+d.pick;PICK=(PICK&&PICK.id===SEL&&PICK.i===i)?null:{id:SEL,i};panel();return}
+    if(d.img!==undefined&&PICK){setItem(b,PICK.i,'i',d.img);PICK=null;rer();return}
+    if(t.classList.contains('ly-h')){const id=t.parentNode.dataset.id;SEL=SEL===id?'':id;PICK=null;rer()}};
+  host.oninput=e=>{const t=e.target,d=t.dataset,b=cur();if(t.type==='file'||t.type==='checkbox')return;
+    if(d.k){S.cfg[d.k]=t.value;update()}else if(d.bk){setProp(b,d.bk,t.value);update()}else if(d.il!==undefined){setItem(b,+d.il,'l',t.value);update()}};
+  host.onchange=e=>{const t=e.target,b=cur();
+    if(t.type==='checkbox'&&t.dataset.sw){setProp(b,t.dataset.sw,t.checked?1:0);rer()}
+    if(t.type==='file'&&t.files[0]&&PICK){const i=PICK.i;upload(t.files[0],key=>{setItem(b,i,'i','@'+key);PICK=null;rer()})}};
+  host.querySelectorAll('[data-add]').forEach(el=>el.ondragstart=e=>dstart(e,{type:el.dataset.add}));
+  host.querySelectorAll('.ly-h').forEach(el=>el.ondragstart=e=>dstart(e,{id:el.parentNode.dataset.id}));
+  const lay=host.querySelector('#lay');
+  lay.ondragover=e=>{if(!DRAG)return;e.preventDefault();const rows=[...lay.querySelectorAll('.ly')];let idx=rows.length;
+    for(let i=0;i<rows.length;i++){const r=rows[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){idx=i;break}}
+    DROP=idx;rows.forEach((r,i)=>r.classList.toggle('da',i===idx));lay.classList.toggle('dz',idx===rows.length)};
+  lay.ondragleave=e=>{if(!lay.contains(e.relatedTarget)){lay.querySelectorAll('.da').forEach(r=>r.classList.remove('da'));lay.classList.remove('dz')}};
+  lay.ondrop=e=>{e.preventDefault();drop(DROP)};
+}
+/* drag and drop: a new component from the list, or an existing one to a new place. Drop on the menu list or on the phone. */
+function dstart(e,d){DRAG=d;DROP=-1;e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',d.type||d.id);setTimeout(()=>document.body.classList.add('dnd'))}
+function dend(){DRAG=null;document.body.classList.remove('dnd');const l=document.getElementById('dropl');if(l)l.hidden=true;
+  document.querySelectorAll('.ly.da').forEach(r=>r.classList.remove('da'));const y=document.getElementById('lay');if(y)y.classList.remove('dz')}
+function drop(idx){const A=blocks(),d=DRAG;dend();if(!d||idx<0)return;
+  if(d.type){const nb={id:uid(),t:d.type};A.splice(idx,0,nb);SEL=nb.id}
+  else{const from=A.findIndex(b=>b.id===d.id);if(from<0)return;const m=A.splice(from,1)[0];A.splice(from<idx?idx-1:idx,0,m)}
+  PICK=null;panel();update()}
+/* an uploaded picture is scaled down and kept in the settings as pic_<id> (left out of the share URL) */
+function upload(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const png=/png|webp|gif|svg/.test(file.type),m=png?720:1000,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const key='pic_'+uid();S.cfg[key]=c.toDataURL(png?'image/png':'image/jpeg',.86);cb(key)};im.src=r.result};r.readAsDataURL(file)}
+/* ============================================================================= */
+
+let S={brand:new URLSearchParams(location.search).get('brand')||'',w:402,fold:true,by:{}};
+try{const s=JSON.parse(localStorage.getItem(P.store)||'null');if(s)S=Object.assign(S,s,{brand:S.brand||s.brand})}catch(e){}
+if(!P.brands.some(b=>b[0]===S.brand))S.brand=P.brands[0][0];
+Object.defineProperty(S,'cfg',{get(){return S.by[S.brand]||(S.by[S.brand]=P.initial(S.brand))},set(v){S.by[S.brand]=v},enumerable:false});
+/* SHARE URL (Jake 12 Nov 2026 — every prototype): the address bar always holds the whole view — fascia, device + width, fold, app, LIVE / NEW,
+   the panel shown or hidden, and every setting (page, open chat, options …) as the difference from the fascia's defaults (?s=, pictures left out).
+   Set it up, copy the URL from the browser, send it: it opens exactly like that for them. A link wins over what this browser had saved. */
+function cfgDiff(){const d=P.initial(S.brand)||{},c=S.cfg||{},o={};for(const k in c){const v=c[k];if(typeof v==='string'&&(v.startsWith('data:')||v.length>3000))continue;if(JSON.stringify(v)!==JSON.stringify(d[k]))o[k]=v}return o}
+function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);if(S.app)q.set('app','1');else q.set('w',String(S.w||0));if(S.fold)q.set('fold','1');if(S.ver&&S.ver!=='live')q.set('ver',S.ver);
+  try{if(ui&&ui.nopanel)q.set('panel','0')}catch(e){}const d=cfgDiff();if(Object.keys(d).length)q.set('s',JSON.stringify(d));history.replaceState(null,'','?'+q.toString()+location.hash)}catch(e){}}
+(()=>{const q=new URLSearchParams(location.search);if(!q.has('w')&&!q.has('app')&&!q.has('s'))return;   /* an old ?brand= link keeps what this browser saved */
+  S.app=q.get('app')==='1';if(q.has('w'))S.w=+q.get('w')||0;S.fold=q.get('fold')==='1';S.ver=q.get('ver')||'live';
+  let d={};try{d=JSON.parse(q.get('s')||'{}')}catch(e){}S.by[S.brand]=Object.assign(P.initial(S.brand),d)})();
+const $=s=>document.querySelector(s),frame=$('#frame'),stage=$('#stage'),win=$('#win'),preset=$('#preset');
+const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,w:S.w,fold:S.fold,by:S.by}))}catch(e){}};
+const state=()=>Object.assign({brand:S.brand,sel:SEL},S.cfg);
+const src=()=>{const s=state();for(const k in s)if(k.startsWith('pic_'))delete s[k];return P.page+'?s='+encodeURIComponent(JSON.stringify(s))+'&_='+Date.now()};   /* uploaded pictures follow by message */
+function update(){save();try{frame.contentWindow.postMessage({protoSet:state()},'*')}catch(e){frame.src=src()}}
+function panel(){renderPanel($('#cfgpanel'),S,()=>{update()})}
+function apply(){
+  if(matchMedia('(max-width:760px)').matches){frame.style.width='100%';win.style.width='100%';return}
+  const fs=document.body.classList.contains('full'),avail=stage.clientWidth-(fs?0:16),w=Math.min(S.w||avail,avail);
+  frame.style.width=w+'px';win.style.width=(w+(fs&&w>=avail?0:16))+'px';
+  const mobile=w<600;document.body.classList.toggle('fold',S.fold&&mobile);document.documentElement.style.setProperty('--k',(w/390).toFixed(4));
+  document.querySelectorAll('#fold button').forEach(b=>{b.classList.toggle('on',(+b.dataset.f===1)===(S.fold&&mobile));b.disabled=!mobile});
+  $('#urltxt').textContent=P.domains[S.brand]||'';$('#sizebox').textContent=Math.round(w)+'px';
+  document.querySelectorAll('#dev button').forEach(b=>b.classList.toggle('on',(b.dataset.w==='390'&&w<600)||(b.dataset.w==='0'&&w>=600)));
+}
+function brands(){['#brands','#brands-m'].forEach(id=>{$(id).innerHTML=P.brands.map(([v,n])=>`<button class="chip${S.brand===v?' on':''}" data-b="${v}">${n}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>setBrand(b.dataset.b))})}
+function setBrand(b){SEL='';PICK=null;S.brand=b;history.replaceState(null,'','?brand='+b);$('#ttl').textContent=P.title+', '+(P.brands.find(x=>x[0]===b)||[0,b])[1];brands();panel();save();frame.src=src();apply()}
+document.querySelectorAll('#dev button').forEach(b=>b.onclick=()=>{S.w=+b.dataset.w;preset.value=String(S.w);save();apply()});
+preset.onchange=()=>{S.w=+preset.value;save();apply()};
+document.querySelectorAll('#fold button').forEach(b=>b.onclick=()=>{S.fold=b.dataset.f==='1';save();apply()});
+$('#hr').addEventListener('pointerdown',e=>{e.preventDefault();document.body.classList.add('dragging');const sx=e.clientX,sw=frame.offsetWidth;
+  const move=ev=>{S.w=Math.max(320,sw+(ev.clientX-sx));preset.value='0';apply()};
+  const up=()=>{document.body.classList.remove('dragging');removeEventListener('pointermove',move);removeEventListener('pointerup',up);save()};
+  addEventListener('pointermove',move);addEventListener('pointerup',up)});
+addEventListener('resize',apply);
+$('#mtab').onclick=()=>$('#panel').classList.add('open');$('#mclose').onclick=()=>$('#panel').classList.remove('open');
+/* desktop: hide the panel ( [ ) · full screen ( F , Esc exits) — the page fills the window; the choice is remembered */
+const UI=P.store+':ui';let ui={};try{ui=JSON.parse(localStorage.getItem(UI)||'{}')}catch(e){}if(new URLSearchParams(location.search).get('panel')==='0')ui.nopanel=true;
+function chrome(){setTimeout(syncURL);document.body.classList.toggle('nopanel',!!ui.nopanel);$('#pnlbtn').classList.toggle('on',!!ui.nopanel);$('#pnlbtn').title=ui.nopanel?'Show the panel ( [ )':'Hide the panel ( [ )';try{localStorage.setItem(UI,JSON.stringify({nopanel:ui.nopanel}))}catch(e){};apply()}
+function full(on){document.body.classList.toggle('full',on);$('#fsbtn').classList.toggle('on',on);
+  try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}apply()}
+$('#pnlbtn').onclick=()=>{ui.nopanel=!ui.nopanel;chrome()};
+$('#fsbtn').onclick=()=>full(!document.body.classList.contains('full'));$('#fsexit').onclick=()=>full(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))full(false)});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='['){ui.nopanel=!ui.nopanel;chrome()}else if(e.key==='f'||e.key==='F')full(!document.body.classList.contains('full'));else if(e.key==='Escape'&&document.body.classList.contains('full'))full(false)});
+chrome();
+if(![390,402,440].includes(S.w))S.w=402;preset.value=String(S.w);
+setBrand(S.brand);
+
+/* ---- App menu wiring: the level switch, messages from the page, dropping a component on the phone ---- */
+document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>{S.cfg.level=+b.dataset.l;SEL='';PICK=null;panel();update()});
+addEventListener('message',e=>{const d=e.data||{};if(e.source!==frame.contentWindow)return;
+  if(d.protoReady)frame.contentWindow.postMessage({protoSet:state()},'*');   /* the full state, uploaded pictures included */
+  if(d.amSel!==undefined&&d.amSel!==SEL){SEL=d.amSel;PICK=null;panel();update();const r=document.querySelector('.ly.on');if(r)r.scrollIntoView({block:'nearest'})}
+  if(d.amLevel){S.cfg.level=d.amLevel;SEL='';PICK=null;panel();update()}});
+addEventListener('dragend',dend);
+const dz=$('#dropz'),dl=$('#dropl');
+dz.ondragover=e=>{if(!DRAG)return;e.preventDefault();const fr=frame.getBoundingClientRect(),y=e.clientY-fr.top;let bl=[],ly=120;
+  try{const doc=frame.contentDocument;bl=[...doc.querySelectorAll('[data-block]')];const m=doc.querySelector('.am');if(m)ly=m.getBoundingClientRect().top}catch(err){}
+  let idx=bl.length;if(bl.length)ly=bl[bl.length-1].getBoundingClientRect().bottom;
+  for(let i=0;i<bl.length;i++){const r=bl[i].getBoundingClientRect();if(y<r.top+r.height/2){idx=i;ly=r.top;break}}
+  DROP=idx;dl.style.top=(Math.max(0,Math.min(fr.height-3,ly))+(fr.top-dz.getBoundingClientRect().top)-1)+'px';dl.hidden=false};
+dz.ondragleave=()=>{dl.hidden=true};
+dz.ondrop=e=>{e.preventDefault();drop(DROP)};
+
+/* ---------- Export: one zip — full-page 390 + 1440 PNGs, config.json, the page code ---------- */
+const status=$('#status'),exp=$('#exp'),exptxt=$('#exptxt');
+function loadFrame(w,extra){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:900px;border:0`;f.src=src();$('#hidden').appendChild(f);
+  const t=setTimeout(()=>rej(new Error('page did not answer protoReady')),20000);
+  const onMsg=e=>{if(e.source!==f.contentWindow||!e.data)return;
+    if(e.data.protoReady){f.contentWindow.postMessage({protoSet:Object.assign(state(),extra||{},{sel:''}),exporting:true},'*');setTimeout(()=>f.contentWindow.postMessage({protoPing:1},'*'),400)}
+    if(e.data.protoPong){clearTimeout(t);removeEventListener('message',onMsg);f.style.height=(e.data.h+20)+'px';setTimeout(()=>res(f),700)}};
+  addEventListener('message',onMsg)})}
+async function shot(w,extra){const f=await loadFrame(w,extra),doc=f.contentDocument,h=doc.documentElement.scrollHeight;
+  const c=await html2canvas(doc.documentElement,{width:w,height:h,windowWidth:w,windowHeight:h,scale:2,useCORS:true,backgroundColor:'#FFFFFF',logging:false});f.remove();
+  return new Promise(r=>c.toBlob(r,'image/png'))}
+const stamp=()=>new Date().toISOString().slice(0,16).replace('T','-').replace(':','');
+async function doExport(){const btns=[$('#exportbtn'),$('#exportbtn2')];btns.forEach(b=>b.disabled=true);exp.hidden=false;
+  try{const name=`${P.name}-${S.brand}-${stamp()}`;
+    exptxt.textContent='Rendering level 1…';const m=await shot(402,{level:1});
+    exptxt.textContent='Rendering level 2…';const d=await shot(402,{level:2});
+    exptxt.textContent='Packaging…';const zip=new JSZip(),root=zip.folder(name);
+    root.file(`${name}-level-1.png`,m);root.file(`${name}-level-2.png`,d);
+    root.file('config.json',JSON.stringify(Object.assign(state(),{exportedAt:new Date().toISOString()}),null,2));
+    for(const f of P.files){try{const r=await fetch(f);if(r.ok)root.file(f,await r.blob())}catch(e){}}
+    root.file('README.txt',`${P.title} — ${S.brand}\nExported ${new Date().toISOString()}\n\n${name}-level-1.png / -level-2.png = the two menu levels at this configuration, 402 wide.\nconfig.json = the decision record. Open ${P.page} over HTTP with ?s=<config.json> to reproduce it.\n`);
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    status.textContent='Exported, zip with both levels';
+  }catch(err){console.error(err);status.textContent='Export failed: '+err.message}
+  finally{btns.forEach(b=>b.disabled=false);exp.hidden=true;setTimeout(()=>status.textContent='',8000)}}
+$('#exportbtn').onclick=doExport;$('#exportbtn2').onclick=doExport;
+</script>
+<script src="../../assets/ds/proto-shot.js"></script>   <!-- Screenshot button beside Export: PNG of what is on screen in the device frame -->
+</body>
+</html>
