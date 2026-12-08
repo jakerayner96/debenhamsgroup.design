@@ -69,3 +69,5 @@ Jake, with a Frankie Shop mobile PDP as the reference: an option for the accordi
 - Tabs: Description, Details and care (Home: Dimensions and materials, Beauty: How to use and ingredients), Delivery, Returns.
 - Built on the DS: Tabs, large (`.tabs--lg`) and Tab panes (`.tab-panes`), both added to the DS for this (changelog 2026.12.08b). Panes share one grid cell, so the section keeps one height.
 - Desktop: first full-width section, above Goes well with this. Mobile: same place in the order as the accordions, tabs scroll sideways.
+
+- 8 Dec, later: no divider lines between the full-width sections (tabs, rails, reviews); spacing separates them.
