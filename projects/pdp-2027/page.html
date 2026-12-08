@@ -285,9 +285,11 @@ const INFO=P=>[['desc','Description',`<p>${esc(P.desc)}</p>`],
   ['returns','Returns',`<p>${esc(P.ret||'')}. Exclusions apply.</p>`],
   ['offers','Offers',`<ul>${(P.promo||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`]];
 const glance=P=>P.glance&&P.glance.length?`<ul class="glance glance--chips" data-slot="glance">${P.glance.map(g=>`<li><i>${ico('icons-tick')}</i>${esc(g)}</li>`).join('')}</ul>`:'';
+/* tab labels in title case (Jake 8 Dec): small words stay lower case after the first */
+const tc=t=>t.split(' ').map((w,i)=>i&&/^(and|or|of|to|the|a|an|in|for|on|with)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
 function info(P){const rows=INFO(P).filter(r=>r[0]!=='offers');
   /* tabs: big horizontal tabs in a full-width section under the gallery and panel, above the recs (DS .tabs--lg + .tab-panes) */
-  if(S.info==='tabs')return `<section class="c27-zone c27-info" data-slot="info"><div class="tabs tabs--lg" role="tablist" aria-label="Product information">${rows.map((r,i)=>`<button role="tab" id="it-${r[0]}" aria-selected="${!i}" aria-controls="ip-${r[0]}"${i?' tabindex="-1"':''} class="${i?'':'on'}">${r[1]}</button>`).join('')}</div><div class="tab-panes">${rows.map((r,i)=>`<div role="tabpanel" id="ip-${r[0]}" aria-labelledby="it-${r[0]}" class="c27-pane${i?'':' on'}">${r[2]}</div>`).join('')}</div></section>`;   /* every accordion closed by default, Description included (Option A) */
+  if(S.info==='tabs')return `<section class="c27-zone c27-info" data-slot="info"><div class="tabs tabs--lg" role="tablist" aria-label="Product information">${rows.map((r,i)=>`<button role="tab" id="it-${r[0]}" aria-selected="${!i}" aria-controls="ip-${r[0]}"${i?' tabindex="-1"':''} class="${i?'':'on'}">${tc(r[1])}</button>`).join('')}</div><div class="tab-panes">${rows.map((r,i)=>`<div role="tabpanel" id="ip-${r[0]}" aria-labelledby="it-${r[0]}" class="c27-pane${i?'':' on'}">${r[2]}</div>`).join('')}</div></section>`;   /* every accordion closed by default, Description included (Option A) */
   return S.info==='panel'?`<div class="c27-rows">${rows.map(r=>`<button class="c27-row" data-panel="${r[0]}">${r[1]}${ico('icons-right')}</button>`).join('')}</div>`
     :`<div class="acc-set" data-slot="info">${rows.map(r=>`<div class="acc"><button class="acc-h">${r[1]}<img src="${LIB}icons-down.svg" alt=""></button><div class="acc-b">${r[2]}</div></div>`).join('')}</div>`}
 const bnpl=P=>strip(V('bnpl',0)).replace(/£23\.33/g,'£'+(num(P.price)/3).toFixed(2)).replace(/£17\.50/g,'£'+(num(P.price)/4).toFixed(2));
