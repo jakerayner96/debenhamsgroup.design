@@ -172,24 +172,22 @@
   function paintDrawer(){
     const dr=document.getElementById('sfDrawer');if(!dr)return;
     const src=shown(),prev=dr.querySelector('.rows'),st=prev?prev.scrollTop:0;
-    let title='Filters',body='';
+    let title='Filters',body='',clr=null; // clr: Clear all sits in the header row, so nothing above the list moves when a box is ticked
     if(LVL.t==='root'){
       title=O.variant==='combined'?'Sort & Filter':'Filters';
-      const chips=chipGroups(src);
-      body+=chips.length?`<div class="sf-applied"><button class="sf-clear" data-clear>Clear all</button><div class="sf-chips">${chips.map(c=>`<span class="sf-chip sf-chip--x"><button aria-label="Remove ${esc(c.label)}" data-rm="${esc(c.f)}" data-g="${esc(c.g||'')}">${ic('icons-close-12')}</button>${esc(c.label)}</span>`).join('')}</div></div>`:'';
+      clr=anyIn(src)?'data-clear':'';
       // every section is an accordion: a tap expands it in place to its tick boxes (never a tap through to a second screen)
-      body+=`<div class="acc-set sf-accs">${(O.variant==='combined'?accRow('__sort','Sort',`<div class="sf-opts">${sortRows(shownSort())}</div>`):'')+ROOT.map(f=>accRow(f,f,facetBody(f,src))).join('')}</div>`;
+      body+=`<div class="acc-set sf-accs">${(O.variant==='combined'?accRow('__sort','Sort',`<div class="sf-opts">${sortRows(shownSort())}</div>`):'')+ROOT.map(f=>{const n=valsIn(src,f).length;return accRow(f,n?`${f} (${n})`:f,facetBody(f,src));}).join('')}</div>`;
     }else if(LVL.t==='sort'){
       title='Sort';body=`<div class="sf-opts">${sortRows(shownSort())}</div>`;
     }else{ // single-facet drawer (pills / exposed): Clear all + a chip per value, as Figma 1665:6045 / 1783:13205
       title=LVL.f;
-      const vs=Object.keys(src).filter(k=>k.split('|')[0]===LVL.f).map(k=>k.split('|'));
-      body+=vs.length?`<div class="sf-applied"><button class="sf-clear" data-clear-f="${esc(LVL.f)}">Clear all</button><div class="sf-chips">${vs.map(([f,g,v])=>`<span class="sf-chip sf-chip--x"><button aria-label="Remove ${esc(v)}" data-rmv="${esc(v)}" data-f="${esc(f)}" data-g="${esc(g)}">${ic('icons-close-12')}</button>${esc(v)}</span>`).join('')}</div></div>`:'';
+      clr=anyIn(src,LVL.f)?`data-clear-f="${esc(LVL.f)}"`:'';
       body+=facetBody(LVL.f,src);
     }
     dr.setAttribute('aria-label',title);
-    // header = the DS modal header (.modal-hd: title SemiBold 20, 16px close at gap 6)
-    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span><button class="modal-x" aria-label="Close"></button></div>
+    // header = the DS modal header (.modal-hd: title SemiBold 20, 16px close at gap 6) + Clear all left of the close when anything is ticked
+    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span>${clr!==null?`<button class="sf-clear"${clr?' '+clr:' hidden'}>Clear all</button>`:''}<button class="modal-x" aria-label="Close"></button></div>
       <div class="rows">${body}</div>
       <button class="sf-cta${busy?' spn':''}" aria-busy="${busy}"><span class="lbl">View products</span><i class="spin"></i></button>`;
     dr.querySelector('.rows').scrollTop=st; // a repaint keeps the scroll position

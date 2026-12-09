@@ -385,8 +385,10 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-drawer.out{animation:mdldown .26s ease-in forwards}
 html.sf-lock,html.sf-lock body{overflow:hidden}
 /* header = the DS modal header (.modal-hd + .mt + .modal-x 16px close), never a local one (9 Dec, Jake: "X is too big") */
-.sf-drawer .modal-hd{flex:none}
-.sf-drawer .rows{flex:1;overflow-y:auto;padding:24px 24px 8px;overscroll-behavior:contain}
+.sf-drawer .modal-hd{flex:none;align-items:center}
+.sf-drawer .modal-hd .sf-clear{margin-left:auto;line-height:25px}.sf-drawer .modal-hd .sf-clear+.modal-x{margin-left:0}
+.sf-drawer .modal-hd .sf-clear[hidden]{display:none}
+.sf-drawer .rows{flex:1;overflow-y:auto;padding:24px 24px 104px;overscroll-behavior:contain} /* bottom clears the floating View products */
 .sf-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-regular);width:100%;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;color:var(--text-primary);cursor:pointer;text-align:left}
 .sf-row:first-child{margin-top:-16px}
 .sf-applied+.sf-row{margin-top:0}
@@ -397,7 +399,7 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-accs .acc-b{padding:0 0 var(--gap-4,16px)}
 .sf-drawer .sf-grp-h{font-size:16px;height:44px}
 .sf-drawer .sf-grp.open .sf-opts{padding:4px 0 0}
-.sf-showmore{padding:8px 0 4px;text-decoration:underline;text-underline-offset:2px}
+.sf-showmore{padding:16px 0 4px;text-decoration:underline;text-underline-offset:2px}
 .sf-row i{width:16px;height:16px;background:url("icons/lib/icons-right.svg") center/contain no-repeat}
 /* options: DS Checkbox (.chk) or Radio (.rad) + label, gap 4 (16px), 40 tall — they change on tap, never wait for the call */
 .sf-opts{display:flex;flex-direction:column}
@@ -415,6 +417,8 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-cta{margin:16px 24px 24px;min-height:48px;background:var(--surface-action);color:var(--text-on-action);border:none;border-radius:var(--radius-default);font-family:inherit;font-size:14px;font-weight:var(--w-strong);letter-spacing:0;text-transform:uppercase;cursor:pointer;display:grid;place-items:center;flex:none;transition:background var(--dur-base,.2s)}
 .sf-cta>*{grid-area:1/1}
 .sf-cta .spin{display:none}
+/* floats over the list with the DS float shadow (Figma MAN PDP 36:17221 Shadow/float), no block behind it (Jake 9 Dec) */
+.sf-drawer .sf-cta{position:absolute;left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:0;box-shadow:var(--shadow-float)}
 .sf-cta.spn{background:var(--surface-neutral);color:var(--text-primary);pointer-events:none}
 .sf-cta.spn .lbl{visibility:hidden}
 .sf-cta.spn .spin{display:inline-block}
