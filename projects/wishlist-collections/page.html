@@ -15,11 +15,11 @@
 (function(){
   const SRC={home:'templates/home.html',plp:'projects/plp-alignment/plp.html',pdp:'templates/pdp.html',bag:'templates/bag.html',wishlist:'templates/wishlist.html'};
   /* Wishlist collections (9 Dec 2026): the master's page + proto.js (the shopper state: a fresh wishlist store in the state the panel picks) */
-  let S={brand:'debenhams',page:'plp',wl:'new',rv:1};
+  let S={brand:'debenhams',page:'plp',wl:'new',rv:1,sf:'pills'};
   try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}   // URLSearchParams already decodes
   if(!SRC[S.page])S.page='home';
   /* the templates read ?s= / ?brand= (the PLP also ?mode=new) */
-  const sp=new URLSearchParams();sp.set('s',JSON.stringify(S));sp.set('brand',S.brand);if(S.page==='plp')sp.set('mode','new');
+  const sp=new URLSearchParams();sp.set('s',JSON.stringify(S));sp.set('brand',S.brand);if(S.page==='plp'){sp.set('mode','new');sp.set('sf',S.sf||'pills')}   /* the PLP's sort & filter = the DS drop-in (sort-filter.js), as projects/sort-filter */
   history.replaceState(null,'',location.pathname+'?'+sp.toString());
   try{const k='wlc-proto-rv:'+S.brand;if(localStorage.getItem(k)!==String(S.rv)){localStorage.setItem(k,String(S.rv));
     const I='templates/img/wishlist/insp/',abs=p=>new URL(p,document.baseURI).href,all={},t=Date.now();

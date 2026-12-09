@@ -834,6 +834,7 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
    via --toast-top (assets/ds/toast.js DG_toast sets it and follows the sticky bar while it shows) */
 .toast--top{line-height:18px}
 .toast--top .toast-msg{flex:1;min-width:0}
+.toast--top .toast-ic{width:20px;height:20px;flex:none;display:block}   /* leading icon (DG_toast icon): a DS lib icon, 1pt non-scaling stroke (9 Dec, wishlist toasts) */
 .toast--top .toast-end{display:flex;align-items:center;gap:var(--gap-4,16px);flex:none}
 .toast--top .toast-end .act{font-size:13.33px;line-height:17px}
 .toast--top .toast-x{width:12px;height:12px;flex:none;padding:0;border:0;cursor:pointer;background:url("icons/lib/icons-close-12.svg") center/12px 12px no-repeat}   /* 12 grid: 1px stroke */

@@ -3,7 +3,7 @@
    PLACEMENT (10 Nov 2026): phones + tablets (< 1024) float it at the BOTTOM, 16 in and 16 up (components.css), lifted above anything pinned to the
    bottom of the screen (--toast-bottom: sticky add-to-bag bars, cookie bars, [data-toast-avoid]). Desktop: top-centred UNDER THE USP BANNERS —
    --toast-top = the bottom of the lowest USP row in view (the sticky black bar once the page scrolls) + 16 — following that edge while it shows.
-     DG_toast({msg, action:'View', onAction, close:true, ms:6000, busy:false}) → {el, close(), done(action)}   (one at a time; a new toast replaces the old)
+     DG_toast({msg, action:'View', onAction, close:true, ms:6000, busy:false, icon})   icon = a DS icon library file URL (20, 1pt), drawn before the message (9 Dec: the wishlist toasts) → {el, close(), done(action)}   (one at a time; a new toast replaces the old)
        busy:true shows the small spinner where the action goes (saving…); done('Manage') swaps it for the action when the save lands.
      DG_toastTop() → the px value the toast uses (also exported for .toast--prod callers) */
 (function(root){
@@ -21,7 +21,7 @@
   let cur=null;
   function toast(o){o=o||{};if(cur)cur.close(true);
     const el=document.createElement('div');el.className='toast toast--top';el.setAttribute('role','status');el.setAttribute('data-dg-toast','');
-    el.innerHTML=`<span class="toast-msg">${esc(o.msg)}</span><span class="toast-end">${o.busy?'<span class="spin sm" aria-label="Saving"></span>':o.action?`<button class="act" type="button">${esc(o.action)}</button>`:''}${o.close===false?'':'<button class="toast-x" type="button" aria-label="Close"></button>'}</span>`;
+    el.innerHTML=`${o.icon?`<img class="toast-ic" src="${esc(o.icon)}" alt="" aria-hidden="true">`:''}<span class="toast-msg">${esc(o.msg)}</span><span class="toast-end">${o.busy?'<span class="spin sm" aria-label="Saving"></span>':o.action?`<button class="act" type="button">${esc(o.action)}</button>`:''}${o.close===false?'':'<button class="toast-x" type="button" aria-label="Close"></button>'}</span>`;
     document.body.appendChild(el);
     const place=()=>{el.style.setProperty('--toast-top',toastTop()+'px');el.style.setProperty('--toast-bottom',toastBottom()+'px')};let raf=0;const onMove=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(place)};
     place();addEventListener('scroll',onMove,{passive:true});addEventListener('resize',onMove);

@@ -3,7 +3,7 @@
    Every wishlist button on a page — PLP cards (.pc-iconbtn), the PDP title (.wish), .wl-btn, anything with aria-label "Add to wishlist" or [data-wish] —
    toggles on tap: the glyph swaps to its filled form (heart / bookmark / PLT heart → *-fill.svg) with a small pop, and the item goes into the store:
      add, first wishlist ever with no collections → the onboarding Add to Collections modal (NEW · Organise your wishlist · fanned collage · + Create New), no toast
-     add, no collections yet (after the first) → the DS white toast "Added" · Create a Collection (spinner while saving) → Create New Collection;
+     add, no collections yet (after the first) → the DS white toast "Added" · Create a Collection (no spinner, the wishlist glyph first — 9 Dec) → Create New Collection;
                       CREATE puts the item in it and toasts "Added to <name>" (9 Dec 2026, Best App Ever 2546:36232, in the white toast style)
      add, once a collection exists → Add to Collections opens on every tap (9 Dec 2026, 2145:120753): My Wishlist first, ticked (the item is already in it),
                       then the collections, + Create New last; untick My Wishlist + SAVE = take it off the wishlist and every collection
@@ -25,11 +25,14 @@
   const DS=me?me.replace(/wishlist\.js(\?.*)?$/,''):new URL('assets/ds/',document.baseURI).href;
   const ROOT=new URL('../../',DS).href;
   const SEL='[aria-label="Add to wishlist"],[aria-label="Remove from wishlist"],[data-wish]';
-  const O=()=>Object.assign({busy:true,ms:6000,msgOn:'Added',msgOff:'Removed from Wishlist',action:'Create a Collection',undo:'Undo'},root.DG_WISH_OPTS||{});
+  const O=()=>Object.assign({busy:false,ms:6000,msgOn:'Added',msgOff:'Removed from Wishlist',action:'Create a Collection',undo:'Undo'},root.DG_WISH_OPTS||{});
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h).toString(36)};
   function needToast(cb){if(root.DG_toast)return cb();const s=document.createElement('script');s.src=DS+'toast.js';s.onload=cb;document.head.appendChild(s)}
-  const toast=o=>needToast(()=>root.DG_toast(o));
+  /* every wishlist toast leads with the fascia's wishlist glyph (DS lib, 1pt): bookmark on boohooMAN, Karen Millen, The Brand Room, Training Dept, else the heart (9 Dec) */
+  const BM=['boohooman','karenmillen','brandroom','trainingdept'];
+  const wIcon=()=>DS+'icons/lib/'+(BM.includes(document.documentElement.getAttribute('data-brand')||'')?'icon-bookmark':'icons-wishlist')+'.svg';
+  const toast=o=>needToast(()=>root.DG_toast(Object.assign({icon:wIcon()},o)));
 
   /* ---------- store ---------- */
   const brand=()=>document.documentElement.getAttribute('data-brand')||'debenhams';
@@ -100,9 +103,9 @@
     if(on&&st().colls.length){st().seen=true;save();openCollections(it.id,{btn});return}   /* has collections: the picker, every tap */
     if(on&&!st().seen){st().seen=true;save();openCollections(it.id,{onboard:true,btn});return}   /* first wishlist ever: onboarding */
     needToast(()=>{
-      if(on){const t=root.DG_toast({msg:o.msgOn,action:o.busy?null:o.action,busy:o.busy,ms:o.ms,onAction:()=>{btn.dispatchEvent(new CustomEvent('dg:wishlist-manage',{bubbles:true,detail:{el:btn}}));openCollections(it.id,{btn,createFor:true})}});
+      if(on){const t=root.DG_toast({icon:wIcon(),msg:o.msgOn,action:o.busy?null:o.action,busy:o.busy,ms:o.ms,onAction:()=>{btn.dispatchEvent(new CustomEvent('dg:wishlist-manage',{bubbles:true,detail:{el:btn}}));openCollections(it.id,{btn,createFor:true})}});
         if(o.busy)setTimeout(()=>t.done(o.action),700)}
-      else root.DG_toast({msg:o.msgOff,action:o.undo,ms:o.ms,onAction:()=>toggle(btn,true)})})}
+      else root.DG_toast({icon:wIcon(),msg:o.msgOff,action:o.undo,ms:o.ms,onAction:()=>toggle(btn,true)})})}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b||b.closest('[data-wish-off]'))return;
     e.preventDefault();e.stopPropagation();toggle(b)},true);
   document.addEventListener('dg:render',()=>setTimeout(sync,0));
