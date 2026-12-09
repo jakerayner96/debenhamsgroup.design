@@ -386,9 +386,10 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 html.sf-lock,html.sf-lock body{overflow:hidden}
 /* header = the DS modal header (.modal-hd + .mt + .modal-x 16px close), never a local one (9 Dec, Jake: "X is too big") */
 .sf-drawer .modal-hd{flex:none;align-items:center;padding-bottom:8px} /* the list scrolls under a clean edge below Clear all */
-.sf-drawer .modal-hd .sf-hclear{margin-left:auto;margin-block:-8px}.sf-drawer .modal-hd .sf-hclear+.modal-x{margin-left:0}
-/* Clear all = DS tertiary button (.bd.ter: Debenhams aqua, each fascia's Neutral); it keeps its place when nothing is ticked, so the header never moves */
-.sf-hclear.is-off{visibility:hidden;pointer-events:none}
+.sf-drawer .modal-hd .sf-hclear{margin-left:auto}.sf-drawer .modal-hd .sf-hclear+.modal-x{margin-left:0}
+/* Clear all = DS text link CTA (.lnk-cta); it keeps its place when nothing is ticked, so nothing moves */
+.sf-hclear.is-off,.sf-dclear.is-off{visibility:hidden;pointer-events:none}
+.sf-dclear{flex:none;align-self:center}
 .sf-drawer .rows{flex:1;overflow-y:auto;padding:16px 24px 104px;overscroll-behavior:contain} /* bottom clears the floating View products */
 .sf-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-regular);width:100%;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;color:var(--text-primary);cursor:pointer;text-align:left}
 .sf-row:first-child{margin-top:-16px}
@@ -399,9 +400,9 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .acc-set.sf-accs .acc-h{font-weight:var(--w-regular)} /* section titles stay the fascia light / regular weight, as the old rows (Jake 9 Dec: "should not be bold") */
 .sf-accs .acc-b{padding:0 0 var(--gap-4,16px)}
 /* selected count = the bag count (black circle, white number), left of the chevron */
-.sf-acc-r,.sf-dd-r{display:flex;align-items:center;gap:8px;flex:none}
+.sf-acc-r,.sf-dd-r{display:flex;align-items:center;gap:16px;flex:none} /* count to chevron 16 (Jake 9 Dec) */
 .sf-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--icon-primary);color:var(--text-inverse);font-size:10px;font-weight:var(--w-mid);line-height:1}
-.sf-showmore{margin-top:16px} /* DS tertiary button (.bd.ter) */
+.sf-showmore{margin-top:16px;display:block} /* DS text link CTA (.lnk-cta) */
 .sf-row i{width:16px;height:16px;background:url("icons/lib/icons-right.svg") center/contain no-repeat}
 /* options: DS Checkbox (.chk) or Radio (.rad) + label, gap 4 (16px), 40 tall — they change on tap, never wait for the call */
 .sf-opts{display:flex;flex-direction:column}
@@ -453,11 +454,11 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-search img{width:20px;height:20px;flex:none}
 .sf-pop .sf-search{height:40px;margin:4px 0 8px}.sf-pop .sf-search input{font-size:14px}
 .sf-none{margin:8px 0;font-size:14px;color:var(--text-primary)}
-/* desktop dropdown: options scroll, footer = Clear (DS tertiary) + the DS spinner while the call runs; never a page-level spinner (Jake 9 Dec) */
-.sf-pop{display:flex;flex-direction:column;overflow:visible;max-height:none}
+/* desktop dropdown busy: a 70% white veil over the open panel, the DS spinner centred on it; taps still go through (Jake 9 Dec). Never page level */
+.sf-pop{display:flex;flex-direction:column;max-height:none}
 .sf-pop-bd{flex:1;min-height:0;overflow-y:auto}
-.sf-pop-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding-top:8px;margin-top:8px;border-top:var(--border-w) solid var(--border-subtle)}
-.sf-pop-ft .spin{margin-left:auto}.sf-pop-ft .spin[hidden]{display:none}
+.sf-pop-veil{position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.7);display:none;place-items:center;pointer-events:none;z-index:1}
+.sf-pop.is-busy .sf-pop-veil{display:grid}
 /* grid while a call runs (desktop, or a tap outside the drawer) + the fade-in when results land */
 .sf-busy{opacity:.4;pointer-events:none;transition:opacity .15s}
 .sf-gridspin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-overlay);color:var(--text-primary);pointer-events:none}
@@ -662,6 +663,12 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .bd .ico path,.bd .ico circle{stroke:currentColor;vector-effect:non-scaling-stroke}
 .bd.ic20 .ico{width:20px;height:20px}.bd.ic24 .ico{width:24px;height:24px}
 .bd.ic16,.bd.ic20,.bd.ic24{gap:8px}
+/* Text link CTA (.lnk-cta, Figma Checkout 2026 "Change" 2290:437754 / "Forgot password?" 1669:43496, text style <Fascia>/Tertiary CTA):
+   SemiBold 12, line height 100%, the fascia link colour (--text-link: Debenhams aqua #00787D, black on most fascias), no underline, no fill.
+   For small in-place actions: Change, Edit, Forgot password?, Clear all, Show more (9 Dec 2026, Sort & Filter) */
+.lnk-cta{display:inline-block;padding:0;margin:0;border:0;background:none;font-family:var(--font-family-base);font-size:12px;line-height:1;font-weight:var(--w-strong);letter-spacing:0;text-transform:none;text-decoration:none;color:var(--text-link);cursor:pointer;white-space:nowrap}
+.lnk-cta:hover{color:var(--text-link-hover)}
+.lnk-cta[disabled]{color:var(--action-disabled-fg);cursor:not-allowed}
 /* CTA stack — every full-width CTA is 358 × 50 like the Figma component frame (12533:14818); tertiary / XS hug and centre */
 .bd-stack{display:flex;flex-direction:column;align-items:center;gap:20px;width:358px;max-width:100%}
 .bd-stack .bd{width:100%}

@@ -63,7 +63,7 @@
     let gs=document.getElementById('sfGridSpin');
     if(gridBusy&&!gs){gs=document.createElement('div');gs.id='sfGridSpin';gs.className='sf-gridspin';gs.innerHTML='<i class="spin lg"></i>';document.body.appendChild(gs);}
     if(!gridBusy&&gs)gs.remove();
-    const ps=document.querySelector('#sfPop .sf-pop-ft .spin');if(ps)ps.hidden=!busy;
+    const pp=document.getElementById('sfPop');if(pp)pp.classList.toggle('is-busy',busy);
   }
   // new results: re-order the product cards (never the content slot or agent rows), seeded by the applied state
   function reorder(fresh){
@@ -103,10 +103,12 @@
       d.innerHTML=`${O.ndd!==false?`<span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span>`:''}
         <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(shown(),f)?' is-sel':''}" data-pop="${esc(f)}">${ddInner(f,shown())}</button>`).join('')}</div>
         <a href="#" class="sf-more" data-more><u>Show more filters</u></a>
+        <button class="lnk-cta sf-dclear${anyIn(shown())?'':' is-off'}" data-dclear>Clear all</button>
         <button class="sf-dd sf-sort" data-pop="__sort">${esc(SORT_DONE)}<i></i></button>`;
       d.querySelectorAll('[data-pop]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePop(b.dataset.pop,b);});
       const more=d.querySelector('[data-more]');more.onclick=e=>{e.preventDefault();d.classList.toggle('expanded');more.firstElementChild.textContent=d.classList.contains('expanded')?'Show fewer filters':'Show more filters';};
-      const old=document.getElementById('sfApplied');if(old)old.remove(); // no applied chips on desktop (Jake 9 Dec): the count on each dropdown carries it
+      const old=document.getElementById('sfApplied');if(old)old.remove();
+      const dc=d.querySelector('[data-dclear]');dc.onclick=e=>{e.stopPropagation();if(!anyIn(shown()))return;SEL={};call();paintPage();if(POP)paintPop();}; // no applied chips on desktop (Jake 9 Dec): the count on each dropdown carries it
     }
     document.querySelectorAll('[data-ndd]').forEach(t=>t.onclick=()=>{NDD=!NDD;document.querySelectorAll('[data-ndd]').forEach(x=>{x.classList.toggle('on',NDD);x.setAttribute('aria-checked',NDD);});call();});
   }
@@ -160,7 +162,7 @@
     const k=f+'|'+(g||''),q=!!(Q[f]||'').trim();vals=match(f,vals);
     if(q&&!vals.length)return `<p class="sf-none">No brands match “${esc(Q[f].trim())}”</p>`;
     const all=!!MORE[k]||q,list=all?vals:vals.slice(0,LIMIT);
-    return `<div class="sf-opts">${optRows(f,g,list,src)}</div>`+(vals.length>LIMIT&&!q?`<button class="bd ter sf-showmore" data-more-k="${esc(k)}" aria-expanded="${all}">${all?'Show less':'Show more'}</button>`:'');
+    return `<div class="sf-opts">${optRows(f,g,list,src)}</div>`+(vals.length>LIMIT&&!q?`<button class="lnk-cta sf-showmore" data-more-k="${esc(k)}" aria-expanded="${all}">${all?'Show less':'Show more'}</button>`:'');
   }
   const sortRows=s=>SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
   // a facet's options: one flat list of tick boxes, no sub levels (Jake 9 Dec)
@@ -188,7 +190,7 @@
     }
     dr.setAttribute('aria-label',title);
     // header = the DS modal header (.modal-hd: title SemiBold 20, 16px close at gap 6) + Clear all left of the close when anything is ticked
-    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span>${clr!==null?`<button class="bd ter sf-hclear${clr?'':' is-off'}"${clr?' '+clr:' tabindex="-1" aria-hidden="true"'}>Clear all</button>`:''}<button class="modal-x" aria-label="Close"></button></div>
+    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span>${clr!==null?`<button class="lnk-cta sf-hclear${clr?'':' is-off'}"${clr?' '+clr:' tabindex="-1" aria-hidden="true"'}>Clear all</button>`:''}<button class="modal-x" aria-label="Close"></button></div>
       <div class="rows">${body}</div>
       <button class="sf-cta${busy?' spn':''}" aria-busy="${busy}"><span class="lbl">View products</span><i class="spin"></i></button>`;
     dr.querySelector('.rows').scrollTop=st; // a repaint keeps the scroll position
@@ -236,19 +238,18 @@
     const src=shown(),st=p.querySelector('.sf-pop-bd')?p.querySelector('.sf-pop-bd').scrollTop:0;
     if(POP.f==='__sort'){
       const s=shownSort();
-      p.innerHTML=`<div class="sf-pop-bd">${sortRows(s)}</div><div class="sf-pop-ft"><i class="spin sm"${busy?'':' hidden'}></i></div>`;
+      p.innerHTML=`<div class="sf-pop-bd">${sortRows(s)}</div><div class="sf-pop-veil"><i class="spin"></i></div>`;
     }else{
-      const [[g,vals]]=groupsOf(POP.f),any=anyIn(src,POP.f);
+      const [[g,vals]]=groupsOf(POP.f);
       const pl=f=>{const v=match(f,vals);return v.length?`<div class="sf-opts">${optRows(f,g,v,shown())}</div>`:`<p class="sf-none">No brands match “${esc((Q[f]||'').trim())}”</p>`;};
-      p.innerHTML=`${searchBox(POP.f)}<div class="sf-pop-bd" data-list="${esc(POP.f)}">${pl(POP.f)}</div><div class="sf-pop-ft"><button class="bd ter sf-hclear${any?'':' is-off'}" data-pclear>Clear</button><i class="spin sm"${busy?'':' hidden'}></i></div>`;
-      const pc=p.querySelector('[data-pclear]');pc.onclick=()=>{if(!anyIn(shown(),POP.f))return;clearGroup(POP.f);call();paintPop();paintDD();};
+      p.innerHTML=`${searchBox(POP.f)}<div class="sf-pop-bd" data-list="${esc(POP.f)}">${pl(POP.f)}</div><div class="sf-pop-veil"><i class="spin"></i></div>`;
     }
-    const bd=p.querySelector('.sf-pop-bd');bd.scrollTop=st;
+    const bd=p.querySelector('.sf-pop-bd');bd.scrollTop=st;p.classList.toggle('is-busy',busy);
     wireOpts(p,()=>{paintPop();paintDD();});
     if(POP.f!=='__sort'){const [[g,vals]]=groupsOf(POP.f);wireSearch(p,f=>{const v=match(f,vals);return v.length?`<div class="sf-opts">${optRows(f,g,v,shown())}</div>`:`<p class="sf-none">No brands match \u201c${esc((Q[f]||'').trim())}\u201d</p>`;},box=>wireOpts(box,()=>{paintPop();paintDD();}));}
   }
   // dropdown counts follow the tap at once
-  function paintDD(){if(!O.desktop)return;const src=shown();O.desktop.querySelectorAll('.sf-dd[data-pop]').forEach(b=>{const f=b.dataset.pop;if(f==='__sort')return;b.innerHTML=ddInner(f,src);b.classList.toggle('is-sel',anyIn(src,f));});}
+  function paintDD(){if(!O.desktop)return;const src=shown();const dc=O.desktop.querySelector('[data-dclear]');if(dc)dc.classList.toggle('is-off',!anyIn(src));O.desktop.querySelectorAll('.sf-dd[data-pop]').forEach(b=>{const f=b.dataset.pop;if(f==='__sort')return;b.innerHTML=ddInner(f,src);b.classList.toggle('is-sel',anyIn(src,f));});}
   document.addEventListener('click',()=>{if(POP)closePop();});
   addEventListener('resize',()=>{if(POP)closePop();});
 
