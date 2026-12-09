@@ -19,10 +19,7 @@
   const NET={fast:500,medium:1000,slow:3000};
   const SORTS=['Relevance','New in','Price: low to high','Price: high to low','Bestsellers','Top rated'];
   const DATA={
-    'Size':{groups:[
-      ["Women's",['8','10','12','14','16','18','20','22','XS','S','M','L','XL','XXL']],
-      ["Men's",['XS','S','M','L','XL','XXL']],
-      ['Kids',['0 to 3 months','3 to 6 months','2 to 3 years','4 to 5 years','6 to 7 years','8 to 9 years','10 to 11 years','12 to 13 years']]]},
+    'Size':{opts:['6','8','10','12','14','16','18','20','22','XS','S','M','L','XL','XXL']},
     'Colour':{opts:['Black','White','Cream','Beige','Brown','Grey','Navy','Blue','Green','Pink','Red','Purple','Yellow','Multi']},
     'Brands':{opts:['boohoo','Coast','Karen Millen','Oasis','Warehouse','Wallis','Dorothy Perkins','Principles','Jolie Moi','Phase Eight']},
     'Style':{opts:['A-line','Bodycon','Maxi','Midi','Mini','Shirt','Slip','Smock','Wrap','Skater']},
@@ -36,12 +33,12 @@
 
   // state — SEL is what the shopper has tapped, DONE is what the last returned call applied
   let SEL={},DONE={},SORT='Relevance',SORT_DONE='Relevance',NDD=false,NDD_DONE=false;
-  let O={},token=0,busy=false,LVL={t:'root'},ACC={},GRP={},MORE={},POP=null;
+  let O={},token=0,busy=false,LVL={t:'root'},ACC={},MORE={},POP=null;
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const key=(f,g,v)=>f+'|'+(g||'')+'|'+v;
   const shown=()=>O.tick==='wait'?DONE:SEL;                 // what a checkbox shows
   const shownSort=()=>O.tick==='wait'?SORT_DONE:SORT;
-  const groupsOf=(f,flat)=>{const d=DATA[f];if(!d)return [];if(d.groups)return flat?[d.groups[0]]:d.groups;return [[null,d.opts]];};
+  const groupsOf=f=>{const d=DATA[f];return d?[[null,d.opts]]:[];}; // every facet is one flat list of tick boxes (Jake 9 Dec: no sub levels)
   const valsIn=(src,f,g)=>Object.keys(src).filter(k=>{const p=k.split('|');return p[0]===f&&(g===undefined||p[1]===(g||''));}).map(k=>k.split('|')[2]);
   const anyIn=(src,f)=>Object.keys(src).some(k=>!f||k.split('|')[0]===f);
   const ic=n=>`<img src="${O.lib}/${n}.svg" alt="">`;
@@ -136,7 +133,7 @@
   const isOpen=()=>{const d=document.getElementById('sfDrawer');return !!d&&d.classList.contains('open')&&!d.classList.contains('out');};
   function open(kind,f){
     const dr=ensureDrawer(),sc=document.getElementById('sfScrim');
-    LVL=kind==='facet'?{t:'facet',f}:{t:kind};ACC={};GRP={};MORE={};
+    LVL=kind==='facet'?{t:'facet',f}:{t:kind};ACC={};MORE={};
     const top=O.header&&O.header.offsetHeight?O.header.offsetHeight:56;
     dr.style.setProperty('--sf-top',top+'px');
     dr.classList.remove('out');sc.classList.remove('out');dr.classList.add('open');sc.classList.add('open');
@@ -158,13 +155,8 @@
     return `<div class="sf-opts">${optRows(f,g,list,src)}</div>`+(vals.length>LIMIT?`<button class="showmore sf-showmore" data-more-k="${esc(k)}" aria-expanded="${all}">${all?'Show less':'Show more'}</button>`:'');
   }
   const sortRows=s=>SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
-  // a facet's options: flat list, or (Size) a sub-accordion per group, Women's open first
-  function facetBody(f,src){
-    const gs=groupsOf(f);
-    if(gs.length===1)return optList(f,gs[0][0],gs[0][1],src);
-    if(GRP[f]===undefined)GRP[f]=0;
-    return gs.map(([g,vals],i)=>{const on=GRP[f]===i;return `<div class="sf-grp${on?' open':''}"><button class="sf-grp-h" data-gf="${esc(f)}" data-gi="${i}" aria-expanded="${on}">${esc(g)}<i></i></button>${on?optList(f,g,vals,src):''}</div>`;}).join('');
-  }
+  // a facet's options: one flat list of tick boxes, no sub levels (Jake 9 Dec)
+  function facetBody(f,src){const [[g,vals]]=groupsOf(f);return optList(f,g,vals,src);}
   function accRow(id,label,body){
     const on=!!ACC[id];
     return `<div class="acc${on?' open':''}"><button class="acc-h" data-acc="${esc(id)}" aria-expanded="${on}">${esc(label)}${ic('icons-down')}</button>${on?`<div class="acc-b">${body}</div>`:''}</div>`;
@@ -194,7 +186,6 @@
     dr.querySelector('.modal-x').onclick=close;
     dr.querySelector('.sf-cta').onclick=()=>{if(!busy)close();};
     dr.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const id=b.dataset.acc;ACC[id]=!ACC[id];paintDrawer();});
-    dr.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{const f=b.dataset.gf,i=+b.dataset.gi;GRP[f]=GRP[f]===i?-1:i;paintDrawer();});
     dr.querySelectorAll('[data-more-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.moreK;MORE[k]=!MORE[k];paintDrawer();});
     wireOpts(dr,paintDrawer);
     const cl=dr.querySelector('[data-clear]');if(cl)cl.onclick=()=>{SEL={};call();paintDrawer();};
@@ -219,8 +210,8 @@
   }
   function refreshChips(root,repaint){if(root.querySelector('.sf-applied')||root.querySelector('[data-clear-f],[data-clear]')||root.id==='sfDrawer')repaint();} // the applied chips follow the tap at once
 
-  /* ---------- desktop dropdown panel (Figma desktop: accordion groups, checkboxes) ---------- */
-  function togglePop(f,btn){if(POP&&POP.f===f){closePop();return;}closePop();POP={f,btn,openG:0};paintPop();}
+  /* ---------- desktop dropdown panel (Figma desktop: one flat list of checkboxes) ---------- */
+  function togglePop(f,btn){if(POP&&POP.f===f){closePop();return;}closePop();POP={f,btn};paintPop();}
   function closePop(){const p=document.getElementById('sfPop');if(p)p.remove();if(POP&&POP.btn)POP.btn.classList.remove('open');POP=null;}
   function paintPop(){
     if(!POP)return;
@@ -236,13 +227,10 @@
       const s=shownSort();
       p.innerHTML=SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
     }else{
-      const gs=groupsOf(POP.f);
-      p.innerHTML=gs.length>1
-        ?gs.map(([g,vals],i)=>`<div class="sf-grp${i===POP.openG?' open':''}"><button class="sf-grp-h" data-gi="${i}" aria-expanded="${i===POP.openG}">${esc(g)}<i></i></button>${i===POP.openG?`<div class="sf-opts">${optRows(POP.f,g,vals,src)}</div>`:''}</div>`).join('')
-        :`<div class="sf-opts">${optRows(POP.f,gs[0][0],gs[0][1],src)}</div>`;
+      const [[g,vals]]=groupsOf(POP.f);
+      p.innerHTML=`<div class="sf-opts">${optRows(POP.f,g,vals,src)}</div>`;
     }
     p.scrollTop=st;
-    p.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{POP.openG=+b.dataset.gi===POP.openG?-1:+b.dataset.gi;paintPop();});
     wireOpts(p,()=>{});
   }
   document.addEventListener('click',()=>{if(POP)closePop();});
