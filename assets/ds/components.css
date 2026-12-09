@@ -348,7 +348,8 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-dd{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:160px;height:42px;padding:8px;background:var(--surface-page);border:var(--border-w) solid var(--surface-media);border-radius:var(--radius-default);font-family:inherit;font-size:16px;font-weight:var(--w-regular);color:var(--text-primary);cursor:pointer;text-transform:var(--filter-case,var(--cta-case))} /* 160px dropdowns, grey-2 keyline (Figma 13003-147068) */
 .sf-dd:hover{border-color:var(--border-strong)}
 .sf-dd i{width:16px;height:16px;flex:none;background:url("icons/lib/icons-down.svg") center/contain no-repeat}
-.sf-sort{margin-left:auto;width:220px} /* sort pinned right, 220px */
+.sf-sort{margin-left:auto;width:auto} /* sort pinned right; sort-filter.js sets the width to hug the longest option (Jake 9 Dec) */
+.sf-sort .lbl{white-space:nowrap}
 .sf-filters{display:flex;flex-wrap:wrap;gap:8px 12px;flex:0 1 auto;min-width:0;max-height:44px;overflow:hidden} /* one row; show-more sits right after the filters, not by sort */
 .sf-bar.expanded .sf-filters{max-height:none}
 .sf-more{font-size:14px;color:var(--text-primary);white-space:nowrap;align-self:center;flex:none}
@@ -445,17 +446,23 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-pop{width:max-content;max-width:min(480px,calc(100vw - 32px));box-sizing:border-box} /* as wide as its button (min-width set by sort-filter.js) unless an option is longer */
 .sf-pop::before{content:"";position:absolute;left:calc(var(--tab-l,0px) + 0px);top:-1px;width:var(--tab-w,0px);height:2px;background:var(--surface-page)}
 .sf-pop .sf-opts{gap:16px}
+/* desktop sort: a plain list (no radios), the chosen one SemiBold; a pick closes the dropdown (Jake 9 Dec) */
+.sf-sortopt{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font-family:inherit;font-size:16px;line-height:24px;font-weight:var(--w-regular);color:var(--text-primary);cursor:pointer;white-space:nowrap}
+.sf-sortopt[aria-selected="true"]{font-weight:var(--w-strong)}
+.sf-sortopt:hover{text-decoration:underline;text-underline-offset:2px}
 .sf-pop-bd{max-height:420px}
 /* Colour: the DS swatch (.pc-swatch, 20 square) between the tick box and the name (9 Dec) */
 .sf-opt .sf-sw{flex:none;margin-right:calc(var(--gap-4,16px) * -1 + 8px)}
 
 /* Brands search (Figma s7WDE3BkCxbgqJ4x4hoV80 976:36200): Grey 1 pill, 16 copy, 20 search icon right; filters the list in place */
 .sf-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;margin:0 0 12px;background:var(--surface-media,#F2F2F2);border-radius:var(--radius-pill);box-sizing:border-box}
-.sf-search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;padding:0;font-family:var(--font-family-base);font-size:16px;font-weight:var(--w-regular);color:var(--text-primary);-webkit-appearance:none;appearance:none}
+.sf-search .sf-fld{flex:1;min-width:0;display:grid;height:100%;align-items:center}.sf-search .sf-fld>*{grid-area:1/1}
+.sf-search .sz{visibility:hidden;white-space:pre;height:0;overflow:hidden;font-size:16px;font-family:var(--font-family-base);font-weight:var(--w-regular);padding-right:2px}.sf-pop .sf-search .sz{font-size:14px}
+.sf-search input{width:100%;min-width:0;height:100%;border:0;background:none;outline:none;padding:0;font-family:var(--font-family-base);font-size:16px;font-weight:var(--w-regular);color:var(--text-primary);-webkit-appearance:none;appearance:none}
 .sf-search input::placeholder{color:var(--text-secondary)}
 .sf-search input::-webkit-search-cancel-button{display:none}
 .sf-search img{width:20px;height:20px;flex:none}
-.sf-pop .sf-search{height:40px;margin:4px 0 8px;width:0;min-width:100%} /* fills the panel, never widens it */.sf-pop .sf-search input{font-size:14px}
+.sf-pop .sf-search{height:40px;margin:4px 0 8px}.sf-pop .sf-search input{font-size:14px}
 .sf-none{margin:8px 0;font-size:14px;color:var(--text-primary)}
 /* desktop dropdown busy: a 70% white veil over the open panel, the DS spinner centred on it; taps still go through (Jake 9 Dec). Never page level */
 .sf-pop{display:flex;flex-direction:column;max-height:none}

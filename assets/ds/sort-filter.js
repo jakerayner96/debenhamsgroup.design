@@ -102,21 +102,31 @@
       d.innerHTML=`${O.ndd!==false?`<span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span>`:''}
         <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(shown(),f)?' is-sel':''}" data-pop="${esc(f)}">${ddInner(f,shown())}</button>`).join('')}</div>
         <span class="lnk-pair sf-links"><button class="lnk-cta" data-more aria-expanded="${EXP}">${EXP?'Show less':'Show more'}</button><span class="lnk-div${anyIn(shown())?'':' is-off'}"></span><button class="lnk-cta sf-dclear${anyIn(shown())?'':' is-off'}" data-dclear>Clear</button></span>
-        <button class="sf-dd sf-sort" data-pop="__sort">${esc(SORT_DONE)}<i></i></button>`;
+        <button class="sf-dd sf-sort" data-pop="__sort"><span class="lbl">${esc(shownSort())}</span><i></i></button>`;
       d.querySelectorAll('[data-pop]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePop(b.dataset.pop,b);});
       // Sort: the button is as wide as its longest option, so the open list is the same width as the button (Jake 9 Dec)
-      sizeSort();if(document.fonts&&!sizeSort.f){sizeSort.f=1;document.fonts.ready.then(sizeSort);}
-      d.classList.toggle('expanded',EXP);const more=d.querySelector('[data-more]');more.onclick=e=>{e.preventDefault();EXP=!EXP;d.classList.toggle('expanded',EXP);more.textContent=EXP?'Show less':'Show more';more.setAttribute('aria-expanded',EXP);};
+      sizeSort();fitStrip();if(document.fonts&&!sizeSort.f){sizeSort.f=1;document.fonts.ready.then(()=>{sizeSort();fitStrip();});addEventListener('resize',fitStrip);}
+      d.classList.toggle('expanded',EXP);const more=d.querySelector('[data-more]');more.onclick=e=>{e.preventDefault();EXP=!EXP;d.classList.toggle('expanded',EXP);fitStrip();more.textContent=EXP?'Show less':'Show more';more.setAttribute('aria-expanded',EXP);};
       const old=document.getElementById('sfApplied');if(old)old.remove();
       const dc=d.querySelector('[data-dclear]');dc.onclick=e=>{e.stopPropagation();if(!anyIn(shown()))return;SEL={};call();paintPage();if(POP)paintPop();}; // no applied chips on desktop (Jake 9 Dec): the count on each dropdown carries it
     }
     document.querySelectorAll('[data-ndd]').forEach(t=>t.onclick=()=>{NDD=!NDD;document.querySelectorAll('[data-ndd]').forEach(x=>{x.classList.toggle('on',NDD);x.setAttribute('aria-checked',NDD);});call();});
   }
+  // Sort button hugs its longest option (label + chevron), the open list matches it (Jake 9 Dec)
   function sizeSort(){
     const sb=O.desktop&&O.desktop.querySelector('.sf-sort');if(!sb||!sb.offsetParent)return;
-    const m=document.createElement('div');m.className='sf-pop';m.style.cssText='visibility:hidden;left:-9999px;top:0';
-    m.innerHTML=`<div class="sf-pop-bd"><div class="sf-opts">${sortRows(SORT)}</div></div>`;document.body.appendChild(m);
-    sb.style.minWidth=Math.ceil(m.getBoundingClientRect().width)+'px';m.remove();
+    const m=sb.cloneNode(true);m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:max-content;min-width:0';document.body.appendChild(m);
+    let w=0;SORTS.forEach(o=>{m.querySelector('.lbl').textContent=o;w=Math.max(w,m.getBoundingClientRect().width);});m.remove();
+    sb.style.width=Math.ceil(w)+'px';sb.style.minWidth='';
+  }
+  // Show more | Clear sits straight after the last filter on the first row, not out by Sort
+  function fitStrip(){
+    const d=O.desktop;if(!d)return;const fl=d.querySelector('.sf-filters');if(!fl||!fl.offsetParent)return;
+    fl.style.width='';fl.style.flex='';
+    if(d.classList.contains('expanded'))return;
+    const it=[...fl.children];if(!it.length)return;const t0=it[0].offsetTop;
+    const row=it.filter(x=>x.offsetTop===t0),l=row[0].getBoundingClientRect().left,r=row[row.length-1].getBoundingClientRect().right;
+    fl.style.flex='none';fl.style.width=Math.ceil(r-l)+'px';
   }
   function chipGroups(src){ // "Women's: 12, 14, XS" per facet group, "Colour: Black, Pink" for flat facets
     const out=[];
@@ -158,7 +168,7 @@
   // Brands: a search box above the list (Figma 976:36200); typing filters the list in place, every match shows
   const SEARCH={Brands:'Search for a brand'};let Q={};
   const match=(f,vals)=>{const q=(Q[f]||'').trim().toLowerCase();return q?vals.filter(v=>v.toLowerCase().includes(q)):vals;};
-  const searchBox=f=>SEARCH[f]?`<label class="sf-search"><input type="search" data-q="${esc(f)}" value="${esc(Q[f]||'')}" placeholder="${esc(SEARCH[f])}" aria-label="${esc(SEARCH[f])}" autocomplete="off">${ic('icons-search')}</label>`:'';
+  const searchBox=f=>SEARCH[f]?`<label class="sf-search"><span class="sf-fld"><input type="search" data-q="${esc(f)}" value="${esc(Q[f]||'')}" placeholder="${esc(SEARCH[f])}" aria-label="${esc(SEARCH[f])}" autocomplete="off"><span class="sz" aria-hidden="true">${esc(SEARCH[f])}</span></span>${ic('icons-search')}</label>`:''; // .sz sizes the box to the placeholder, so it is never cut off
   function wireSearch(root,listHtml,rewire){
     root.querySelectorAll('[data-q]').forEach(inp=>inp.oninput=()=>{const f=inp.dataset.q;Q[f]=inp.value;const box=root.querySelector(`[data-list="${CSS.escape(f)}"]`);if(box){box.innerHTML=listHtml(f);rewire(box);}});
   }
@@ -241,7 +251,7 @@
     const src=shown(),st=p.querySelector('.sf-pop-bd')?p.querySelector('.sf-pop-bd').scrollTop:0;
     if(POP.f==='__sort'){
       const s=shownSort();
-      p.innerHTML=`<div class="sf-pop-bd"><div class="sf-opts">${sortRows(s)}</div></div><div class="sf-pop-veil"><i class="spin"></i></div>`;
+      p.innerHTML=`<div class="sf-pop-bd"><div class="sf-opts sf-sortlist" role="listbox">${SORTS.map(o=>`<button class="sf-sortopt" role="option" aria-selected="${o===s}" data-pick="${esc(o)}">${esc(o)}</button>`).join('')}</div></div><div class="sf-pop-veil"><i class="spin"></i></div>`;
     }else{
       const [[g,vals]]=groupsOf(POP.f);
       const pl=f=>{const v=match(f,vals);return v.length?`<div class="sf-opts">${optRows(f,g,v,shown())}</div>`:`<p class="sf-none">No brands match “${esc((Q[f]||'').trim())}”</p>`;};
@@ -254,6 +264,7 @@
     p.style.left=(lx+scrollX)+'px';
     p.style.setProperty('--tab-l',(right?pw-r.width:0)+'px');p.style.setProperty('--tab-w',(r.width-2)+'px');
     p.style.borderRadius=`${right&&wide?R4:0} ${!right&&wide?R4:0} ${R4} ${R4}`;p.classList.toggle('is-busy',busy);
+    p.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{SORT=b.dataset.pick;call();closePop();const l=O.desktop&&O.desktop.querySelector('.sf-sort .lbl');if(l&&O.tick!=='wait')l.textContent=SORT;});
     wireOpts(p,()=>{paintPop();paintDD();});
     if(POP.f!=='__sort'){const [[g,vals]]=groupsOf(POP.f);wireSearch(p,f=>{const v=match(f,vals);return v.length?`<div class="sf-opts">${optRows(f,g,v,shown())}</div>`:`<p class="sf-none">No brands match \u201c${esc((Q[f]||'').trim())}\u201d</p>`;},box=>wireOpts(box,()=>{paintPop();paintDD();}));}
   }
