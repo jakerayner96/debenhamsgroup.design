@@ -23,7 +23,7 @@
   /* ---- mobile drawer ---- */
   function drawer(){const d=D(),lg=document.querySelector('.hd-logo');
     return `<div class="mnav" role="dialog" aria-modal="true" aria-label="Menu" data-mnav style="${vars(d.st)}">
-      <div class="mnav-hd">${lg&&lg.src?`<img class="lg" src="${esc(lg.src)}" alt="${esc(lg.alt||'')}">`:''}<i class="dv"></i><span class="cur"><img src="${DS}icons/flags/united-kingdom.svg" alt="">GBP £</span><button class="mnav-x" data-mn="close" aria-label="Close menu"><img src="${LIB()}close.svg" alt=""></button></div>
+      <div class="mnav-hd">${lg&&lg.src?`<img class="lg" src="${esc(lg.src)}" alt="${esc(lg.alt||'')}">`:''}<i class="dv"></i><span class="cur"><img src="${DS}icons/flags/united-kingdom.svg" alt="">GBP £</span><button class="mnav-x" data-mn="close" aria-label="Close menu"><img src="${LIB()}close-16.svg" alt=""></button></div>
       <div class="mnav-body"><div class="mnav-pane mnav-pane--l1">${d.m.map((r,i)=>`<${r.sub?'button':'a href="#"'} class="mnav-row${r.sub?'':' mnav-a'}" data-mn="${r.sub?'l2':'go'}" data-i="${i}"${r.hl?` style="background:${r.hl[0]};color:${r.hl[1]}"`:''}>${r.img?`<img class="rd" src="${esc(R(r.img))}" alt="">`:''}<span>${esc(r.t)}</span>${r.sub?`<img class="ch" src="${LIB()}right.svg" alt="">`:''}</${r.sub?'button':'a'}>`).join('')}</div><div class="mnav-pane mnav-pane--l2" data-l2></div></div></div>`}
   function l2(i){const d=D(),r=d.m[i],el=document.querySelector('[data-l2]');if(!el||!r)return;
     el.innerHTML=`<button class="mnav-back" data-mn="back"><img src="${LIB()}left.svg" alt="">${esc(r.t)}</button>${groups(r).map(g=>`<div class="mnav-grp">${g.h?`<h3 class="mnav-h">${esc(g.h)}</h3>`:''}${g.l.map(l=>link(l,'mnav-a')).join('')}</div>`).join('')}`;

@@ -75,9 +75,9 @@ function block(b,lv){if(!AM.TYPES[b.t])return '';
   return `<section class="am-blk${(b.id===S.sel&&!EXPORTING)?' sel':''}" data-block="${esc(b.id)}" data-t="${b.t}">${h}</section>`}
 const menu=lv=>{const L=(lv===2?S.l2:S.l1)||[];return L.map(b=>block(b,lv)).join('')||'<p class="am-empty">Drag a component in from the left</p>'};
 /* the chrome of each view */
-const appTop=lv=>lv===1?DG_appTop('home',{brand:S.brand,inbox:1,base:ROOT}):DG_appTop('title',{title:title2(),base:ROOT});
+const appTop=lv=>lv===1?DG_appTop('search',{brand:S.brand,base:ROOT}):DG_appTop('title',{title:title2(),base:ROOT});   /* level 1 = the app's Shop tab header as on a device: search bar (+ AI on Debenhams), no logo or inbox (9 Dec) */
 const line=()=>(((window.DG_NAV_LIVE||{})[S.brand]||{}).st||{}).line||'#E7E7E7';
-const webHead=()=>`<div class="mnav-hd"><img class="lg" src="${ROOT}assets/brands/${S.brand}.svg" alt="${esc(S.brand)}"><i class="dv"></i><span class="cur"><img src="${ROOT}assets/ds/icons/flags/united-kingdom.svg" alt="">GBP £</span><button class="mnav-x" data-x aria-label="Close menu"><img src="${ROOT}assets/ds/icons/lib/icons-close.svg" alt=""></button></div>`;
+const webHead=()=>`<div class="mnav-hd"><img class="lg" src="${ROOT}assets/brands/${S.brand}.svg" alt="${esc(S.brand)}"><i class="dv"></i><span class="cur"><img src="${ROOT}assets/ds/icons/flags/united-kingdom.svg" alt="">GBP £</span><button class="mnav-x" data-x aria-label="Close menu"><img src="${ROOT}assets/ds/icons/lib/icons-close-16.svg" alt=""></button></div>`;
 const webBack=()=>`<button class="mnav-back" data-back><img src="${ROOT}assets/ds/icons/lib/icons-left.svg" alt="">${esc(title2())}</button>`;
 const drawer=()=>`<div class="mnav${LV()===2?' l2':''}" role="dialog" aria-modal="true" aria-label="Menu" data-shell data-mnav style="--mn-line:${line()}">${webHead()}
   <div class="mnav-body"><div class="mnav-pane mnav-pane--l1" data-lv="1"><main class="am" data-menu="1"></main></div>

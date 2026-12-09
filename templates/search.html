@@ -52,7 +52,7 @@ function page(){const b=S.brand,dev=desk()?'desktop':'mobile',ul=b==='plt',L=lis
     :`<div class="srch-understood"><p><b>${L.length} results</b> for “${esc(S.q)}”</p></div>`;
   return `<header class="hd${desk()?' hd--desktop':''}${((window.DG_HEADER||{})[b]||{}).inv?' hd--inv':''}" data-hd-brand="${b}" data-hd-kind="main" data-hd-device="${dev}">${window.DG_headerHTML?DG_headerHTML(b,'main',dev):''}</header>
   <main class="pg">
-    <div class="srch-bar${ul?' srch-bar--underline':''}"><div class="sb-field"><input value="${esc(S.q)}" aria-label="Search"><button class="sb-clr" aria-label="Clear"><img src="${LIB}icons-clear.svg" alt=""></button><button class="sb-go" aria-label="Search"><img src="${LIB}icons-search.svg" alt=""></button></div><button class="sb-x" aria-label="Close search"><img src="${LIB}icons-close.svg" alt=""></button></div>
+    <div class="srch-bar${ul?' srch-bar--underline':''}"><div class="sb-field"><input value="${esc(S.q)}" aria-label="Search"><button class="sb-clr" aria-label="Clear"><img src="${LIB}icons-clear.svg" alt=""></button><button class="sb-go" aria-label="Search"><img src="${LIB}icons-search.svg" alt=""></button></div><button class="sb-x" aria-label="Close search"><img src="${LIB}icons-close-16.svg" alt=""></button></div>
     <section>${und}<div class="res">${L.map(card).join('')}</div></section>
   </main><footer data-ftr="${b}"></footer>`}
 function render(){document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);document.getElementById('app').innerHTML=page();

@@ -1,12 +1,14 @@
 /* DG Group Design System — app chrome drop-in (30 Nov 2026, AI Generated badge prototype). iOS Liquid Glass, as the App Master Prototype.
    Markup for the DS app components, so no page hand-builds them:
      DG_appTop('home',  {brand, search, inbox, logo})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790); logo always centred, box fit 128 x 26 (aspect locked), scales down to keep 16 clear of the icons; agent (true|false): agent off = icons top right of the logo row, search full width; signedIn:false adds account (9 Dec)
-     DG_appTop('title', {title, action})          → .app-top.app-top--title  back + centred title + optional action (share | filter)
+     DG_appTop('search', {brand, search, agent})  → .app-top.app-top--search the app's Shop tab header: status + the search capsule, the AI circle when the agent is on (default Debenhams); no logo, inbox or account (device, 9 Dec)
+     DG_appTop('title', {title, action})          → .app-top.app-top--title  back + centred title (fascia font) + optional action (share | filter)
      DG_appTop('flow',  {})                       → .app-top.app-top--flow   back + share, in flow (Core PDP app, Figma 11:1470)
      DG_appTop('float', {})                       → .app-top                 back + share floating over a full-bleed gallery
      DG_appTabbar(brand, sel)                     → .app-tabbar (PLT: .app-tabbar--plt). sel = home | shop | bag | wishlist | account | discover
    Options: base = path to the repo root ('' when the page has <base href> at the root), island = draw the Dynamic Island (default true).
-   Rules: wishlist is the bookmark on boohooMAN, Karen Millen and The Brand Room. PLT has no Account tab. Nav icons are DS lib icons (1pt). */
+   Rules: wishlist is the bookmark on boohooMAN, Karen Millen and The Brand Room. PLT has no Account tab. Nav icons are DS lib icons (1pt).
+   Sizes are measured from the app on a device (iPhone 17 Pro, iOS 26.2, 9 Dec 2026): see components.css. No tab labels on any fascia. */
 (function(root){
   const BOOKMARK=['boohooman','karenmillen','brandroom','trainingdept'];
   const NAME={debenhams:'Debenhams',boohoo:'boohoo',boohooman:'boohooMAN',plt:'PrettyLittleThing',karenmillen:'Karen Millen',warehouse:'Warehouse',brandroom:'The Brand Room'};
@@ -21,19 +23,22 @@
       // search screen only), the inbox, and Account only when Discover takes its tab-bar slot (discover, default PLT).
       const agent=(o.agent??(b==='debenhams'))&&o.agentBtn!=='search',discover=o.discover??(b==='plt');
       const logo=`<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`;
-      const acc=`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button>`;
+      const acc=`<button class="app-gbtn" aria-label="Account"><img src="${b==='plt'?A+'ds/icons/plt-account.svg':L+'icons-account.svg'}" alt=""></button>`;   // PLT draws its own account glyph
       const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`+(discover?acc:'');
       return `<div class="app-top app-top--home app-top--logo-centre" data-app-top data-brand="${esc(b)}">${SB(isl)}<div class="app-lrow">${logo}</div>`
         +`<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
         +`${agent?'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>':''}${btns}</div></div>`}
+    if(type==='search'){const b=o.brand||'debenhams',agent=o.agent??(b==='debenhams');
+      return `<div class="app-top app-top--search" data-app-top data-brand="${esc(b)}">${SB(isl)}<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
+        +`${agent?'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>':''}</div></div>`}
     if(type==='title'){const act=o.action==='filter'?btn('Filter','icons-filter'):o.action==='share'?btn('Share','icons-share'):'<i></i>';
       return `<div class="app-top app-top--title" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span class="ttl">${esc(o.title||'')}</span>${act}</div></div>`}
     return `<div class="app-top${type==='flow'?' app-top--flow':''}" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span>${btn('Share','icons-share')}</span></div></div>`;
   };
   root.DG_appTabbar=(brand='debenhams',sel='home',o={})=>{
     const I=(o.base??'')+'assets/ds/icons/app/';
-    if(brand==='plt'){const T=[['home','plt-tab-home','Home'],['shop','plt-tab-shop','Shop'],['discover','plt-tab-discover','Discover'],['wishlist','plt-tab-wishlist','Wishlist'],['bag','plt-tab-bag','Bag']];
-      return `<div class="app-tabbar app-tabbar--plt" data-app-tabbar><div class="tabs">${T.map(([k,ic,l])=>`<button class="tab${k===sel?' on':''}"><img src="${I}${ic}.svg" alt=""><span>${l}</span></button>`).join('')}</div></div>`}
+    if(brand==='plt'){const T=[['home','plt-tab-home','Home'],['shop','plt-tab-shop','Shop'],['discover','plt-tab-discover-fill','Discover'],['wishlist','plt-tab-wishlist','Wishlist'],['bag','plt-tab-bag','Bag']];   // no labels on a device; Discover is the filled play square (9 Dec)
+      return `<div class="app-tabbar app-tabbar--plt" data-app-tabbar><div class="tabs">${T.map(([k,ic,l])=>`<button class="tab${k===sel?' on':''}" aria-label="${l}"><img src="${I}${ic}.svg" alt=""></button>`).join('')}</div></div>`}
     const fav=BOOKMARK.includes(brand)?'tab-bookmark':'tab-wishlist';
     const T=[['home','tab-home'],['shop','tab-menusearch'],['bag','tab-bag'],['wishlist',fav],['account','tab-account']];
     return `<div class="app-tabbar" data-app-tabbar><div class="tabs">${T.map(([k,ic])=>`<button class="tab${k===sel?' on':''}" aria-label="${k}"><img src="${I}${ic}.svg" alt=""></button>`).join('')}</div></div>`;

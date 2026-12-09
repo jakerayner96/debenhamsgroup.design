@@ -1495,14 +1495,16 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .dplus-bag .x::before,.dplus-bag .x::after{content:"";position:absolute;width:14px;height:1.5px;background:currentColor;transform:rotate(45deg)}
 .dplus-bag .x::after{transform:rotate(-45deg)}
 
-/* App tab bar — the native-app bottom bar. LIQUID GLASS (11 Nov 2026, Jake: every app prototype uses the App Prototype's glass UI —
-   jakerayner96/app-master-prototype, iOS 26 system tab bar / its web pill, measured from the app's web build):
-   a floating capsule 60 high, 16 in from each side and 12 off the bottom of the screen, glass fill (.app-glass: white 65% over an 18px blur +
-   saturate 180%, 1px white 55% rim), content scrolls under it. Five tabs spread evenly, 28px icons at full ink; the selected tab sits in a
-   lighter pill (white 85%, 66 × 46, fully round). No home indicator drawn — the device frame has it. The flat white bar is retired (glass only, 29 Oct).
+/* App tab bar — the native-app bottom bar. LIQUID GLASS (11 Nov 2026, Jake: every app prototype uses the App Prototype's glass UI).
+   RE-MEASURED ON A DEVICE, 9 Dec 2026 (App Menu 2027, Jake: "make sure these headers and tab bars in the web previews are accurate and look the
+   same as the app on a device"): iPhone 17 Pro, iOS 26.2, the App Master Prototype's system tab bar. The earlier numbers came from the app's web pill.
+   Capsule 62 high, 21 in from each side, 21 off the bottom of the screen, glass fill (.app-glass), a wide soft shadow (0 10 40 black 9%).
+   Five equal slots inside 8 side padding (68.8 each on a 402 screen), 26px icons (the 28-grid set drawn at 26) at full ink, centred.
+   The selected tab sits in a DARKER pill (--glass-on, black 7.5%), 51 high, 4 wider than its slot on each side (76.8), fully round.
+   No labels on any fascia, PLT included: the app hides the system labels. No home indicator drawn — the device frame has it.
    Wishlist tab is the bookmark on boohooMAN and Karen Millen (DS rule): use tab-bookmark.svg.
-   PLT: same capsule; Home (PLT monogram) · Shop · Discover · Wishlist · Bag with 10/14 Roboto Medium labels under 24px icons — no Account tab. */
-:root{--glass-tint:rgba(255,255,255,.65);--glass-rim:rgba(255,255,255,.55);--glass-blur:blur(18px) saturate(180%);--glass-puck:0 1px 6px rgba(0,0,0,.12);--glass-on:rgba(255,255,255,.85)}
+   PLT: Home (PLT monogram), Shop, Discover (the filled play square), Wishlist, Bag — no Account tab. */
+:root{--glass-tint:rgba(255,255,255,.65);--glass-rim:rgba(255,255,255,.55);--glass-blur:blur(18px) saturate(180%);--glass-puck:0 1px 12px rgba(0,0,0,.12);--glass-on:rgba(0,0,0,.075)}   /* puck = the app's iOS shadow (opacity .12, radius 6, y 1): radius 6 is a 12px CSS blur, measured on a device 9 Dec. --glass-on = the selected tab pill */
 .app-glass{background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim)}
 /* App toast · glass (12 Nov, Jake): the App Master Prototype's toast on iOS 26 — the system Liquid Glass capsule, 16 in, 16 above the tab bar, 52 min, padding 14 / 20, gap 12, 14/20; action in the brand CTA colour. The white card .toast--app stays for iOS 18 / Android */
 .toast--app.toast--app-glass{border-radius:26px;padding:14px 20px;background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
@@ -1511,16 +1513,14 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .ai-fab.ai-fab--glass{width:44px;height:44px;background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
 .ai-fab.ai-fab--glass .ai-icon{width:22px;height:22px;--ai-icon-bg:linear-gradient(107deg,var(--ai-glass-a,var(--ai-icon-a,var(--ai-fg))) 0%,var(--ai-glass-b,var(--ai-icon-b,var(--ai-fg))) 100%);--ai-icon-mask:url("icons/ai.svg") center/contain no-repeat}   /* the app header entry point's colour (--ai-glass-*, Debenhams: a touch darker); other fascias fall back to their icon colour */
 .ai-fab.ai-fab--glass>.counter{box-shadow:none}   /* app: a plain dot, no white ring (Jake 12 Nov) */
-.app-tabbar{position:relative;width:100%;height:72px;padding:0 16px 12px;box-sizing:border-box;background:none;pointer-events:none}
-.app-tabbar .tabs{pointer-events:auto;height:60px;display:flex;align-items:center;justify-content:space-around;padding:0 7px;border-radius:999px;box-sizing:border-box;
-  background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 4px 16px rgba(0,0,0,.08)}
-.app-tabbar .tab{width:66px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:999px;background:none;border:0;padding:0;cursor:pointer;color:#000}
-.app-tabbar .tab.on{background:var(--glass-on)}
-.app-tabbar .tab img{width:28px;height:28px;display:block}
+.app-tabbar{position:relative;width:100%;height:83px;padding:0 21px 21px;box-sizing:border-box;background:none;pointer-events:none}
+.app-tabbar .tabs{pointer-events:auto;height:62px;display:flex;align-items:center;gap:0;overflow:visible;padding:0 7px;border-radius:999px;box-sizing:border-box;   /* gap / overflow: the DS Tabs component shares the .tabs name and was squeezing the slots */
+  background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 10px 40px rgba(0,0,0,.09)}
+.app-tabbar .tab{position:relative;flex:1 1 0;min-width:0;height:51px;display:flex;align-items:center;justify-content:center;background:none;border:0;margin:0;padding:0;cursor:pointer;color:#000}
+.app-tabbar .tab.on::before{content:"";position:absolute;inset:0 -4px;border-radius:999px;background:var(--glass-on)}
+.app-tabbar .tab img{position:relative;width:26px;height:26px;display:block}
 .app-tabbar .hi{display:none}
-.app-tabbar--plt .tab{gap:2px}
-.app-tabbar--plt .tab img{width:24px;height:24px}
-.app-tabbar--plt .tab span{font:500 10px/14px 'Roboto',system-ui,sans-serif;color:#000;white-space:nowrap}
+.app-tabbar .tab span{display:none}   /* no tab labels on a device, PLT included (9 Dec); older markup may still carry them */
 
 /* ---- C-19 Sign in (Sign-in prototype, 12 Oct 2026 · Social-Login P2RiX62irafEZQjyLRhRx7 112-6838 / 2032-1885 · Checkout 2026 WChEtDPH0LcErdYFS9SESn 1669-43380 / 1669-43700)
    One form, two weightings: .auth--link (email me a sign in link first, password as a link under the field) and .auth--pw (email + password first,
@@ -1915,14 +1915,17 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 .app-top .nav button{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:999px;cursor:pointer;box-sizing:border-box;
   background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
 .app-top .nav img{width:24px;height:24px}
-.app-top .nav button[aria-label=Back] img{width:22px;height:22px;margin-left:-1px}
+.app-top .nav button[aria-label=Back] img{width:18px;height:18px;margin-left:-2px}   /* device: the chevron is 9.67 x 17 (9 Dec); was 22 */
+[data-brand="plt"] .app-top .nav button[aria-label=Back] img{width:14px;height:14px}   /* PLT draws its own smaller chevron (7.33 x 13 on a device) */
 /* Dynamic Island in the status row (.isl, 125 × 37, 14 from the top: Figma App / Status Bar 14315:4649) — draw it when the page is the whole screen (no device frame round it) */
 .app-top .sb{position:relative}.app-top .sb .isl{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:125px;height:37px;border-radius:18.5px;background:#000}
-.app-top.app-top--flow .sb,.app-top.app-top--home .sb{height:62px;padding:0 33px 0 52px}
+.app-top.app-top--flow .sb,.app-top.app-top--home .sb,.app-top.app-top--title .sb,.app-top.app-top--search .sb{height:62px;box-sizing:border-box;padding:3px 35px 0 57px}   /* device: time centred on x 74, y 32.5; battery 341 to 362 (9 Dec) */
 /* App Home Header (.app-top--home · Figma App / Home Header · Chrome=iOS 14317:4790, 30 Nov 2026, AI Generated badge prototype): in flow, white.
-   Status 62 · logo row 48, the fascia mark centred (.app-logo, 104 wide, height follows) · search row, gap 2 (8px), 16 sides: a glass search capsule
-   (.app-sbox, 48 high, search icon 15, placeholder 16 Light, camera 18 right) then 48 glass circles (.app-gbtn): AI (the AI icon in the fascia's
-   AI colour), inbox (+ black count badge 17, 10px), account. Glass/Surface = --glass-* plus the 0 8 18 black-ish 14% drop. 8 below. */
+   RE-MEASURED ON A DEVICE, 9 Dec 2026 (App Menu 2027, Jake: "the account and mailbox icons are too big"; iPhone 17 Pro, iOS 26.2).
+   Status 62 · logo row 48, the fascia mark centred · search row, gap 2 (8px), 16 sides: a glass search capsule (.app-sbox, 48 high, NO shadow:
+   on white it is barely there; search icon 15 (14.33 drawn) in Grey 4, placeholder 16, camera 18 right) then 48 glass circles on the puck shadow (.app-gbtn):
+   AI (the AI icon in the fascia's AI colour, 18 drawn), inbox (envelope 20 wide = the 24 lib icon at 22; black count badge 17, 10px),
+   account (21 drawn = the lib icon at 22; PLT its own glyph at 19). 8 below. Icons were 28 before: too big. */
 .app-top.app-top--home{position:relative;height:auto;padding-bottom:8px;background:var(--surface-page,#FFF);display:flex;flex-direction:column;gap:8px}
 .app-top--home .app-logo{height:48px;display:flex;align-items:center;justify-content:center}
 .app-top--home .app-logo img{width:auto;height:auto;max-width:128px;max-height:26px;object-fit:contain;display:block} /* box fit: 128 x 26, aspect locked, whichever hits first (9 Dec) */
@@ -1932,21 +1935,29 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
    The search row carries search, the AI glass button (agent on), the inbox, and Account when Discover takes its tab slot. */
 .app-top--home .app-lrow{position:relative;height:48px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 16px}
 .app-top--logo-centre .app-lrow .app-logo{position:absolute;inset:0;justify-content:center;pointer-events:none}
-.app-top--home .app-srow{display:flex;align-items:center;gap:8px;padding:0 16px}
-.app-sbox,.app-gbtn{background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 8px 18px rgba(22,19,20,.14);box-sizing:border-box;border-radius:999px}
-.app-sbox{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:9px;padding:0 17px;font:var(--w-regular) 16px/1 var(--font-family-base);color:var(--text-secondary);text-align:left;cursor:text}
+.app-top .app-srow{display:flex;align-items:center;gap:8px;padding:0 16px}
+.app-sbox,.app-gbtn{background:linear-gradient(rgba(0,0,0,.008),rgba(0,0,0,.008)),var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-sizing:border-box;border-radius:999px}
+.app-gbtn{box-shadow:var(--glass-puck)}   /* the capsule has no shadow on a device; the round buttons sit on the puck */
+.app-sbox{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:9px;padding:0 16px;font:var(--w-regular) 16px/1 var(--font-family-base);color:var(--text-secondary);text-align:left;cursor:text}
 .app-sbox span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app-sbox img{width:15px;height:15px;flex:none}.app-sbox img:last-child{width:18px;height:18px}
+.app-sbox img{width:15px;height:15px;flex:none;opacity:.54}.app-sbox img:last-child{width:18px;height:18px;opacity:1}   /* search glyph 14.33 in Grey 4 (#767676) on a device; camera 17.33 wide */
 .app-gbtn{position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0;cursor:pointer}
-.app-gbtn img{width:28px;height:28px;display:block}
+.app-gbtn img{width:22px;height:22px;display:block}.app-gbtn img[src$="plt-account.svg"]{width:19px;height:19px}   /* device: envelope 20 wide, account 21, PLT account 19 (9 Dec); was 28 */
 .app-gbtn .ai-icon{width:22px;height:22px;color:var(--ai-glass-a,var(--ai-icon-a,var(--ai-fg)));--ai-icon-bg:linear-gradient(107deg,var(--ai-glass-a,var(--ai-icon-a,var(--ai-fg))) 0%,var(--ai-glass-b,var(--ai-icon-b,var(--ai-fg))) 100%);--ai-icon-mask:url("icons/ai.svg") center/contain no-repeat}
-.app-gbtn .cnt{position:absolute;left:25px;top:7px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#000;color:#FFF;font:var(--w-regular) 10px/17px var(--font-family-base);text-align:center}
-/* Titled nav bar (.app-top--title · Figma App / Nav Bar, iOS Glass, title types): in flow, status 62 + nav 48: back circle left, the page title
-   centred (SF 17 semibold, one line), an optional action circle right (share, filter); an empty <i></i> keeps the title centred when there is none */
-.app-top.app-top--title{position:relative;height:auto;padding-bottom:8px;background:var(--surface-page,#FFF)}
-.app-top--title .nav{height:48px;display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
-.app-top--title .nav .ttl{display:block;font-size:17px;font-weight:600;line-height:22px;color:#000;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-gbtn .cnt{position:absolute;left:24px;top:6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#000;color:#FFF;font:var(--w-regular) 10px/17px var(--font-family-base);text-align:center}
+/* Titled nav bar (.app-top--title · Figma App / Nav Bar, iOS Glass, title types): in flow. RE-MEASURED ON A DEVICE, 9 Dec 2026 (the app's shared
+   NavBar on a level 2 menu screen): status 62, then 8, then a 44 row: back circle left (16 in), the page title centred in the FASCIA font,
+   16px strong (not SF 17), one line, an optional action circle right (share, filter); an empty <i></i> keeps the title centred when there is
+   none. 16 below, so the page starts 130 from the top. */
+.app-top.app-top--title{position:relative;height:auto;padding-bottom:16px;background:var(--surface-page,#FFF)}
+.app-top--title .nav{height:44px;margin-top:8px;display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+.app-top--title .nav .ttl{display:block;font-family:var(--font-family-base);font-size:16px;font-weight:var(--w-strong,600);line-height:22px;color:var(--text-primary);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-top--title .nav i{width:44px}
+/* App search header (.app-top--search · the app's Shop tab, measured on a device 9 Dec 2026, App Menu 2027): in flow. Status 62, then the search row
+   straight under it, no logo row: the same glass capsule (gap 13 after the search glyph, camera 20) and the AI circle when the Shopping Agent is on
+   (Debenhams by default). No inbox or account here. 8 below, so the page starts 118 from the top. */
+.app-top.app-top--search{position:relative;height:auto;padding-bottom:8px;background:var(--surface-page,#FFF)}
+.app-top--search .app-sbox{gap:13px}.app-top--search .app-sbox img:last-child{width:20px;height:20px}
 
 /* PDP buy buttons (.pdp-ctas) — every PDP: Add to bag, then PayPal, then Apple Pay, stacked full width, gap 2 (8px). Order is fixed (Jake, 16 Oct 2026).
    PayPal carries the "Checkout" label (.pp-co, 20px #2C2E2F) after the wordmark, as live. Promoted from the Shopping agent PDP. */
@@ -2121,7 +2132,8 @@ html.exporting .ai-fab,body.exporting .ai-fab{animation:none}
 .srch-bar input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;font:var(--w-regular,400) 16px/24px var(--font-family-base);color:var(--text-primary);caret-color:#2797FF}
 .srch-bar button{display:grid;place-items:center;flex:none;padding:0;border:0;background:none;cursor:pointer}
 .srch-bar .sb-clr{width:20px;height:20px;border-radius:50%;background:#B5B5B5}.srch-bar .sb-clr img{width:16px;height:16px}
-.srch-bar .sb-go img,.srch-bar .sb-x img{width:24px;height:24px;display:block}
+.srch-bar .sb-go img{width:24px;height:24px;display:block}
+.srch-bar .sb-x{width:24px;height:24px}.srch-bar .sb-x img{width:16px;height:16px;display:block}   /* the DS 16px close (CLOSE X RULE, 9 Dec); was the 24 icon at 24 */
 .srch-bar--underline .sb-field{background:none;border-radius:0;border-bottom:1px solid var(--text-primary);padding:0}
 
 /* Agent chat (Ask Deb): start screen, bubbles, reply parts, input. PA Deck Figma OUmnWDam0w0czh9VZnaqx0 · 6:167. Text is Geologica; colours from --ai-*. */
@@ -2845,7 +2857,11 @@ select.rf-input:invalid{color:var(--rf-dim)}
 .mnav-hd .lg{height:20px;width:auto;max-width:106px;object-fit:contain;object-position:left center;display:block}
 .mnav-hd .dv{width:1px;height:24px;background:var(--mn-line,#E7E7E7)}
 .mnav-hd .cur{display:flex;align-items:center;gap:var(--gap-2,8px);font-size:12px;color:#333;flex:1}.mnav-hd .cur img{width:22px;height:14px;display:block}
-.mnav-x{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}.mnav-x img{width:24px;height:24px}
+/* CLOSE X RULE (Jake 9 Dec 2026, twice in a day: "the X is too big ... it keeps going too big"): a close is the DS close, 16px, drawn from
+   icons-close-16.svg at its native size (as .modal-x); 12px (icons-close-12.svg) inside small pieces (toast, tooltip, chip, social proof).
+   NEVER icons-close.svg at 24px: its cross runs edge to edge of the 24 frame, so it reads far bigger than every icon beside it. The live sites
+   are too big in places; the designs are not copied from them. The tap area grows with ::after, the glyph never does. */
+.mnav-x{position:relative;flex:none;width:16px;height:16px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}.mnav-x::after{content:"";position:absolute;inset:-14px}.mnav-x img{width:16px;height:16px;display:block}
 .mnav-body{position:relative;flex:1;min-height:0;overflow:hidden}
 .mnav-pane{position:absolute;inset:0;overflow-y:auto;background:var(--surface-page,#FFF);scrollbar-width:none;transition:transform .3s ease}
 .mnav-pane::-webkit-scrollbar{display:none}
