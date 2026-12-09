@@ -3,17 +3,20 @@
    Every wishlist button on a page — PLP cards (.pc-iconbtn), the PDP title (.wish), .wl-btn, anything with aria-label "Add to wishlist" or [data-wish] —
    toggles on tap: the glyph swaps to its filled form (heart / bookmark / PLT heart → *-fill.svg) with a small pop, and the item goes into the store:
      add, first wishlist ever with no collections → the onboarding Add to Collections modal (NEW · Organise your wishlist · fanned collage · + Create New), no toast
-     add, after that  → the DS toast "Added to Wishlist" · Manage (spinner while saving) · Manage opens Add to Collections
+     add, no collections yet (after the first) → the DS white toast "Added" · Create a Collection (spinner while saving) → Create New Collection;
+                      CREATE puts the item in it and toasts "Added to <name>" (9 Dec 2026, Best App Ever 2546:36232, in the white toast style)
+     add, once a collection exists → Add to Collections opens on every tap (9 Dec 2026, 2145:120753): My Wishlist first, ticked (the item is already in it),
+                      then the collections, + Create New last; untick My Wishlist + SAVE = take it off the wishlist and every collection
      remove           → "Removed from Wishlist" · Undo — un-wishlisting removes the item from the wishlist AND every collection
-   Add to Collections: + Create New · the collections (most recently added to first; thumb, name, N items, ⊕ / ✓) · SAVE → "Added to <name>" / "Added to N collections"
-     · link under SAVE: "Remove from wishlist" (in no collection) / "Remove from wishlist and collections" — removes the item and closes.
+   Add to Collections: My Wishlist (✓) · the collections (most recently added to first; thumb, name, N items, ⊕ / ✓) · + Create New · SAVE → "Added to <name>" / "Added to N collections"
+     (onboarding: the promo + Create New only, no SAVE)
    Create New Collection: back · field "Name of collection" · CREATE · errors "Please enter a collection name" / "A collection with this name already exists"; the new one comes back ticked.
    Placement: centred .mdl--sm on ≥ 768, the slide up (.mdl--up, stops 56 from the top) below. Toasts are the DS toast (toast.js, loaded on demand).
    STORE (per fascia, localStorage "dg-wishlist:<brand>", every access in try/catch; falls back to memory):
      DG_wishlist.items() · item(id) · has(id) · add(item) · remove(id) · update(id, patch) · collections() · collection(id) · collectionsOf(id)
      createCollection(name) → {coll} | {err} · setCollections(id, collIds) · renameCollection(id, name) · deleteCollection(id) · seed({items, pool, colls}) · reset() · on(fn)
      item = {id, brand, name, img, price, was, colour, size, sizes:[{l, oos, stock}], stock, tag, ts, oos}
-   UI:  DG_wishlist.openCollections(id, {onboard, btn, done, createOnly, rename, renameOnly}) · layer(html, {up}) → {el, close} · desk()
+   UI:  DG_wishlist.openCollections(id, {onboard, btn, done, createOnly, createFor, rename, renameOnly}) · state() → 'new' | 'seen' | 'colls' · setState(s) · layer(html, {up}) → {el, close} · desk()
    MARKUP (DS builders, used by templates/wishlist.html + the catalogue): DG_wishlist.html.tile(item, {notified}) · .coll(c, {handle, more}) · .sizes(item, desk) · .notify(item, desk) · .confirm(desk)
    Events: dg:wishlist {on, el, item} · dg:wishlist-manage {el} · dg:wishlist-change (store). Options: window.DG_WISH_OPTS = {busy, ms, msgOn, msgOff, action, undo, promo:[{name, n, imgs}]}. */
 (function(root){
@@ -22,7 +25,7 @@
   const DS=me?me.replace(/wishlist\.js(\?.*)?$/,''):new URL('assets/ds/',document.baseURI).href;
   const ROOT=new URL('../../',DS).href;
   const SEL='[aria-label="Add to wishlist"],[aria-label="Remove from wishlist"],[data-wish]';
-  const O=()=>Object.assign({busy:true,ms:6000,msgOn:'Added to Wishlist',msgOff:'Removed from Wishlist',action:'Manage',undo:'Undo'},root.DG_WISH_OPTS||{});
+  const O=()=>Object.assign({busy:true,ms:6000,msgOn:'Added',msgOff:'Removed from Wishlist',action:'Create a Collection',undo:'Undo'},root.DG_WISH_OPTS||{});
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h).toString(36)};
   function needToast(cb){if(root.DG_toast)return cb();const s=document.createElement('script');s.src=DS+'toast.js';s.onload=cb;document.head.appendChild(s)}
@@ -94,9 +97,10 @@
   function toggle(btn,quiet){const on=!btn.classList.contains('is-wished');const it=itemFrom(btn);set(btn,on,it);
     if(on)S.add(it);else S.remove(it.id);
     if(quiet)return;const o=O();
-    if(on&&!st().seen&&!st().colls.length){st().seen=true;save();openCollections(it.id,{onboard:true,btn});return}
+    if(on&&st().colls.length){st().seen=true;save();openCollections(it.id,{btn});return}   /* has collections: the picker, every tap */
+    if(on&&!st().seen){st().seen=true;save();openCollections(it.id,{onboard:true,btn});return}   /* first wishlist ever: onboarding */
     needToast(()=>{
-      if(on){const t=root.DG_toast({msg:o.msgOn,action:o.busy?null:o.action,busy:o.busy,ms:o.ms,onAction:()=>{btn.dispatchEvent(new CustomEvent('dg:wishlist-manage',{bubbles:true,detail:{el:btn}}));openCollections(it.id,{btn})}});
+      if(on){const t=root.DG_toast({msg:o.msgOn,action:o.busy?null:o.action,busy:o.busy,ms:o.ms,onAction:()=>{btn.dispatchEvent(new CustomEvent('dg:wishlist-manage',{bubbles:true,detail:{el:btn}}));openCollections(it.id,{btn,createFor:true})}});
         if(o.busy)setTimeout(()=>t.done(o.action),700)}
       else root.DG_toast({msg:o.msgOff,action:o.undo,ms:o.ms,onAction:()=>toggle(btn,true)})})}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b||b.closest('[data-wish-off]'))return;
@@ -106,7 +110,7 @@
 
   /* ---------- modal layer (DS Modal: .mdl--sm centred on ≥ 768, .mdl--up slide up / .mdl--alert below) ---------- */
   const desk=()=>matchMedia('(min-width:768px)').matches;
-  function layer(html,o){o=o||{};document.querySelectorAll('[data-wl-layer]').forEach(x=>x.remove());
+  function layer(html,o){o=o||{};document.querySelectorAll('[data-wl-layer],[data-dg-toast]').forEach(x=>x.remove());   /* a modal never sits under an old toast (9 Dec) */
     const el=document.createElement('div');el.className='wl-layer'+(o.up&&!desk()?' wl-layer--up':'');el.setAttribute('data-wl-layer','');
     el.innerHTML='<div class="mdl-scrim" data-wl="close"></div>'+html;document.body.appendChild(el);
     let done=false;const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
@@ -164,34 +168,44 @@
     const rows=C.map(c=>{const im=collImgs(c);const n=c.items.length;
       const th=im.length>=4?`<span class="coll-thumb q">${im.slice(0,4).map(s=>img(s)).join('')}</span>`:im.length?img(im[0],'coll-thumb'):'<span class="coll-thumb"></span>';
       return `<button class="coll-row" type="button" role="checkbox" aria-checked="${m.ticks.has(c.id)}" data-wl-coll="${esc(c.id)}"><span class="m">${th}<span class="t"><b>${esc(c.name)}</b><span>${n} item${n===1?'':'s'}</span></span></span></button>`}).join('');
-    const inAny=S.collectionsOf(m.id).length>0;
-    const ft=C.length&&!m.onboard?`<div class="mdl-ft"><button class="bd pri" type="button" data-wl="save">Save</button><button class="bd txt" type="button" data-wl="rm">${inAny?'Remove from wishlist and collections':'Remove from wishlist'}</button></div>`:'';
-    return `<div class="${cls}" role="dialog" aria-modal="true" aria-label="Add to Collections">${hd('Add to Collections')}<div class="mdl-bd">${promo}<div class="coll-list"><button class="coll-new" type="button" data-wl="new"><i></i>Create New</button>${rows}</div></div>${ft}</div>`};
+    /* My Wishlist (9 Dec): always first, ticked — the item is in it from the tap; its thumb is the latest wishlist items */
+    const W=S.items(),wim=W.map(x=>x.img).filter(Boolean),wn=W.length;
+    const wth=wim.length>=4?`<span class="coll-thumb q">${wim.slice(0,4).map(s=>img(s)).join('')}</span>`:wim.length?img(wim[0],'coll-thumb'):'<span class="coll-thumb"></span>';
+    const wish=m.onboard?'':`<button class="coll-row" type="button" role="checkbox" aria-checked="${m.wish}" data-wl-coll="__wish"><span class="m">${wth}<span class="t"><b>My Wishlist</b><span>${wn} item${wn===1?'':'s'}</span></span></span></button>`;
+    const ft=C.length&&!m.onboard?`<div class="mdl-ft"><button class="bd pri" type="button" data-wl="save">Save</button></div>`:'';
+    return `<div class="${cls}" role="dialog" aria-modal="true" aria-label="Add to Collections">${hd('Add to Collections')}<div class="mdl-bd">${promo}<div class="coll-list">${wish}${rows}<button class="coll-new" type="button" data-wl="new"><i></i>Create New</button></div></div>${ft}</div>`};
 
   /* ---------- Add to Collections flow ---------- */
   function syncButtons(id,on){document.querySelectorAll(SEL).forEach(b=>{let x;try{x=itemFrom(b).id}catch(e){return}if(x===id&&b.classList.contains('is-wished')!==on)set(b,on)})}
-  function openCollections(id,o){o=o||{};const m={id,page:'list',onboard:!!o.onboard,ticks:new Set(S.collectionsOf(id)),val:'',err:''};
+  function openCollections(id,o){o=o||{};const m={id,page:'list',onboard:!!o.onboard,wish:true,ticks:new Set(S.collectionsOf(id)),val:'',err:''};
     if(o.rename){m.page='create';m.rename=o.rename;m.val=(S.collection(o.rename)||{}).name||''}
-    if(o.createOnly)m.page='create';   /* My Collections + : straight to Create New Collection, closes on CREATE */
+    if(o.createOnly||o.createFor)m.page='create';   /* My Collections + (createOnly) / the toast's Create a Collection (createFor): straight to Create New Collection, closes on CREATE */
     const L=layer(H.collections(m,desk()),{up:true});
     const paint=()=>{L.swap(H.collections(m,desk()));if(m.page==='create'){const i=L.el.querySelector('[data-wl-in]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}};
     const create=()=>{const i=L.el.querySelector('[data-wl-in]');m.val=i?i.value:'';
       const r=m.rename?S.renameCollection(m.rename,m.val):S.createCollection(m.val);if(r.err){m.err=r.err;paint();return}
+      if(o.createFor){if(!S.has(id)&&S.item(id))S.add(S.item(id));S.setCollections(id,[...S.collectionsOf(id),r.coll.id]);L.close();toast({msg:'Added to '+r.coll.name});o.done&&o.done();return}
       if(o.renameOnly||o.createOnly){L.close();o.done&&o.done();return}
       if(!m.rename)m.ticks.add(r.coll.id);m.page='list';m.onboard=false;m.err='';m.val='';m.rename=null;paint()};
     L.el.addEventListener('click',e=>{const t=e.target.closest('[data-wl],[data-wl-coll]');if(!t)return;
+      if(t.dataset.wlColl==='__wish'){m.wish=!m.wish;t.setAttribute('aria-checked',m.wish);return}
       if(t.dataset.wlColl){const c=t.dataset.wlColl;m.ticks.has(c)?m.ticks.delete(c):m.ticks.add(c);t.setAttribute('aria-checked',m.ticks.has(c));return}
       const a=t.dataset.wl;
       if(a==='new'){m.page='create';m.err='';m.val='';paint()}
-      else if(a==='back'){if(o.renameOnly||o.createOnly){L.close();return}m.page='list';m.err='';m.rename=null;paint()}
+      else if(a==='back'){if(o.renameOnly||o.createOnly||o.createFor){L.close();return}m.page='list';m.err='';m.rename=null;paint()}
       else if(a==='create')create();
-      else if(a==='save'){const ids=[...m.ticks];if(!S.has(id)&&S.item(id))S.add(S.item(id));S.setCollections(id,ids);L.close();
+      else if(a==='save'){if(!m.wish){S.remove(id);syncButtons(id,false);if(o.btn)set(o.btn,false);L.close();toast({msg:O().msgOff});o.done&&o.done();return}
+        const ids=[...m.ticks];if(!S.has(id)&&S.item(id))S.add(S.item(id));S.setCollections(id,ids);syncButtons(id,true);L.close();
         const names=ids.map(c=>(S.collection(c)||{}).name).filter(Boolean);
-        if(names.length)toast({msg:names.length===1?'Added to '+names[0]:'Added to '+names.length+' collections'});o.done&&o.done()}
+        toast({msg:names.length>1?'Added to '+names.length+' collections':'Added to '+(names[0]||'My Wishlist')});o.done&&o.done()}
       else if(a==='rm'){S.remove(id);syncButtons(id,false);if(o.btn)set(o.btn,false);L.close();toast({msg:O().msgOff});o.done&&o.done()}});
     L.el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-wl-in]')){e.preventDefault();create()}});
     L.el.addEventListener('input',e=>{if(e.target.matches('[data-wl-in]')&&m.err){m.err='';const f=L.el.querySelector('.fld');f&&f.classList.remove('invalid');const x=L.el.querySelector('.fld-err');x&&x.remove()}});
     return L}
 
-  root.DG_wishlist=Object.assign(S,{v2:true,toggle,set,sync,itemFrom,openCollections,layer,desk,html:H,collImgs,brand});
+  /* prototype state (9 Dec): 'new' = never wishlisted · 'seen' = has wishlisted, no collections · 'colls' = has collections */
+  const state=()=>st().colls.length?'colls':st().seen?'seen':'new';
+  function setState(v,colls){const s=st();if(v==='new'){s.colls=[];s.seen=false}else if(v==='seen'){s.colls=[];s.seen=true}
+    else{s.seen=true;if(!s.colls.length)(colls||[{name:'Sam Birthday'},{name:'November Night Out'},{name:'Xmas Party'}]).forEach((c,i)=>{(c.items||[]).forEach(it=>{if(it&&it.id&&!s.all[it.id])s.all[it.id]=Object.assign({},it)});s.colls.push({id:'c'+hash(c.name),name:c.name,items:(c.items||[]).map(it=>it.id||it),t:now()-i})})}save()}
+  root.DG_wishlist=Object.assign(S,{v2:true,state,setState,toggle,set,sync,itemFrom,openCollections,layer,desk,html:H,collImgs,brand});
 })(typeof window!=='undefined'?window:globalThis);
