@@ -16,18 +16,16 @@
     const A=(o.base??'')+'assets/',L=A+'ds/icons/lib/',isl=o.island!==false;
     const btn=(n,ic)=>`<button aria-label="${n}"><img src="${L}${ic}.svg" alt=""></button>`;
     if(type==='home'){const b=o.brand||'debenhams';
-      // Two independent options (Jake, 9 Dec 2026): logo 'left' | 'center' (default Debenhams centre, others left), and
-      // agent (default Debenhams on, others off). Agent on: AI icon beside search, icons beside it. Agent off: icons top
-      // right of the logo row, search full width. Icons: inbox, + account when signedIn:false.
-      const left=false,agent=o.agent??(b==='debenhams'),top=!agent;
+      // Jake, 9 Dec 2026: the logo row is the logo alone, centred, one 128 x 26 box for every brand and screen.
+      // The search row: search, the AI button (agent, default Debenhams on; agentBtn:'search' keeps it for the
+      // search screen only), the inbox, and Account only when Discover takes its tab-bar slot (discover, default PLT).
+      const agent=(o.agent??(b==='debenhams'))&&o.agentBtn!=='search',discover=o.discover??(b==='plt');
       const logo=`<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`;
       const acc=`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button>`;
-      const n=o.signedIn===false?2:1;
-      const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`+(n===2?acc:'');
-      const cls=`app-top app-top--home ${left?'app-top--logo-left':'app-top--logo-centre'}${top?' app-top--icons-top app-top--icons-'+n:''}`;
-      return `<div class="${cls}" style="--app-run:${n*48+(n-1)*8}px" data-app-top data-brand="${esc(b)}">${SB(isl)}<div class="app-lrow">${logo}${top?btns:''}</div>`
+      const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`+(discover?acc:'');
+      return `<div class="app-top app-top--home app-top--logo-centre" data-app-top data-brand="${esc(b)}">${SB(isl)}<div class="app-lrow">${logo}</div>`
         +`<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
-        +`${agent?'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>':''}${top?'':btns}</div></div>`}
+        +`${agent?'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>':''}${btns}</div></div>`}
     if(type==='title'){const act=o.action==='filter'?btn('Filter','icons-filter'):o.action==='share'?btn('Share','icons-share'):'<i></i>';
       return `<div class="app-top app-top--title" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span class="ttl">${esc(o.title||'')}</span>${act}</div></div>`}
     return `<div class="app-top${type==='flow'?' app-top--flow':''}" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span>${btn('Share','icons-share')}</span></div></div>`;

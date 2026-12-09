@@ -1893,21 +1893,10 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 .app-top--home .app-logo img{width:auto;height:auto;max-width:128px;max-height:26px;object-fit:contain;display:block} /* box fit: 128 x 26, aspect locked, whichever hits first (9 Dec) */
 /* App header logo spec (9 Dec 2026, App Master Prototype, Jake: "max width values for the logo so it doesn't clash with the inbox"):
    each fascia mark at its optical width (--app-logo-w, tokens.css), never wider than 128 or taller than 26, 16 clear of any header button.
-   Two independent options: logo position (.app-top--logo-left / .app-top--logo-centre) and the Shopping Agent.
-   Agent on: the AI glass button beside the search capsule, the icons after it. Agent off (.app-top--icons-top): the icons
-   (inbox, + account when signed out; --app-run = their width) top right of the 48 logo row, the search capsule full width.
-   A centred logo with icons on its row stays centred and narrows to keep 16 clear of them. */
+   Jake 9 Dec: the logo row is the logo alone, centred, one 128 x 26 box (aspect locked) for every brand and screen.
+   The search row carries search, the AI glass button (agent on), the inbox, and Account when Discover takes its tab slot. */
 .app-top--home .app-lrow{position:relative;height:48px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 16px}
-.app-top--logo-left .app-lrow .app-logo{height:48px;justify-content:flex-start;margin-right:auto;padding-right:16px}
 .app-top--logo-centre .app-lrow .app-logo{position:absolute;inset:0;justify-content:center;pointer-events:none}
-.app-top--icons-top .app-logo img{max-width:min(128px,calc(100% - 2 * (32px + var(--app-run,48px))))}
-/* Small screens (9 Dec): if the centred logo would drop below 80 wide, it moves left, 16 in, back at the full box, 16 clear of the icons.
-   Thresholds = 80 + 2 x (32 + run): two icons 352, one icon 240. */
-.app-top--icons-top .app-lrow{container-type:inline-size}
-@container (max-width:351.98px){.app-top--icons-2 .app-lrow .app-logo{position:static;inset:auto;justify-content:flex-start;margin-right:auto;padding-right:8px;pointer-events:auto}
-  .app-top--icons-2 .app-lrow .app-logo img{max-width:min(128px,calc(100cqw - var(--app-run,104px) - 16px))}}
-@container (max-width:239.98px){.app-top--icons-1 .app-lrow .app-logo{position:static;inset:auto;justify-content:flex-start;margin-right:auto;padding-right:8px;pointer-events:auto}
-  .app-top--icons-1 .app-lrow .app-logo img{max-width:min(128px,calc(100cqw - var(--app-run,48px) - 16px))}}
 .app-top--home .app-srow{display:flex;align-items:center;gap:8px;padding:0 16px}
 .app-sbox,.app-gbtn{background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 8px 18px rgba(22,19,20,.14);box-sizing:border-box;border-radius:999px}
 .app-sbox{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:9px;padding:0 17px;font:var(--w-regular) 16px/1 var(--font-family-base);color:var(--text-secondary);text-align:left;cursor:text}
