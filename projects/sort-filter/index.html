@@ -233,8 +233,10 @@ function pageURL(){return '../plp-alignment/plp.html?'+new URLSearchParams({bran
 // shareable URL: brand, width, fold and every setting
 function syncURL(){const p=new URLSearchParams({brand:CFG.brand,sf:CFG.sf,net:CFG.net,tick:CFG.tick,w:String(W)});p.set('fold',FOLD?'1':'0');history.replaceState(null,'','?'+p);}
 function reload(){frame.src=pageURL()+'&_='+Date.now();}
+// on a real phone the prototype is already in Safari / Chrome: never draw the fake browser frame (Jake 9 Dec)
+const PHONE=/iPhone|iPod|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
 function apply(){
-  if(matchMedia('(max-width:760px)').matches){frame.style.width='100%';win.style.width='100%';return;}
+  if(PHONE||matchMedia('(max-width:760px)').matches){document.body.classList.remove('fold');document.body.classList.toggle('on-phone',PHONE);frame.style.width='100%';win.style.width='100%';return;}
   const avail=stage.clientWidth-16;
   const w=Math.min(W||avail,avail);
   frame.style.width=w+'px';win.style.width=(w+16)+'px';

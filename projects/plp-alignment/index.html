@@ -232,8 +232,10 @@ function renderPanel(){
   $('#urltxt').textContent=DOMAIN[CFG.brand];
 }
 function pageURL(){const p=new URLSearchParams({brand:CFG.brand});if(CFG.cat!=='auto')p.set('cat',CFG.cat);if(CFG.usp!=='new')p.set('usp',CFG.usp);if(CFG.agent==='off')p.set('agent','off');if(CFG.qaOn==='off')p.set('qa','off');else if(CFG.qaStyle!=='auto')p.set('qa',CFG.qaStyle);return 'plp.html?'+p;}
+// on a real phone the prototype is already in Safari / Chrome: never draw the fake browser frame (Jake 9 Dec 2026)
+const PHONE=/iPhone|iPod|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
 function apply(){
-  if(matchMedia('(max-width:760px)').matches){frame.style.width='100%';win.style.width='100%';return;}
+  if(PHONE||matchMedia('(max-width:760px)').matches){document.body.classList.remove('fold');document.body.classList.toggle('on-phone',PHONE);frame.style.width='100%';win.style.width='100%';return;}
   const avail=stage.clientWidth-16;
   const w=Math.min(W||avail,avail);
   frame.style.width=w+'px';win.style.width=(w+16)+'px';
