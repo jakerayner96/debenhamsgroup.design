@@ -9,7 +9,7 @@ Built on the PLP master (`projects/plp-alignment/plp.html`) with the DS drop-in 
 
 | # | Prototype | URL setting | Figma |
 |---|---|---|---|
-| 1 | Live, instant tick: split bar Filters / Sort + NDD toggle, drill-in drawer | `sf=live` | 1566:46909 |
+| 1 | Live, instant tick: split bar Filters / Sort + NDD toggle, accordion drawer | `sf=live` | 1566:46909 |
 | 2A | Separate sort and filter pills: Filter, Sort, NDD, a pill per filter | `sf=pills` | 1713:51429 |
 | 2B | Sort and filter combined: NDD + Sort & Filter, Sort is the first row | `sf=combined` | 1783:11572 |
 | 2C | Exposed categories: NDD, Sort, every filter as its own pill, Category first | `sf=exposed` | 1783:12974 |
@@ -28,5 +28,5 @@ Selected pill: Figma 1783:13005, DS `.sf-pill.is-sel` (brand Neutral fill + acti
 ## Defaults I picked (9 Dec)
 
 1. 2A pill order: Filter, Sort, Next Day Delivery, then Size, Colour, Brands, Style, Category, Body Fit, Price.
-2. A single-filter drawer (2A, 2C) shows the Women's sizes as one flat list, as the Figma. The drill-in drawers (1, 2B) show Women's / Men's / Kids.
+2. Every section is an accordion that expands in place (no second screen). 10 options show, then Show more. Size opens to Women's / Men's / Kids sub-sections, Women's open first. Header = the DS modal header (20 title, 16px close). (Jake, 9 Dec)
 3. When a call returns, the product grid re-orders to show new results.

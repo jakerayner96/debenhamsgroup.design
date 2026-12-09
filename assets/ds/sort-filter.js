@@ -2,7 +2,7 @@
    One engine for every PLP sort & filter layout. Styles: components.css "Sort & filter" (.sf-*).
 
    DG_sortFilter.mount({
-     variant: 'live'      // 1566:46909  split bar Filters | Sort + NDD toggle, drill-in drawer
+     variant: 'live'      // 1566:46909  split bar Filters | Sort + NDD toggle, accordion drawer
             | 'pills'     // 1713:51429  Filter, Sort, NDD, then a pill per facet (each opens its own drawer)
             | 'combined'  // 1783:11572  NDD + Sort & Filter, one drawer with Sort as the first row
             | 'exposed',  // 1783:12974  NDD, Sort, then a pill per facet, Category first
@@ -36,7 +36,7 @@
 
   // state — SEL is what the shopper has tapped, DONE is what the last returned call applied
   let SEL={},DONE={},SORT='Relevance',SORT_DONE='Relevance',NDD=false,NDD_DONE=false;
-  let O={},token=0,busy=false,STACK=[],POP=null;
+  let O={},token=0,busy=false,LVL={t:'root'},ACC={},GRP={},MORE={},POP=null;
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const key=(f,g,v)=>f+'|'+(g||'')+'|'+v;
   const shown=()=>O.tick==='wait'?DONE:SEL;                 // what a checkbox shows
@@ -136,7 +136,7 @@
   const isOpen=()=>{const d=document.getElementById('sfDrawer');return !!d&&d.classList.contains('open')&&!d.classList.contains('out');};
   function open(kind,f){
     const dr=ensureDrawer(),sc=document.getElementById('sfScrim');
-    STACK=[kind==='facet'?{t:'facet',f,flat:true}:{t:kind}];
+    LVL=kind==='facet'?{t:'facet',f}:{t:kind};ACC={};GRP={};MORE={};
     const top=O.header&&O.header.offsetHeight?O.header.offsetHeight:56;
     dr.style.setProperty('--sf-top',top+'px');
     dr.classList.remove('out');sc.classList.remove('out');dr.classList.add('open');sc.classList.add('open');
@@ -151,43 +151,53 @@
   function optRows(f,g,vals,src){
     return vals.map(v=>{const on=!!src[key(f,g,v)];return `<button class="sf-opt" role="checkbox" aria-checked="${on}" data-f="${esc(f)}" data-g="${esc(g||'')}" data-v="${esc(v)}"><span class="chk${on?' on':''}"></span>${esc(v)}</button>`;}).join('');
   }
+  // 10 options, then the DS Show more (9 Dec: Jake)
+  const LIMIT=10;
+  function optList(f,g,vals,src){
+    const k=f+'|'+(g||''),all=!!MORE[k],list=all?vals:vals.slice(0,LIMIT);
+    return `<div class="sf-opts">${optRows(f,g,list,src)}</div>`+(vals.length>LIMIT?`<button class="showmore sf-showmore" data-more-k="${esc(k)}" aria-expanded="${all}">${all?'Show less':'Show more'}</button>`:'');
+  }
+  const sortRows=s=>SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
+  // a facet's options: flat list, or (Size) a sub-accordion per group, Women's open first
+  function facetBody(f,src){
+    const gs=groupsOf(f);
+    if(gs.length===1)return optList(f,gs[0][0],gs[0][1],src);
+    if(GRP[f]===undefined)GRP[f]=0;
+    return gs.map(([g,vals],i)=>{const on=GRP[f]===i;return `<div class="sf-grp${on?' open':''}"><button class="sf-grp-h" data-gf="${esc(f)}" data-gi="${i}" aria-expanded="${on}">${esc(g)}<i></i></button>${on?optList(f,g,vals,src):''}</div>`;}).join('');
+  }
+  function accRow(id,label,body){
+    const on=!!ACC[id];
+    return `<div class="acc${on?' open':''}"><button class="acc-h" data-acc="${esc(id)}" aria-expanded="${on}">${esc(label)}${ic('icons-down')}</button>${on?`<div class="acc-b">${body}</div>`:''}</div>`;
+  }
   function paintDrawer(){
     const dr=document.getElementById('sfDrawer');if(!dr)return;
-    const lvl=STACK[STACK.length-1],src=shown();
-    const lid=JSON.stringify(lvl),prev=dr.querySelector('.rows'),st=prev&&dr.dataset.lvl===lid?prev.scrollTop:0;dr.dataset.lvl=lid;
+    const src=shown(),prev=dr.querySelector('.rows'),st=prev?prev.scrollTop:0;
     let title='Filters',body='';
-    const back=STACK.length>1;
-    if(lvl.t==='root'){
+    if(LVL.t==='root'){
+      title=O.variant==='combined'?'Sort & Filter':'Filters';
       const chips=chipGroups(src);
       body+=chips.length?`<div class="sf-applied"><button class="sf-clear" data-clear>Clear all</button><div class="sf-chips">${chips.map(c=>`<span class="sf-chip sf-chip--x"><button aria-label="Remove ${esc(c.label)}" data-rm="${esc(c.f)}" data-g="${esc(c.g||'')}">${ic('icons-close-12')}</button>${esc(c.label)}</span>`).join('')}</div></div>`:'';
-      body+=(O.variant==='combined'?'<button class="sf-row" data-go="sort">Sort <i></i></button>':'')+ROOT.map(f=>`<button class="sf-row" data-go="facet" data-f="${esc(f)}">${esc(f)} <i></i></button>`).join('');
-    }else if(lvl.t==='sort'){
-      title='Sort';const s=shownSort();
-      body=SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
-    }else if(lvl.t==='facet'){
-      title=lvl.f;const gs=groupsOf(lvl.f,lvl.flat);
-      if(gs.length>1){body=gs.map(([g])=>`<button class="sf-row" data-go="group" data-f="${esc(lvl.f)}" data-g="${esc(g)}">${esc(g)} <i></i></button>`).join('');}
-      else{
-        const [g,vals]=gs[0];
-        if(lvl.flat){ // single-facet drawer (pills / exposed): Clear all + a chip per value, as Figma 1665:6045 / 1783:13205
-          const vs=valsIn(src,lvl.f,g);
-          body+=vs.length?`<div class="sf-applied"><button class="sf-clear" data-clear-f="${esc(lvl.f)}">Clear all</button><div class="sf-chips">${vs.map(v=>`<span class="sf-chip sf-chip--x"><button aria-label="Remove ${esc(v)}" data-rmv="${esc(v)}" data-f="${esc(lvl.f)}" data-g="${esc(g||'')}">${ic('icons-close-12')}</button>${esc(v)}</span>`).join('')}</div></div>`:'';
-        }
-        body+=`<div class="sf-opts">${optRows(lvl.f,g,vals,src)}</div>`;
-      }
-    }else if(lvl.t==='group'){
-      title=lvl.g;const gr=groupsOf(lvl.f).find(x=>x[0]===lvl.g);
-      body=`<div class="sf-opts">${optRows(lvl.f,lvl.g,gr?gr[1]:[],src)}</div>`;
+      // every section is an accordion: a tap expands it in place to its tick boxes (never a tap through to a second screen)
+      body+=`<div class="acc-set sf-accs">${(O.variant==='combined'?accRow('__sort','Sort',`<div class="sf-opts">${sortRows(shownSort())}</div>`):'')+ROOT.map(f=>accRow(f,f,facetBody(f,src))).join('')}</div>`;
+    }else if(LVL.t==='sort'){
+      title='Sort';body=`<div class="sf-opts">${sortRows(shownSort())}</div>`;
+    }else{ // single-facet drawer (pills / exposed): Clear all + a chip per value, as Figma 1665:6045 / 1783:13205
+      title=LVL.f;
+      const vs=Object.keys(src).filter(k=>k.split('|')[0]===LVL.f).map(k=>k.split('|'));
+      body+=vs.length?`<div class="sf-applied"><button class="sf-clear" data-clear-f="${esc(LVL.f)}">Clear all</button><div class="sf-chips">${vs.map(([f,g,v])=>`<span class="sf-chip sf-chip--x"><button aria-label="Remove ${esc(v)}" data-rmv="${esc(v)}" data-f="${esc(f)}" data-g="${esc(g)}">${ic('icons-close-12')}</button>${esc(v)}</span>`).join('')}</div></div>`:'';
+      body+=facetBody(LVL.f,src);
     }
     dr.setAttribute('aria-label',title);
-    dr.innerHTML=`<div class="head">${back?`<button class="sf-back" aria-label="Back">${ic('icons-left')}</button>`:''}<span class="ttl">${esc(title)}</span><button class="sf-x" aria-label="Close">${ic('icons-close')}</button></div>
+    // header = the DS modal header (.modal-hd: title SemiBold 20, 16px close at gap 6)
+    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span><button class="modal-x" aria-label="Close"></button></div>
       <div class="rows">${body}</div>
       <button class="sf-cta${busy?' spn':''}" aria-busy="${busy}"><span class="lbl">View products</span><i class="spin"></i></button>`;
-    dr.querySelector('.rows').scrollTop=st; // a repaint on the same level keeps the scroll position
-    dr.querySelector('.sf-x').onclick=close;
-    const bk=dr.querySelector('.sf-back');if(bk)bk.onclick=()=>{STACK.pop();paintDrawer();};
+    dr.querySelector('.rows').scrollTop=st; // a repaint keeps the scroll position
+    dr.querySelector('.modal-x').onclick=close;
     dr.querySelector('.sf-cta').onclick=()=>{if(!busy)close();};
-    dr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{STACK.push(b.dataset.go==='sort'?{t:'sort'}:{t:b.dataset.go,f:b.dataset.f,g:b.dataset.g});paintDrawer();});
+    dr.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const id=b.dataset.acc;ACC[id]=!ACC[id];paintDrawer();});
+    dr.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{const f=b.dataset.gf,i=+b.dataset.gi;GRP[f]=GRP[f]===i?-1:i;paintDrawer();});
+    dr.querySelectorAll('[data-more-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.moreK;MORE[k]=!MORE[k];paintDrawer();});
     wireOpts(dr,paintDrawer);
     const cl=dr.querySelector('[data-clear]');if(cl)cl.onclick=()=>{SEL={};call();paintDrawer();};
     const cf=dr.querySelector('[data-clear-f]');if(cf)cf.onclick=()=>{clearGroup(cf.dataset.clearF);call();paintDrawer();};
