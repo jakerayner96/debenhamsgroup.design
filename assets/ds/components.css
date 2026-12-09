@@ -388,8 +388,8 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-drawer .modal-hd{flex:none;align-items:center;padding-bottom:8px} /* the list scrolls under a clean edge below Clear all */
 .sf-drawer .modal-hd .sf-hclear{margin-left:auto}.sf-drawer .modal-hd .sf-hclear+.modal-x{margin-left:0}
 /* Clear all = DS text link CTA (.lnk-cta); it keeps its place when nothing is ticked, so nothing moves */
-.sf-hclear.is-off,.sf-dclear.is-off{visibility:hidden;pointer-events:none}
-.sf-dclear{flex:none;align-self:center}
+.sf-hclear.is-off,.sf-dclear.is-off,.sf-links .lnk-div.is-off{visibility:hidden;pointer-events:none}
+.sf-links{flex:none;align-self:center} /* desktop strip: Show more | Clear */
 .sf-drawer .rows{flex:1;overflow-y:auto;padding:16px 24px 104px;overscroll-behavior:contain} /* bottom clears the floating View products */
 .sf-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-regular);width:100%;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;color:var(--text-primary);cursor:pointer;text-align:left}
 .sf-row:first-child{margin-top:-16px}
@@ -442,7 +442,8 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 /* desktop dropdown (Figma s7WDE3BkCxbgqJ4x4hoV80 1566:47436): joined to its button: black 1px line round both, the panel's top-left corner square,
    a white strip hides the panel's top line under the button, padding 16, rows 24 tall at gap 16, float shadow. No sub sections, no grey fill */
 .sf-pop{border-color:var(--icon-primary);border-radius:0 var(--radius-default) var(--radius-default) var(--radius-default);padding:16px;box-shadow:0 11px 11px rgba(0,0,0,.12);overflow:visible}
-.sf-pop::before{content:"";position:absolute;left:0;top:-1px;width:var(--tab-w,0px);height:2px;background:var(--surface-page)}
+.sf-pop{width:max-content;max-width:min(480px,calc(100vw - 32px));box-sizing:border-box} /* as wide as its button (min-width set by sort-filter.js) unless an option is longer */
+.sf-pop::before{content:"";position:absolute;left:calc(var(--tab-l,0px) + 0px);top:-1px;width:var(--tab-w,0px);height:2px;background:var(--surface-page)}
 .sf-pop .sf-opts{gap:16px}
 .sf-pop-bd{max-height:420px}
 /* Colour: the DS swatch (.pc-swatch, 20 square) between the tick box and the name (9 Dec) */
@@ -454,7 +455,7 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-search input::placeholder{color:var(--text-secondary)}
 .sf-search input::-webkit-search-cancel-button{display:none}
 .sf-search img{width:20px;height:20px;flex:none}
-.sf-pop .sf-search{height:40px;margin:4px 0 8px}.sf-pop .sf-search input{font-size:14px}
+.sf-pop .sf-search{height:40px;margin:4px 0 8px;width:0;min-width:100%} /* fills the panel, never widens it */.sf-pop .sf-search input{font-size:14px}
 .sf-none{margin:8px 0;font-size:14px;color:var(--text-primary)}
 /* desktop dropdown busy: a 70% white veil over the open panel, the DS spinner centred on it; taps still go through (Jake 9 Dec). Never page level */
 .sf-pop{display:flex;flex-direction:column;max-height:none}
@@ -671,6 +672,9 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .lnk-cta{display:inline-block;padding:0;margin:0;border:0;background:none;font-family:var(--font-family-base);font-size:12px;line-height:1;font-weight:var(--w-strong);letter-spacing:0;text-transform:none;text-decoration:none;color:var(--text-link);cursor:pointer;white-space:nowrap}
 .lnk-cta:hover{color:var(--text-link-hover)}
 .lnk-cta[disabled]{color:var(--action-disabled-fg);cursor:not-allowed}
+/* Text link pair (.lnk-pair, Figma Checkout 2026 1669:43496 "Forgot password? | Email me a sign in link"): two text link CTAs, gap 12, a 1px line between */
+.lnk-pair{display:inline-flex;align-items:stretch;gap:12px}
+.lnk-div{width:1px;flex:none;background:var(--border-subtle)}
 /* CTA stack — every full-width CTA is 358 × 50 like the Figma component frame (12533:14818); tertiary / XS hug and centre */
 .bd-stack{display:flex;flex-direction:column;align-items:center;gap:20px;width:358px;max-width:100%}
 .bd-stack .bd{width:100%}

@@ -33,7 +33,7 @@
 
   // state — SEL is what the shopper has tapped, DONE is what the last returned call applied
   let SEL={},DONE={},SORT='Relevance',SORT_DONE='Relevance',NDD=false,NDD_DONE=false;
-  let O={},token=0,busy=false,LVL={t:'root'},ACC={},MORE={},POP=null;
+  let EXP=false,O={},token=0,busy=false,LVL={t:'root'},ACC={},MORE={},POP=null;
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const key=(f,g,v)=>f+'|'+(g||'')+'|'+v;
   const shown=()=>O.tick==='wait'?DONE:SEL;                 // what a checkbox shows
@@ -99,18 +99,24 @@
       m.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open,b.dataset.f));
     }
     if(d){
-      d.classList.remove('expanded');
       d.innerHTML=`${O.ndd!==false?`<span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span>`:''}
         <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(shown(),f)?' is-sel':''}" data-pop="${esc(f)}">${ddInner(f,shown())}</button>`).join('')}</div>
-        <a href="#" class="sf-more" data-more><u>Show more filters</u></a>
-        <button class="lnk-cta sf-dclear${anyIn(shown())?'':' is-off'}" data-dclear>Clear all</button>
+        <span class="lnk-pair sf-links"><button class="lnk-cta" data-more aria-expanded="${EXP}">${EXP?'Show less':'Show more'}</button><span class="lnk-div${anyIn(shown())?'':' is-off'}"></span><button class="lnk-cta sf-dclear${anyIn(shown())?'':' is-off'}" data-dclear>Clear</button></span>
         <button class="sf-dd sf-sort" data-pop="__sort">${esc(SORT_DONE)}<i></i></button>`;
       d.querySelectorAll('[data-pop]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePop(b.dataset.pop,b);});
-      const more=d.querySelector('[data-more]');more.onclick=e=>{e.preventDefault();d.classList.toggle('expanded');more.firstElementChild.textContent=d.classList.contains('expanded')?'Show fewer filters':'Show more filters';};
+      // Sort: the button is as wide as its longest option, so the open list is the same width as the button (Jake 9 Dec)
+      sizeSort();if(document.fonts&&!sizeSort.f){sizeSort.f=1;document.fonts.ready.then(sizeSort);}
+      d.classList.toggle('expanded',EXP);const more=d.querySelector('[data-more]');more.onclick=e=>{e.preventDefault();EXP=!EXP;d.classList.toggle('expanded',EXP);more.textContent=EXP?'Show less':'Show more';more.setAttribute('aria-expanded',EXP);};
       const old=document.getElementById('sfApplied');if(old)old.remove();
       const dc=d.querySelector('[data-dclear]');dc.onclick=e=>{e.stopPropagation();if(!anyIn(shown()))return;SEL={};call();paintPage();if(POP)paintPop();}; // no applied chips on desktop (Jake 9 Dec): the count on each dropdown carries it
     }
     document.querySelectorAll('[data-ndd]').forEach(t=>t.onclick=()=>{NDD=!NDD;document.querySelectorAll('[data-ndd]').forEach(x=>{x.classList.toggle('on',NDD);x.setAttribute('aria-checked',NDD);});call();});
+  }
+  function sizeSort(){
+    const sb=O.desktop&&O.desktop.querySelector('.sf-sort');if(!sb||!sb.offsetParent)return;
+    const m=document.createElement('div');m.className='sf-pop';m.style.cssText='visibility:hidden;left:-9999px;top:0';
+    m.innerHTML=`<div class="sf-pop-bd"><div class="sf-opts">${sortRows(SORT)}</div></div>`;document.body.appendChild(m);
+    sb.style.minWidth=Math.ceil(m.getBoundingClientRect().width)+'px';m.remove();
   }
   function chipGroups(src){ // "Women's: 12, 14, XS" per facet group, "Colour: Black, Pink" for flat facets
     const out=[];
@@ -231,25 +237,28 @@
     if(!p){p=document.createElement('div');p.id='sfPop';p.className='sf-pop';p.onclick=e=>e.stopPropagation();document.body.appendChild(p);}
     const btn=O.desktop&&O.desktop.querySelector(`[data-pop="${CSS.escape(POP.f)}"]`)||POP.btn;POP.btn=btn;btn.classList.add('open');
     const r=btn.getBoundingClientRect();
-    // joined to the button: the panel's top line sits on the button's (missing) bottom line, left edges aligned
-    const pw=Math.max(r.width,391),lx=Math.min(r.left,innerWidth-pw-16);
-    p.style.top=(r.bottom+scrollY-1)+'px';p.style.left=(lx+scrollX)+'px';p.style.width=pw+'px';p.style.minWidth='';
-    p.style.setProperty('--tab-w',(lx===r.left?r.width-2:0)+'px');p.style.borderTopLeftRadius=lx===r.left?'0':'';
+    p.style.top=(r.bottom+scrollY-1)+'px';p.style.minWidth=r.width+'px';p.style.width='';
     const src=shown(),st=p.querySelector('.sf-pop-bd')?p.querySelector('.sf-pop-bd').scrollTop:0;
     if(POP.f==='__sort'){
       const s=shownSort();
-      p.innerHTML=`<div class="sf-pop-bd">${sortRows(s)}</div><div class="sf-pop-veil"><i class="spin"></i></div>`;
+      p.innerHTML=`<div class="sf-pop-bd"><div class="sf-opts">${sortRows(s)}</div></div><div class="sf-pop-veil"><i class="spin"></i></div>`;
     }else{
       const [[g,vals]]=groupsOf(POP.f);
       const pl=f=>{const v=match(f,vals);return v.length?`<div class="sf-opts">${optRows(f,g,v,shown())}</div>`:`<p class="sf-none">No brands match “${esc((Q[f]||'').trim())}”</p>`;};
       p.innerHTML=`${searchBox(POP.f)}<div class="sf-pop-bd" data-list="${esc(POP.f)}">${pl(POP.f)}</div><div class="sf-pop-veil"><i class="spin"></i></div>`;
     }
-    const bd=p.querySelector('.sf-pop-bd');bd.scrollTop=st;p.classList.toggle('is-busy',busy);
+    const bd=p.querySelector('.sf-pop-bd');bd.scrollTop=st;
+    // joined to the button (Jake 9 Dec): as wide as the button unless an option is longer; left edges aligned,
+    // or right edges when it would run off the page; a white strip hides the panel's top line under the button
+    const pw=p.offsetWidth,wide=pw>r.width+1,right=r.left+pw>innerWidth-16,lx=right?r.right-pw:r.left,R4='var(--radius-default)';
+    p.style.left=(lx+scrollX)+'px';
+    p.style.setProperty('--tab-l',(right?pw-r.width:0)+'px');p.style.setProperty('--tab-w',(r.width-2)+'px');
+    p.style.borderRadius=`${right&&wide?R4:0} ${!right&&wide?R4:0} ${R4} ${R4}`;p.classList.toggle('is-busy',busy);
     wireOpts(p,()=>{paintPop();paintDD();});
     if(POP.f!=='__sort'){const [[g,vals]]=groupsOf(POP.f);wireSearch(p,f=>{const v=match(f,vals);return v.length?`<div class="sf-opts">${optRows(f,g,v,shown())}</div>`:`<p class="sf-none">No brands match \u201c${esc((Q[f]||'').trim())}\u201d</p>`;},box=>wireOpts(box,()=>{paintPop();paintDD();}));}
   }
   // dropdown counts follow the tap at once
-  function paintDD(){if(!O.desktop)return;const src=shown();const dc=O.desktop.querySelector('[data-dclear]');if(dc)dc.classList.toggle('is-off',!anyIn(src));O.desktop.querySelectorAll('.sf-dd[data-pop]').forEach(b=>{const f=b.dataset.pop;if(f==='__sort')return;b.innerHTML=ddInner(f,src);b.classList.toggle('is-sel',anyIn(src,f));});}
+  function paintDD(){if(!O.desktop)return;const src=shown();const dc=O.desktop.querySelector('[data-dclear]');if(dc)dc.classList.toggle('is-off',!anyIn(src));const dv=O.desktop.querySelector('.sf-links .lnk-div');if(dv)dv.classList.toggle('is-off',!anyIn(src));O.desktop.querySelectorAll('.sf-dd[data-pop]').forEach(b=>{const f=b.dataset.pop;if(f==='__sort')return;b.innerHTML=ddInner(f,src);b.classList.toggle('is-sel',anyIn(src,f));});}
   document.addEventListener('click',()=>{if(POP)closePop();});
   addEventListener('resize',()=>{if(POP)closePop();});
 
