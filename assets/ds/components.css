@@ -386,8 +386,9 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 html.sf-lock,html.sf-lock body{overflow:hidden}
 /* header = the DS modal header (.modal-hd + .mt + .modal-x 16px close), never a local one (9 Dec, Jake: "X is too big") */
 .sf-drawer .modal-hd{flex:none;align-items:center}
-.sf-drawer .modal-hd .sf-clear{margin-left:auto;line-height:25px}.sf-drawer .modal-hd .sf-clear+.modal-x{margin-left:0}
-.sf-drawer .modal-hd .sf-clear[hidden]{display:none}
+.sf-drawer .modal-hd .sf-hclear{margin-left:auto;margin-block:-8px}.sf-drawer .modal-hd .sf-hclear+.modal-x{margin-left:0}
+/* Clear all = DS tertiary button (.bd.ter: Debenhams aqua, each fascia's Neutral); it keeps its place when nothing is ticked, so the header never moves */
+.sf-hclear.is-off{visibility:hidden;pointer-events:none}
 .sf-drawer .rows{flex:1;overflow-y:auto;padding:24px 24px 104px;overscroll-behavior:contain} /* bottom clears the floating View products */
 .sf-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-regular);width:100%;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;color:var(--text-primary);cursor:pointer;text-align:left}
 .sf-row:first-child{margin-top:-16px}
@@ -397,7 +398,10 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 .sf-accs .acc{border-bottom:var(--border-w,1px) solid var(--border-subtle)}.sf-accs .acc+.acc{border-top:0}
 .acc-set.sf-accs .acc-h{font-weight:var(--w-regular)} /* section titles stay the fascia light / regular weight, as the old rows (Jake 9 Dec: "should not be bold") */
 .sf-accs .acc-b{padding:0 0 var(--gap-4,16px)}
-.sf-showmore{padding:16px 0 4px;text-decoration:underline;text-underline-offset:2px}
+/* selected count = the bag count (black circle, white number), left of the chevron */
+.sf-acc-r,.sf-dd-r{display:flex;align-items:center;gap:8px;flex:none}
+.sf-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--icon-primary);color:var(--text-inverse);font-size:10px;font-weight:var(--w-mid);line-height:1}
+.sf-showmore{margin-top:16px} /* DS tertiary button (.bd.ter) */
 .sf-row i{width:16px;height:16px;background:url("icons/lib/icons-right.svg") center/contain no-repeat}
 /* options: DS Checkbox (.chk) or Radio (.rad) + label, gap 4 (16px), 40 tall — they change on tap, never wait for the call */
 .sf-opts{display:flex;flex-direction:column}
@@ -432,6 +436,11 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 /* desktop dropdown panel: one flat list of checkboxes (Figma 1566:47471) */
 .sf-pop{position:absolute;z-index:var(--z-dropdown);max-height:440px;overflow-y:auto;background:var(--surface-raised);color:var(--text-primary);border:var(--border-w) solid var(--border-subtle);box-shadow:var(--shadow-float,0 8px 24px rgba(0,0,0,.12));padding:8px 16px;font-family:var(--font-family-base);border-radius:var(--radius-default)}
 .sf-pop .sf-opt{min-height:36px;font-size:14px}
+/* desktop dropdown: options scroll, footer = Clear (DS tertiary) + the DS spinner while the call runs; never a page-level spinner (Jake 9 Dec) */
+.sf-pop{display:flex;flex-direction:column;overflow:hidden}
+.sf-pop-bd{flex:1;min-height:0;overflow-y:auto}
+.sf-pop-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding-top:8px;margin-top:8px;border-top:var(--border-w) solid var(--border-subtle)}
+.sf-pop-ft .spin{margin-left:auto}.sf-pop-ft .spin[hidden]{display:none}
 /* grid while a call runs (desktop, or a tap outside the drawer) + the fade-in when results land */
 .sf-busy{opacity:.4;pointer-events:none;transition:opacity .15s}
 .sf-gridspin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-overlay);color:var(--text-primary);pointer-events:none}

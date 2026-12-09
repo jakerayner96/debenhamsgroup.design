@@ -42,6 +42,8 @@
   const valsIn=(src,f,g)=>Object.keys(src).filter(k=>{const p=k.split('|');return p[0]===f&&(g===undefined||p[1]===(g||''));}).map(k=>k.split('|')[2]);
   const anyIn=(src,f)=>Object.keys(src).some(k=>!f||k.split('|')[0]===f);
   const ic=n=>`<img src="${O.lib}/${n}.svg" alt="">`;
+  const cnt=n=>n?`<span class="sf-count" aria-label="${n} selected">${n}</span>`:''; // the bag count: black circle, white number
+  const ddInner=(f,src)=>`${esc(f)}<span class="sf-dd-r">${cnt(valsIn(src,f).length)}<i></i></span>`;
 
   /* ---------- the simulated call ---------- */
   function call(){
@@ -56,11 +58,12 @@
     const cta=document.querySelector('#sfDrawer .sf-cta');
     if(cta){cta.classList.toggle('spn',busy);cta.setAttribute('aria-busy',busy);}
     const desk=matchMedia('(min-width:1024px)').matches;
-    const gridBusy=busy&&(desk||!isOpen());                  // mobile with the drawer open: the button carries it
+    const gridBusy=busy&&!desk&&!isOpen();                   // desktop: the open dropdown carries it; mobile drawer: the button
     if(O.grid)O.grid.classList.toggle('sf-busy',gridBusy);
     let gs=document.getElementById('sfGridSpin');
     if(gridBusy&&!gs){gs=document.createElement('div');gs.id='sfGridSpin';gs.className='sf-gridspin';gs.innerHTML='<i class="spin lg"></i>';document.body.appendChild(gs);}
     if(!gridBusy&&gs)gs.remove();
+    const ps=document.querySelector('#sfPop .sf-pop-ft .spin');if(ps)ps.hidden=!busy;
   }
   // new results: re-order the product cards (never the content slot or agent rows), seeded by the applied state
   function reorder(fresh){
@@ -98,19 +101,12 @@
     if(d){
       d.classList.remove('expanded');
       d.innerHTML=`${O.ndd!==false?`<span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span>`:''}
-        <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(DONE,f)?' is-sel':''}" data-pop="${esc(f)}">${esc(f)}<i></i></button>`).join('')}</div>
+        <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(shown(),f)?' is-sel':''}" data-pop="${esc(f)}">${ddInner(f,shown())}</button>`).join('')}</div>
         <a href="#" class="sf-more" data-more><u>Show more filters</u></a>
         <button class="sf-dd sf-sort" data-pop="__sort">${esc(SORT_DONE)}<i></i></button>`;
       d.querySelectorAll('[data-pop]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePop(b.dataset.pop,b);});
       const more=d.querySelector('[data-more]');more.onclick=e=>{e.preventDefault();d.classList.toggle('expanded');more.firstElementChild.textContent=d.classList.contains('expanded')?'Show fewer filters':'Show more filters';};
-      // applied row under the strip (Figma desktop 4th frame)
-      let row=document.getElementById('sfApplied');
-      if(!row){row=document.createElement('div');row.id='sfApplied';row.className='sf-bar sf-applied-row only-desktop';d.after(row);}
-      const chips=chipGroups(DONE);
-      row.hidden=!chips.length;
-      row.innerHTML=chips.map(c=>`<span class="sf-chip">${esc(c.label)}<button aria-label="Remove ${esc(c.label)}" data-rm="${esc(c.f)}" data-g="${esc(c.g||'')}">${ic('icons-close-12')}</button></span>`).join('')+(chips.length?'<button class="sf-clear" data-clear>Clear all</button>':'');
-      row.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{clearGroup(b.dataset.rm,b.dataset.g);call();paintPage();});
-      const cl=row.querySelector('[data-clear]');if(cl)cl.onclick=()=>{SEL={};call();paintPage();};
+      const old=document.getElementById('sfApplied');if(old)old.remove(); // no applied chips on desktop (Jake 9 Dec): the count on each dropdown carries it
     }
     document.querySelectorAll('[data-ndd]').forEach(t=>t.onclick=()=>{NDD=!NDD;document.querySelectorAll('[data-ndd]').forEach(x=>{x.classList.toggle('on',NDD);x.setAttribute('aria-checked',NDD);});call();});
   }
@@ -152,14 +148,14 @@
   const LIMIT=10;
   function optList(f,g,vals,src){
     const k=f+'|'+(g||''),all=!!MORE[k],list=all?vals:vals.slice(0,LIMIT);
-    return `<div class="sf-opts">${optRows(f,g,list,src)}</div>`+(vals.length>LIMIT?`<button class="showmore sf-showmore" data-more-k="${esc(k)}" aria-expanded="${all}">${all?'Show less':'Show more'}</button>`:'');
+    return `<div class="sf-opts">${optRows(f,g,list,src)}</div>`+(vals.length>LIMIT?`<button class="bd ter sf-showmore" data-more-k="${esc(k)}" aria-expanded="${all}">${all?'Show less':'Show more'}</button>`:'');
   }
   const sortRows=s=>SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
   // a facet's options: one flat list of tick boxes, no sub levels (Jake 9 Dec)
   function facetBody(f,src){const [[g,vals]]=groupsOf(f);return optList(f,g,vals,src);}
-  function accRow(id,label,body){
+  function accRow(id,label,body,n){
     const on=!!ACC[id];
-    return `<div class="acc${on?' open':''}"><button class="acc-h" data-acc="${esc(id)}" aria-expanded="${on}">${esc(label)}${ic('icons-down')}</button>${on?`<div class="acc-b">${body}</div>`:''}</div>`;
+    return `<div class="acc${on?' open':''}"><button class="acc-h" data-acc="${esc(id)}" aria-expanded="${on}">${esc(label)}<span class="sf-acc-r">${cnt(n)}${ic('icons-down')}</span></button>${on?`<div class="acc-b">${body}</div>`:''}</div>`;
   }
   function paintDrawer(){
     const dr=document.getElementById('sfDrawer');if(!dr)return;
@@ -169,7 +165,7 @@
       title=O.variant==='combined'?'Sort & Filter':'Filters';
       clr=anyIn(src)?'data-clear':'';
       // every section is an accordion: a tap expands it in place to its tick boxes (never a tap through to a second screen)
-      body+=`<div class="acc-set sf-accs">${(O.variant==='combined'?accRow('__sort','Sort',`<div class="sf-opts">${sortRows(shownSort())}</div>`):'')+ROOT.map(f=>{const n=valsIn(src,f).length;return accRow(f,n?`${f} (${n})`:f,facetBody(f,src));}).join('')}</div>`;
+      body+=`<div class="acc-set sf-accs">${(O.variant==='combined'?accRow('__sort','Sort',`<div class="sf-opts">${sortRows(shownSort())}</div>`):'')+ROOT.map(f=>accRow(f,f,facetBody(f,src),valsIn(src,f).length)).join('')}</div>`;
     }else if(LVL.t==='sort'){
       title='Sort';body=`<div class="sf-opts">${sortRows(shownSort())}</div>`;
     }else{ // single-facet drawer (pills / exposed): Clear all + a chip per value, as Figma 1665:6045 / 1783:13205
@@ -179,7 +175,7 @@
     }
     dr.setAttribute('aria-label',title);
     // header = the DS modal header (.modal-hd: title SemiBold 20, 16px close at gap 6) + Clear all left of the close when anything is ticked
-    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span>${clr!==null?`<button class="sf-clear"${clr?' '+clr:' hidden'}>Clear all</button>`:''}<button class="modal-x" aria-label="Close"></button></div>
+    dr.innerHTML=`<div class="modal-hd"><span class="mt">${esc(title)}</span>${clr!==null?`<button class="bd ter sf-hclear${clr?'':' is-off'}"${clr?' '+clr:' tabindex="-1" aria-hidden="true"'}>Clear all</button>`:''}<button class="modal-x" aria-label="Close"></button></div>
       <div class="rows">${body}</div>
       <button class="sf-cta${busy?' spn':''}" aria-busy="${busy}"><span class="lbl">View products</span><i class="spin"></i></button>`;
     dr.querySelector('.rows').scrollTop=st; // a repaint keeps the scroll position
@@ -208,7 +204,7 @@
       call();
     });
   }
-  function refreshChips(root,repaint){if(root.querySelector('.sf-applied')||root.querySelector('[data-clear-f],[data-clear]')||root.id==='sfDrawer')repaint();} // the applied chips follow the tap at once
+  function refreshChips(root,repaint){repaint();} // counts + Clear all follow the tap at once
 
   /* ---------- desktop dropdown panel (Figma desktop: one flat list of checkboxes) ---------- */
   function togglePop(f,btn){if(POP&&POP.f===f){closePop();return;}closePop();POP={f,btn};paintPop();}
@@ -222,17 +218,20 @@
     p.style.top=(r.bottom+scrollY+4)+'px';
     p.style.left=Math.min(r.left+scrollX,scrollX+innerWidth-300)+'px';
     p.style.minWidth=Math.max(r.width,240)+'px';
-    const src=shown(),st=p.scrollTop;
+    const src=shown(),st=p.querySelector('.sf-pop-bd')?p.querySelector('.sf-pop-bd').scrollTop:0;
     if(POP.f==='__sort'){
       const s=shownSort();
-      p.innerHTML=SORTS.map(o=>`<button class="sf-opt" role="radio" aria-checked="${o===s}" data-sort="${esc(o)}"><span class="rad${o===s?' on':''}"></span>${esc(o)}</button>`).join('');
+      p.innerHTML=`<div class="sf-pop-bd">${sortRows(s)}</div><div class="sf-pop-ft"><i class="spin sm"${busy?'':' hidden'}></i></div>`;
     }else{
-      const [[g,vals]]=groupsOf(POP.f);
-      p.innerHTML=`<div class="sf-opts">${optRows(POP.f,g,vals,src)}</div>`;
+      const [[g,vals]]=groupsOf(POP.f),any=anyIn(src,POP.f);
+      p.innerHTML=`<div class="sf-pop-bd"><div class="sf-opts">${optRows(POP.f,g,vals,src)}</div></div><div class="sf-pop-ft"><button class="bd ter sf-hclear${any?'':' is-off'}" data-pclear>Clear</button><i class="spin sm"${busy?'':' hidden'}></i></div>`;
+      const pc=p.querySelector('[data-pclear]');pc.onclick=()=>{if(!anyIn(shown(),POP.f))return;clearGroup(POP.f);call();paintPop();paintDD();};
     }
-    p.scrollTop=st;
-    wireOpts(p,()=>{});
+    const bd=p.querySelector('.sf-pop-bd');bd.scrollTop=st;
+    wireOpts(p,()=>{paintPop();paintDD();});
   }
+  // dropdown counts follow the tap at once
+  function paintDD(){if(!O.desktop)return;const src=shown();O.desktop.querySelectorAll('.sf-dd[data-pop]').forEach(b=>{const f=b.dataset.pop;if(f==='__sort')return;b.innerHTML=ddInner(f,src);b.classList.toggle('is-sel',anyIn(src,f));});}
   document.addEventListener('click',()=>{if(POP)closePop();});
   addEventListener('resize',()=>{if(POP)closePop();});
 
