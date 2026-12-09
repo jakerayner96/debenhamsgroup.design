@@ -1,6 +1,6 @@
 /* DG Group Design System — app chrome drop-in (30 Nov 2026, AI Generated badge prototype). iOS Liquid Glass, as the App Master Prototype.
    Markup for the DS app components, so no page hand-builds them:
-     DG_appTop('home',  {brand, search, inbox})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790)
+     DG_appTop('home',  {brand, search, inbox, logo})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790); logo:'left' = .app-top--logo-left, inbox + account top right
      DG_appTop('title', {title, action})          → .app-top.app-top--title  back + centred title + optional action (share | filter)
      DG_appTop('flow',  {})                       → .app-top.app-top--flow   back + share, in flow (Core PDP app, Figma 11:1470)
      DG_appTop('float', {})                       → .app-top                 back + share floating over a full-bleed gallery
@@ -16,11 +16,12 @@
     const A=(o.base??'')+'assets/',L=A+'ds/icons/lib/',isl=o.island!==false;
     const btn=(n,ic)=>`<button aria-label="${n}"><img src="${L}${ic}.svg" alt=""></button>`;
     if(type==='home'){const b=o.brand||'debenhams';
-      return `<div class="app-top app-top--home" data-app-top>${SB(isl)}<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`
+      const logo=`<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`,left=o.logo==='left';
+      const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`
+        +`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button>`;
+      return `<div class="app-top app-top--home${left?' app-top--logo-left':''}" data-app-top data-brand="${esc(b)}">${SB(isl)}${left?`<div class="app-lrow">${logo}${btns}</div>`:logo}`
         +`<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
-        +`<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>`
-        +`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`
-        +`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button></div></div>`}
+        +`<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>${left?'':btns}</div></div>`}
     if(type==='title'){const act=o.action==='filter'?btn('Filter','icons-filter'):o.action==='share'?btn('Share','icons-share'):'<i></i>';
       return `<div class="app-top app-top--title" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span class="ttl">${esc(o.title||'')}</span>${act}</div></div>`}
     return `<div class="app-top${type==='flow'?' app-top--flow':''}" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span>${btn('Share','icons-share')}</span></div></div>`;

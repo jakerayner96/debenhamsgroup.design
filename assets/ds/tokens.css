@@ -548,3 +548,7 @@
 [data-brand="principles"]{--w-regular:300;--w-mid:700;--w-strong:700;--w-head:700;--w-btn:700}
 /* Price weights sit on the same two tiers (Jake 30 Nov 2026): now = strong, was / saving / code line = text */
 :root,[data-brand]{--price-now-w:var(--w-strong);--price-was-w:var(--w-regular);--price-pdp-was-w:var(--w-regular);--price-save-w:var(--w-regular);--price-code-w:var(--w-regular)}
+
+/* App header logo optical widths (App Master Prototype BrandLogo, 9 Dec 2026): drawn at nominal height 26, capped 128 wide x 26 tall */
+[data-brand="debenhams"]{--app-logo-w:104px}[data-brand="plt"]{--app-logo-w:114px}[data-brand="boohoo"]{--app-logo-w:97px}
+[data-brand="boohooman"]{--app-logo-w:84px}[data-brand="karenmillen"]{--app-logo-w:128px}[data-brand="warehouse"]{--app-logo-w:125px}
