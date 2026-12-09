@@ -24,7 +24,7 @@
       const acc=`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button>`;
       const n=o.signedIn===false?2:1;
       const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`+(n===2?acc:'');
-      const cls=`app-top app-top--home ${left?'app-top--logo-left':'app-top--logo-centre'}${top?' app-top--icons-top':''}`;
+      const cls=`app-top app-top--home ${left?'app-top--logo-left':'app-top--logo-centre'}${top?' app-top--icons-top app-top--icons-'+n:''}`;
       return `<div class="${cls}" style="--app-run:${n*48+(n-1)*8}px" data-app-top data-brand="${esc(b)}">${SB(isl)}<div class="app-lrow">${logo}${top?btns:''}</div>`
         +`<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
         +`${agent?'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>':''}${top?'':btns}</div></div>`}
