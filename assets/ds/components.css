@@ -1842,7 +1842,8 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 /* App header logo spec (9 Dec 2026, App Master Prototype, Jake: "max width values for the logo so it doesn't clash with the inbox"):
    each fascia mark at its optical width (--app-logo-w, tokens.css), never wider than 128 or taller than 26, 16 clear of any header button.
    Logo left (.app-top--logo-left, DG_appTop('home',{logo:'left'})): the mark sits left in the 48 logo row with the inbox + account
-   glass buttons top right (8 apart); the search row keeps the capsule + AI. */
+   glass buttons top right (8 apart: inbox, plus account when signed out); the search capsule runs full width below, no Ask.
+   Default per fascia (Jake 9 Dec): Debenhams centred with Ask, every other fascia logo left. */
 .app-top--home .app-lrow{height:48px;display:flex;align-items:center;gap:8px;padding:0 16px}
 .app-top--home .app-lrow .app-logo{height:48px;justify-content:flex-start;margin-right:auto;padding-right:16px}
 .app-top--home .app-srow{display:flex;align-items:center;gap:8px;padding:0 16px}
