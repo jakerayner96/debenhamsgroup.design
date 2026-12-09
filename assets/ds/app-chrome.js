@@ -1,6 +1,6 @@
 /* DG Group Design System — app chrome drop-in (30 Nov 2026, AI Generated badge prototype). iOS Liquid Glass, as the App Master Prototype.
    Markup for the DS app components, so no page hand-builds them:
-     DG_appTop('home',  {brand, search, inbox, logo})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790); options logo (left|center) and agent (true|false) are independent; agent off = icons top right of the logo row, search full width; signedIn:false adds account (9 Dec)
+     DG_appTop('home',  {brand, search, inbox, logo})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790); logo always centred, box fit 128 x 26 (aspect locked), scales down to keep 16 clear of the icons; agent (true|false): agent off = icons top right of the logo row, search full width; signedIn:false adds account (9 Dec)
      DG_appTop('title', {title, action})          → .app-top.app-top--title  back + centred title + optional action (share | filter)
      DG_appTop('flow',  {})                       → .app-top.app-top--flow   back + share, in flow (Core PDP app, Figma 11:1470)
      DG_appTop('float', {})                       → .app-top                 back + share floating over a full-bleed gallery
@@ -19,7 +19,7 @@
       // Two independent options (Jake, 9 Dec 2026): logo 'left' | 'center' (default Debenhams centre, others left), and
       // agent (default Debenhams on, others off). Agent on: AI icon beside search, icons beside it. Agent off: icons top
       // right of the logo row, search full width. Icons: inbox, + account when signedIn:false.
-      const left=(o.logo||(b==='debenhams'?'center':'left'))==='left',agent=o.agent??(b==='debenhams'),top=!agent;
+      const left=false,agent=o.agent??(b==='debenhams'),top=!agent;
       const logo=`<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`;
       const acc=`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button>`;
       const n=o.signedIn===false?2:1;
