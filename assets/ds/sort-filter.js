@@ -25,11 +25,21 @@
     'Style':{opts:['A-line','Bodycon','Maxi','Midi','Mini','Shirt','Slip','Smock','Wrap','Skater']},
     'Category':{opts:['Summer Dresses','Maxi Dresses','Shirt Dresses','Wedding Dresses','Tunic','Patterned Dresses','Midi Dresses','Mini Dresses','Pink Dresses','Striped Dresses','Block Coloured Dresses','Holiday Dresses','Bubble Dresses','Layered Dresses']},
     'Body Fit':{opts:['Regular','Petite','Plus','Tall','Maternity']},
-    'Price':{opts:['Under £20','£20 to £50','£50 to £100','£100 to £200','£200 and over']}
+    'Price':{opts:['Under £20','£20 to £50','£50 to £100','£100 to £200','£200 and over']},
+    // the rest of the desktop set (Figma 527:58152)
+    'Length':{opts:['Mini','Knee length','Midi','Maxi','Floor length']},
+    'Fabric Type':{opts:['Cotton','Linen','Satin','Silk','Jersey','Lace','Sequin','Denim','Chiffon','Velvet','Knit']},
+    'Pattern':{opts:['Plain','Floral','Stripe','Polka dot','Animal','Check','Abstract','Geometric']},
+    'Sleeve Length':{opts:['Sleeveless','Short sleeve','3/4 sleeve','Long sleeve']},
+    'Neckline':{opts:['V neck','Round neck','Square neck','High neck','Off the shoulder','Halter','Sweetheart','Cowl']},
+    'Strap Details':{opts:['Strapless','Spaghetti strap','Wide strap','One shoulder','Cross back']},
+    'Back Exposure':{opts:['Closed back','Open back','Low back','Keyhole back']},
+    'Occasion':{opts:['Casual','Work','Party','Wedding guest','Holiday','Evening','Prom']},
+    'Discount':{opts:['10% off or more','20% off or more','30% off or more','50% off or more','70% off or more']}
   };
-  const ROOT=['Size','Colour','Brands','Style','Category','Body Fit','Price'];
+  const ROOT=['Size','Colour','Brands','Style','Category','Body Fit','Length','Fabric Type','Pattern','Sleeve Length','Neckline','Strap Details','Back Exposure','Occasion','Discount','Price'];
   const PILLS={pills:['Size','Colour','Brands','Style','Category','Body Fit','Price'],exposed:['Category','Style','Size','Colour','Brands','Body Fit','Price']};
-  const DESK=['Size','Colour','Brands','Category','Body Fit','Style','Price'];
+  const DESK=['Size','Colour','Brands','Category','Body Fit','Style','Length','Fabric Type','Pattern','Sleeve Length','Neckline','Strap Details','Back Exposure','Occasion','Discount','Price']; // Figma 527:58152 order
 
   // state — SEL is what the shopper has tapped, DONE is what the last returned call applied
   let SEL={},DONE={},SORT='Relevance',SORT_DONE='Relevance',NDD=false,NDD_DONE=false;
@@ -104,8 +114,7 @@
     }
     if(d){
       d.innerHTML=`${O.ndd!==false?`<span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span>`:''}
-        <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(shown(),f)?' is-sel':''}" data-pop="${esc(f)}">${ddInner(f,shown())}</button>`).join('')}</div>
-        <span class="lnk-pair sf-links"><button class="lnk-cta" data-more aria-expanded="${EXP}">${EXP?'Show less':'Show more'}</button><span class="lnk-div${anyIn(shown())?'':' is-off'}"></span><button class="lnk-cta sf-dclear${anyIn(shown())?'':' is-off'}" data-dclear>Clear</button></span>
+        <div class="sf-filters">${DESK.map(f=>`<button class="sf-dd${anyIn(shown(),f)?' is-sel':''}" data-pop="${esc(f)}">${ddInner(f,shown())}</button>`).join('')}<span class="lnk-pair sf-links"><button class="lnk-cta" data-more aria-expanded="${EXP}">${EXP?'Show less':'Show more'}</button><span class="lnk-div${anyIn(shown())?'':' is-off'}"></span><button class="lnk-cta sf-dclear${anyIn(shown())?'':' is-off'}" data-dclear>Clear</button></span></div>
         <button class="sf-dd sf-sort" data-pop="__sort"><span class="lbl">${esc(shownSort())}</span><i></i></button>`;
       d.querySelectorAll('[data-pop]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePop(b.dataset.pop,b);});
       // Sort: the button is as wide as its longest option, so the open list is the same width as the button (Jake 9 Dec)
@@ -126,12 +135,15 @@
   // Show more | Clear sits straight after the last filter on the first row, not out by Sort
   function fitStrip(){
     const d=O.desktop;if(!d)return;const fl=d.querySelector('.sf-filters');if(!fl||!fl.offsetParent)return;
-    fl.style.width='';fl.style.flex='';
-    if(d.classList.contains('expanded'))return;
-    const it=[...fl.children];if(!it.length)return;const t0=it[0].offsetTop;
-    const row=it.filter(x=>x.offsetTop===t0),l=row[0].getBoundingClientRect().left,r=row[row.length-1].getBoundingClientRect().right;
-    fl.style.flex='none';fl.style.width=Math.ceil(r-l)+'px';
+    const it=[...fl.querySelectorAll('.sf-dd')],ln=fl.querySelector('.sf-links'),more=fl.querySelector('[data-more]'),dv=ln&&ln.querySelector('.lnk-div');
+    it.forEach(x=>x.style.display='');if(more)more.style.display='';
+    if(!it.length||!ln)return;
+    const off=()=>ln.offsetTop+ln.offsetHeight>it[0].offsetTop+it[0].offsetHeight+1;let hid=0; // the links have wrapped below row 1
+    if(!EXP){for(let i=it.length-1;i>0&&off();i--){it[i].style.display='none';hid++;}}
+    // everything fits on one row: no Show more
+    if(!EXP&&!hid){more.style.display='none';if(dv)dv.style.display='none';}else if(dv)dv.style.display='';
   }
+
   function chipGroups(src){ // "Women's: 12, 14, XS" per facet group, "Colour: Black, Pink" for flat facets
     const out=[];
     ROOT.forEach(f=>groupsOf(f).forEach(([g])=>{const vs=valsIn(src,f,g);if(vs.length)out.push({f,g,label:(g||f)+': '+vs.join(', ')});}));

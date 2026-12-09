@@ -355,8 +355,9 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-dd i{width:16px;height:16px;flex:none;background:url("icons/lib/icons-down.svg") center/contain no-repeat}
 .sf-sort{margin-left:auto;width:auto} /* sort pinned right; sort-filter.js sets the width to hug the longest option (Jake 9 Dec) */
 .sf-sort .lbl{white-space:nowrap}
-.sf-filters{display:flex;flex-wrap:wrap;gap:8px 12px;flex:0 1 auto;min-width:0;max-height:44px;overflow:hidden} /* one row; show-more sits right after the filters, not by sort */
-.sf-bar.expanded .sf-filters{max-height:none}
+.sf-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 0;min-width:0} /* one row of what fits + Show more | Clear at its end; Show more puts the rest on rows below (sort-filter.js fitStrip, Figma 527:58152) */
+.sf-sort{align-self:flex-start}
+.sf-bar>.sf-ndd{align-self:flex-start;min-height:42px;display:flex;align-items:center} /* stays on the first row when the filters expand */
 .sf-more{font-size:14px;color:var(--text-primary);white-space:nowrap;align-self:center;flex:none}
 .sf-bar--clamp{flex-wrap:nowrap}
 .sf-bar:has(.sf-float){padding:0} /* pill rows carry their own 8px */
