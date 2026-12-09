@@ -13,7 +13,7 @@
    ===================================================================== */
 :root{
   --bg:#050505; --fg:#FFFFFF; --mute:#9A9A92;
-  --line:rgba(255,255,255,.3); --hair:rgba(255,255,255,.14); --tint:rgba(255,255,255,.04); --grid:rgba(255,255,255,.025);
+  --line:rgba(255,255,255,.3); --hair:rgba(255,255,255,.14); --tint:rgba(255,255,255,.04);
   --accent:#7BE7D8; --on-accent:#000000;
   --ok:#01BA1D; --warn:#F7CB47; --bad:#FC4040;
   --display:'Antonio','Arial Narrow',Impact,sans-serif;
@@ -30,10 +30,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .deck-viewport{position:fixed;inset:0;overflow:hidden;background:#000}
 .deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--bg)}
 .slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;
-  background-color:var(--bg);color:var(--fg);font:300 24px/1.5 var(--text);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:96px 96px;background-position:center}
+  background-color:var(--bg);color:var(--fg);font:300 24px/1.5 var(--text);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 .slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
-.slide.light{--bg:#FFFFFF;--fg:#000000;--mute:#767676;--line:rgba(0,0,0,.3);--hair:rgba(0,0,0,.14);--tint:rgba(0,0,0,.04);--grid:rgba(0,0,0,.03);--accent:#00787D;--on-accent:#FFFFFF}
+.slide.light{--bg:#FFFFFF;--fg:#000000;--mute:#767676;--line:rgba(0,0,0,.3);--hair:rgba(0,0,0,.14);--tint:rgba(0,0,0,.04);--accent:#00787D;--on-accent:#FFFFFF}
 .slide img{display:block;max-width:none;object-fit:cover}
 b,strong{font-weight:600}
 ul,ol{list-style:none}
@@ -76,10 +75,10 @@ tr.rv{transform:none}
 @keyframes rise{to{opacity:1;transform:none}}
 
 /* ---------- shared pieces ---------- */
-.bullets li{position:relative;padding-left:44px;font:300 28px/1.45 var(--text);letter-spacing:-.01em}
+.bullets li{position:relative;padding-left:32px;font:300 28px/1.45 var(--text);letter-spacing:-.01em}
 .bullets li+li{margin-top:28px}
-.bullets li::before{content:"";position:absolute;left:0;top:.72em;width:26px;height:1px;background:currentColor}
-.bullets.sm li{font-size:22px;padding-left:36px}.bullets.sm li+li{margin-top:14px}.bullets.sm li::before{width:20px}
+.bullets li::before{content:"";position:absolute;left:0;top:calc(.725em - 4px);width:8px;height:8px;background:currentColor} /* square bullet */
+.bullets.sm li{font-size:22px;padding-left:24px}.bullets.sm li+li{margin-top:14px}.bullets.sm li::before{width:6px;height:6px;top:calc(.725em - 3px)}
 
 .ph{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--tint);box-shadow:inset 0 0 0 1px var(--hair);
   font:300 14px/1.5 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
@@ -103,12 +102,12 @@ tr.rv{transform:none}
    LAYOUTS  (class on the <section class="slide …">)
    ===================================================================== */
 
-/* ----- l-cover: Cover (after the DS File cover: glow from the top, group logo, Antonio 200 title, tag chip) ----- */
-.l-cover,.l-close{background-color:#000;background-size:auto;
+/* ----- l-cover: Cover (after the DS File cover: glow from the top, group logo, Antonio 200 title, a small tag chip) ----- */
+.l-cover,.l-close{background-color:#000;
   background-image:radial-gradient(70% 95% at 50% 0,rgba(255,255,255,.26) 0,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 100%)}
 .cover-in{position:absolute;left:var(--m);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;z-index:3}
 .cover-in .lg{width:230px;margin-bottom:32px}
-.tag{display:inline-flex;align-items:center;margin-top:54px;padding:24px;border-radius:8px;background:rgba(255,255,255,.04);font:300 32px/.6875 var(--text);letter-spacing:-.02em}
+.tag{display:inline-flex;align-items:center;margin-top:40px;padding:12px 16px;border-radius:8px;background:rgba(255,255,255,.04);font:300 20px/1 var(--text);letter-spacing:0}
 .foot{position:absolute;left:var(--m);right:var(--m);bottom:64px;display:flex;gap:48px;font:300 20px/1.4 var(--text);z-index:3}
 /* cover with a picture: add <img class="hero"> as the first child */
 .l-cover:has(.hero){background-image:none;background-color:var(--bg)}
@@ -116,7 +115,8 @@ tr.rv{transform:none}
 .slide.visible .hero{opacity:1}
 .l-cover:has(.hero)::after{content:"";position:absolute;inset:0;z-index:1;
   background:linear-gradient(90deg,#050505 0%,#050505 24%,rgba(5,5,5,.86) 38%,rgba(5,5,5,0) 66%),linear-gradient(180deg,#050505 0%,rgba(5,5,5,0) 34%,rgba(5,5,5,0) 70%,#050505 100%)}
-.l-cover:has(.hero) .tag{background:rgba(255,255,255,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* on the picture cover the tag is not a chip: small caps text under the title */
+.l-cover:has(.hero) .tag{display:block;margin-top:36px;padding:0;border-radius:0;background:none;font:300 20px/1.4 var(--text);letter-spacing:.28em;text-transform:uppercase}
 
 /* ----- l-agenda: Agenda ----- */
 /* list dividers sit between rows only: none above the first row, none below the last */

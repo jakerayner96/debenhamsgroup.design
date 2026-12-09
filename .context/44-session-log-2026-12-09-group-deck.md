@@ -44,3 +44,8 @@ The first reduced-motion rule was the usual blanket `*{transition-duration:.01ms
 - No underline under the title: the accent rule under every header is gone (`.hd::after` and its animation removed). The accent is now only the one thing to notice on a slide.
 - List dividers sit between rows only: agenda, figures list, table and roadmap have no line above the first row or below the last. The table and roadmap keep the line between their column headings and the first row.
 - Not touched: the top rule on each column of Four points, Two columns, Three columns and Six numbers.
+- Cover tag: a smaller chip, Geologica Light 20 (was 32). On the picture cover the tag is not a chip: small capitals under the title. That slide now reads "Title and image".
+- Presenter and date in the template: Paul Aspen, Chief Technology Officer, 16 December 2026 (the Wednesday after this session). `build.py` treats both as fine to keep.
+- Bullets are small squares, not dashes.
+- No grid lines on black or white slides (too distracting).
+- The stylesheet and script links carry `?v=`, bumped on each change, because Pages lets browsers hold a file for 10 minutes and Jake saw a stale stylesheet. `build.py` ignores the stamp when packing.

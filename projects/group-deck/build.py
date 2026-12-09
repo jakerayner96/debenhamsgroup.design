@@ -57,9 +57,10 @@ LIMITS = {
 }
 PLACEHOLDER = re.compile(r"\b00[%MK]|£00|\b0\.0s\b|00\.00\.|\b00 Month\b|Month 2027|Name Surname|Initiative name|Owner name|Milestone name|"
                          r"What it measures|Label for the figure|Example data|Lead-in words|Workstream (one|two|three|four|five)\b|"
-                         r"\b(First|Second|Third|Fourth) (priority|theme)\b|Section title|Area or audience|Picture, \d+ x \d+")
+                         r"\b(First|Second|Third|Fourth) (priority|theme)\b|Section title|Title and image|Area or audience|Picture, \d+ x \d+")
 # template wording that is fine to keep in a real deck
-KEEP = {'where we are', 'where we are going', 'how we get there', 'what we need', 'decisions we need'}
+KEEP = {'where we are', 'where we are going', 'how we get there', 'what we need', 'decisions we need',
+        'paul aspen, chief technology officer', '16 december 2026'}
 LAYOUT_TITLES = {'four points', 'two columns', 'three columns', 'six numbers', 'platform layers', 'four screens'}
 MIME = {'.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
         '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif'}
@@ -292,7 +293,7 @@ def pack(html, base):
         href = re.search(r'href=["\']([^"\']+)["\']', m.group(0))
         if not href or 'stylesheet' not in m.group(0) or not is_local(href.group(1)):
             return m.group(0)
-        p = os.path.join(base, href.group(1))
+        p = os.path.join(base, href.group(1).split('?')[0])  # links may carry a ?v= version stamp
         if not os.path.isfile(p):
             missing.append(href.group(1))
             return m.group(0)
@@ -306,7 +307,7 @@ def pack(html, base):
         src = m.group(1)
         if not is_local(src):
             return m.group(0)
-        p = os.path.join(base, src)
+        p = os.path.join(base, src.split('?')[0])
         if not os.path.isfile(p):
             missing.append(src)
             return m.group(0)
