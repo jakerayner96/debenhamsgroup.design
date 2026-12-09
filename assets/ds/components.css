@@ -354,7 +354,7 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-more{font-size:14px;color:var(--text-primary);white-space:nowrap;align-self:center;flex:none}
 .sf-bar--clamp{flex-wrap:nowrap}
 .sf-bar:has(.sf-float){padding:0} /* pill rows carry their own 8px */
-.sf-ndd{display:inline-flex;align-items:center;gap:8px;font-weight:var(--w-regular);cursor:pointer;user-select:none}
+.sf-ndd{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:var(--w-regular);cursor:pointer;user-select:none}
 .sf-ndd .track{width:40px;height:22px;border-radius:var(--radius-pill);background:var(--surface-action-disabled);position:relative;transition:background var(--dur-base) var(--ease-standard);flex:none}
 .sf-ndd .track::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--dur-base) var(--ease-standard)}
 .sf-ndd.on .track{background:var(--surface-action)}
@@ -374,17 +374,65 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-pill.on .track{background:var(--surface-action)}
 .sf-pill.on .track::after{transform:translateX(14px)}
 
-/* mobile sheet */
-.sf-drawer{position:fixed;inset:0;background:var(--surface-page);z-index:var(--z-modal);display:none;flex-direction:column;font-family:var(--font-family-base)}
-.sf-drawer.open{display:flex}
-.sf-drawer .head{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-strong)}
-.sf-drawer .head button{background:none;border:none;cursor:pointer;padding:4px;display:grid;place-items:center}
-.sf-drawer .head button img{width:18px;height:18px;object-fit:contain}
-.sf-drawer .rows{flex:1;overflow-y:auto}
-.sf-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-regular);width:100%;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;color:var(--text-primary);cursor:pointer}
+/* mobile drawer (9 Dec 2026, Sort & Filter project, Figma s7WDE3BkCxbgqJ4x4hoV80 1665:5868):
+   slides up and stops under the header logo row (--sf-top, set by sort-filter.js from the header, 56 by default);
+   the scrim dims the whole page, header included; slides back down on close / View products. Padding gap 6 (24px). */
+.sf-scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:calc(var(--z-modal) - 1);display:none}
+.sf-scrim.open{display:block;animation:mdlfade .3s ease-out both}
+.sf-scrim.out{animation:mdlfadeout .26s ease-in forwards}
+.sf-drawer{position:fixed;left:0;right:0;bottom:0;top:var(--sf-top,56px);background:var(--surface-raised);color:var(--text-primary);z-index:var(--z-modal);display:none;flex-direction:column;font-family:var(--font-family-base);border-radius:var(--radius-default) var(--radius-default) 0 0}
+.sf-drawer.open{display:flex;animation:mdlup .32s cubic-bezier(.2,.8,.2,1) both}
+.sf-drawer.out{animation:mdldown .26s ease-in forwards}
+html.sf-lock,html.sf-lock body{overflow:hidden}
+.sf-drawer .head{display:flex;align-items:center;gap:8px;padding:24px 24px 0;font-size:18px;line-height:25px;font-weight:var(--w-strong)}
+.sf-drawer .head .ttl{flex:1;min-width:0}
+.sf-drawer .head button{background:none;border:none;cursor:pointer;padding:0;display:grid;place-items:center;width:24px;height:24px}
+.sf-drawer .head button img{width:24px;height:24px}
+.sf-drawer .rows{flex:1;overflow-y:auto;padding:24px 24px 8px;overscroll-behavior:contain}
+.sf-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0;border-bottom:var(--border-w) solid var(--border-subtle);font-size:16px;font-weight:var(--w-regular);width:100%;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;color:var(--text-primary);cursor:pointer;text-align:left}
+.sf-row:first-child{margin-top:-16px}
+.sf-applied+.sf-row{margin-top:0}
 .sf-row i{width:16px;height:16px;background:url("icons/lib/icons-right.svg") center/contain no-repeat}
-.sf-cta{margin:16px;min-height:48px;background:var(--surface-action);color:var(--text-on-action);border:none;border-radius:var(--radius-default);font-family:inherit;font-size:14px;font-weight:var(--w-strong);letter-spacing:0;text-transform:uppercase;cursor:pointer}
+/* options: DS Checkbox (.chk) or Radio (.rad) + label, gap 4 (16px), 40 tall — they change on tap, never wait for the call */
+.sf-opts{display:flex;flex-direction:column}
+.sf-opt{display:flex;align-items:center;gap:var(--gap-4,16px);min-height:40px;width:100%;padding:0;background:none;border:0;font-family:inherit;font-size:16px;font-weight:var(--w-regular);color:var(--text-primary);text-align:left;cursor:pointer}
+.sf-opt .chk,.sf-opt .rad{pointer-events:none}
+.sf-opt .chk{display:block}
+/* applied: Clear all + chips (close first, Figma 1665:6045) */
+.sf-applied{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:-8px 0 16px}
+.sf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sf-clear{background:none;border:0;padding:0;font-family:inherit;font-size:14px;font-weight:var(--w-regular);color:var(--text-primary);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sf-chip img{width:12px;height:12px;display:block}
+.sf-chip button{display:grid;place-items:center}
+.sf-chip--x{height:28px;padding:0 10px;font-size:12px;border:0}
+/* View products: pinned, DS spinner state while the call runs (label stays in the layout, fill drops to Neutral, can't be pressed) */
+.sf-cta{margin:16px 24px 24px;min-height:48px;background:var(--surface-action);color:var(--text-on-action);border:none;border-radius:var(--radius-default);font-family:inherit;font-size:14px;font-weight:var(--w-strong);letter-spacing:0;text-transform:uppercase;cursor:pointer;display:grid;place-items:center;flex:none;transition:background var(--dur-base,.2s)}
+.sf-cta>*{grid-area:1/1}
+.sf-cta .spin{display:none}
+.sf-cta.spn{background:var(--surface-neutral);color:var(--text-primary);pointer-events:none}
+.sf-cta.spn .lbl{visibility:hidden}
+.sf-cta.spn .spin{display:inline-block}
 .sf-cta:active{background:var(--surface-action-pressed)}
+/* selected pill (Figma 1783:13005): brand Neutral fill + action border. Debenhams aqua #E8F4F2 / #00787D; grey + black elsewhere; PLT stays square */
+.sf-pill.is-sel,.sf-pill[aria-pressed="true"]{background:var(--surface-neutral);border-color:var(--border-action)}
+.sf-dd.is-sel{border-color:var(--border-action);background:var(--surface-neutral)}
+.sf-dd.open{border-color:var(--border-strong)}
+.sf-dd.open i{transform:rotate(180deg)}
+.sf-stack{display:flex;flex-direction:column;gap:12px;width:100%}
+.sf-applied-row{padding-top:0;gap:8px}
+.sf-applied-row[hidden]{display:none}
+/* desktop dropdown panel: accordion groups + checkboxes (Figma 1566:47471) */
+.sf-pop{position:absolute;z-index:var(--z-dropdown);max-height:440px;overflow-y:auto;background:var(--surface-raised);color:var(--text-primary);border:var(--border-w) solid var(--border-subtle);box-shadow:var(--shadow-float,0 8px 24px rgba(0,0,0,.12));padding:8px 16px;font-family:var(--font-family-base);border-radius:var(--radius-default)}
+.sf-pop .sf-opt{min-height:36px;font-size:14px}
+.sf-grp-h{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0;background:none;border:0;border-bottom:var(--border-w) solid var(--border-subtle);font-family:inherit;font-size:14px;font-weight:var(--w-regular);color:var(--text-primary);cursor:pointer}
+.sf-grp-h i{width:12px;height:12px;background:url("icons/lib/icons-down.svg") center/contain no-repeat}
+.sf-grp.open .sf-grp-h i{transform:rotate(180deg)}
+.sf-grp.open .sf-opts{padding:4px 0 8px}
+/* grid while a call runs (desktop, or a tap outside the drawer) + the fade-in when results land */
+.sf-busy{opacity:.4;pointer-events:none;transition:opacity .15s}
+.sf-gridspin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-overlay);color:var(--text-primary);pointer-events:none}
+.sf-fresh{animation:sfFresh .3s ease-out}
+@keyframes sfFresh{from{opacity:.4}to{opacity:1}}
 
 /* ============================================================
    Category nav — roundels (image circles) or pills or text links

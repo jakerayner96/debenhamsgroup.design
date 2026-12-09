@@ -1472,7 +1472,7 @@ presets: [require('@designsystem-debenhamsgroup/tokens/tailwind-preset')]</div>
     <p>Every brief as a record: what was explored, what won, and where it lives now. Delivered work merges to the master prototype.</p>
     <div class="tbl">
       <div class="tr h"><span></span><span>Project</span><span>Scope</span><span>When</span></div>
-      <div class="tr" onclick="location.hash='p-plp'"><span class="id">P-05</span><span class="nm">PLP Redesign</span><span class="d">5 fascias → 1 core template · fonts, cards, grid as config</span><span class="id">Sep 26</span></div>
+      <div class="tr" onclick="location.hash='p-plp'"><span class="id">P-05</span><span class="nm">PLP master</span><span class="d">5 fascias → 1 core template · fonts, cards, grid as config</span><span class="id">Sep 26</span></div>
       <div class="tr" onclick="location.hash='p-colour'"><span class="id">P-04</span><span class="nm">CTA Colour Alignment</span><span class="d">Final styling · 5 brands × 5 screens · golden-truth matrix</span><span class="id">Aug 26</span></div>
       <div class="tr" onclick="location.hash='p-checkout'"><span class="id">P-03</span><span class="nm">New Checkout</span><span class="d">Smart promo / gift-card field</span><span class="id">Aug 26</span></div>
       <div class="tr"><span class="id">P-02</span><span class="nm">VTO</span><span class="d">First-use journey · asset-embed pattern</span><span class="id">Aug 26</span></div>
@@ -1481,10 +1481,11 @@ presets: [require('@designsystem-debenhamsgroup/tokens/tailwind-preset')]</div>
   </section>
 
   <!-- PROJECT: PLP -->
-  <section class="page" id="p-plp" data-crumb="Projects / PLP Redesign">
+  <section class="page" id="p-plp" data-crumb="Projects / PLP master">
     <div class="kick">projects / P-05</div>
-    <h1>PLP Redesign</h1>
+    <h1>PLP master</h1>
     <p class="openrow"><a class="bd pri sm" href="https://jakerayner96.github.io/debenhamsgroup.design/projects/plp-alignment/" target="_blank" rel="noopener">Open prototype ↗</a> <a class="bd sec sm" href="https://www.figma.com/design/875yv62BXBCVjqIZBSkn32/PLP-master-2027" target="_blank" rel="noopener">Figma · PLP master 2027 ↗</a></p>
+    <p><b>9 Dec 2026:</b> renamed PLP master. Sort &amp; filter prototypes run on it: <a href="https://jakerayner96.github.io/debenhamsgroup.design/projects/sort-filter/" target="_blank" rel="noopener">Sort &amp; Filter ↗</a> (DS <code>sort-filter.js</code>, <code>?sf=live|pills|combined|exposed</code>).</p>
     <p><b>11 Nov 2026:</b> one PLP for every fascia (the Live format is retired) with the Google shopping agent on it — Ask beside the search, Next Best Action after row 4, the Ask chat (DS <code>agent.js</code>). Wishlist + quick add per fascia = DS <a href="#c-plp-card-actions">PLP card actions</a>. Figma: <b>PLP master 2027</b> (every brand, mobile 390 + desktop 1440).</p>
     <div class="meta"><span>status <b>open</b></span><span>brief <b>Scott · 01 Sep</b></span><span>target <b>w/c 08 Sep</b></span><span>fascias <b>5</b></span><span>branch <b><a href="https://github.com/jakerayner96/debenhamsgroup.design/tree/plp-alignment" target="_blank" rel="noopener" style="color:var(--aq)">plp-alignment</a></b></span></div>
     <p class="lede">Align boohoo, boohooMAN, PLT, Warehouse and The Brand Room onto one core PLP template. Differences become configuration, not forks. PLT is the reference implementation.</p>
@@ -1835,6 +1836,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
   const GH='https://jakerayner96.github.io/',RP='https://github.com/jakerayner96/';
   /* status → pill colour: ok = merged/live, wip = open, plain otherwise */
   const P=window.DG_PROJECTS=[
+    {n:'Sort & Filter',f:'https://www.figma.com/design/s7WDE3BkCxbgqJ4x4hoV80/Sort---Filter?node-id=1566-46909',d:'2026-12-09T15:00',st:'open',u:GH+'debenhamsgroup.design/projects/sort-filter/',r:RP+'debenhamsgroup.design/tree/main/projects/sort-filter',k:'sort filter facets checkbox instant tick spinner connection speed slow fast pills combined exposed categories selected pill drawer plp master'},
     {n:'Group deck template',t:'Template',d:'2026-12-09T12:00',st:'deck',u:GH+'debenhamsgroup.design/projects/group-deck/',r:RP+'debenhamsgroup.design/tree/main/projects/group-deck',k:'group deck slides presentation template cto strategy leadership board town hall antonio bold geologica every brand logo wall all logos cover agenda section kpi chart table status roadmap milestones platform layers phones quote decisions pdf skill claude'},
     {n:'App Menu 2027',f:'https://www.figma.com/design/4L7TvkBb65PiJqnFiyOtYe/App-Menu-2027',d:'2026-12-08T17:00',st:'open',u:GH+'debenhamsgroup.design/projects/app-menu/',r:RP+'debenhamsgroup.design/tree/main/projects/app-menu',k:'app menu shop tab navigation categories tiles carousel banner brands grid configurator drag drop reorder skeleton loading level 1 level 2'},
     {n:'PDP 2027 concepts',f:'https://www.figma.com/design/A3W48ozKw2E8LCbBKwxxym/Concepts---Ideation?node-id=374-71119',d:'2026-12-02T09:00',st:'open',u:GH+'debenhamsgroup.design/projects/pdp-2027/',r:RP+'debenhamsgroup.design/tree/main/projects/pdp-2027',k:'pdp 2027 redesign concepts full bleed gallery john lewis sticky info rail fashion home beauty key facts dimensions shade subscribe routine editorial services band goes well with this more like this stakeholder report'},
@@ -1854,7 +1856,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
     {n:'Unlimited Content Page',d:'2026-10-12T11:30',st:'open',u:GH+'debenhamsgroup.design/projects/membership-landing/',r:RP+'debenhamsgroup.design/tree/main/projects/membership-landing',k:'membership landing page unlimited unlimited+ premier premier club royalty delivery subscription free delivery calculator receipt'},
     {n:'Sign in',f:'https://www.figma.com/design/P2RiX62irafEZQjyLRhRx7/Social-Login?node-id=112-6838',d:'2026-10-12T11:00',st:'open',u:GH+'debenhamsgroup.design/projects/sign-in/',r:RP+'debenhamsgroup.design/tree/main/projects/sign-in',k:'sign in login log in magic link email me a sign in link password passwordless security social apple google facebook klarna create account account'},
     {n:'Account 2026',f:'https://www.figma.com/design/2KLlzqIWlDcri8YIHwEd63/Account-2026?node-id=1900-8625',d:'2026-10-08T14:00',st:'open',u:GH+'account-2026/',r:RP+'account-2026',k:'account landing my account unlimited unlimited+ premier royalty membership seel store credit balance app tab bar'},
-    {n:'PLP Redesign',f:'https://www.figma.com/design/875yv62BXBCVjqIZBSkn32/PLP-master-2027',d:'2026-11-11T17:00',st:'open',u:GH+'debenhamsgroup.design/projects/plp-alignment/',r:RP+'debenhamsgroup.design/tree/plp-alignment',pg:'p-plp',k:'plp alignment warehouse boohoo template p-05 new plp every fascia google agent ask next best action plp master 2027 wishlist quick add'},
+    {n:'PLP master',f:'https://www.figma.com/design/875yv62BXBCVjqIZBSkn32/PLP-master-2027',d:'2026-11-11T17:00',st:'open',u:GH+'debenhamsgroup.design/projects/plp-alignment/',r:RP+'debenhamsgroup.design/tree/plp-alignment',pg:'p-plp',k:'plp alignment warehouse boohoo template p-05 new plp every fascia google agent ask next best action plp master 2027 wishlist quick add'},
     {n:'PDP Redesign',f:'https://www.figma.com/design/vVJJ1bgaTGCbGd68bsNiVT',d:'2026-09-18T15:54',st:'open',u:GH+'core-pdp-2026/',r:RP+'core-pdp-2026',k:'pdp core 2026 man layout components'},
     {n:'CTA Colour Alignment',f:'https://www.figma.com/design/aIHmkCaTy9c5EWOxAGw0So/Debenhams-Design-System?node-id=12681-158518',d:'2026-08-27',st:'merged',u:GH+'colour-alignment-prototype/brand-colours.html',r:RP+'colour-alignment-prototype',pg:'p-colour',k:'colour alignment merged km p-04'},
     {n:'New Checkout',f:'https://www.figma.com/design/WChEtDPH0LcErdYFS9SESn?node-id=3990-58406',d:'2026-08-14',st:'shipped',u:GH+'checkout-2026-promo-gift-card/checkout-gift-card.html',r:RP+'checkout-2026-promo-gift-card',pg:'p-checkout',k:'checkout 2026 promo gift card payment p-03'},
@@ -1907,7 +1909,7 @@ window.toggleSb=function(){document.body.classList.toggle(matchMedia('(max-width
   /* starting folders */
   const SEED=[['Masters',['Master prototype','Conversion master 2027','App Master Prototype']],
     ['PDP',['PDP Redesign','PDP delivery grid','Taggstar','VTO','Product carousel']],
-    ['PLP',['PLP Redesign']],
+    ['PLP',['PLP master','Sort & Filter']],
     ['Bag and checkout',['New Checkout','Toast pattern']],
     ['Account, sign in and membership',['Account 2026','Sign in','Unlimited Content Page','Wishlist 2026']],
     ['AI and shopping agent',['Google Shopping Agent','AI card minimum','AI Generated Badge','AI Generated Badge · prototype']],

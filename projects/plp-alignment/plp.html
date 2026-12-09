@@ -2,7 +2,7 @@
 <html lang="en" data-brand="debenhams">
 <head>
 <meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project-32.png?v=1" sizes="32x32"><link rel="apple-touch-icon" href="/debenhamsgroup.design/assets/brands/favicon-project-180.png?v=1"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>P-05 PLP</title>
+<title>PLP master</title>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;600&family=Archivo:wght@300..800&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;600&display=swap" rel="stylesheet">
 <!-- DS — canonical, linked not copied -->
 <link rel="stylesheet" href="../../assets/ds/tokens.css">
@@ -216,6 +216,7 @@ body:not(.mode-new) .hd-usp .s{line-height:12px}
 <script src="../../assets/ds/toast.js"></script>
 <script src="../../assets/ds/wishlist.js"></script>
 <script src="../../assets/ds/agent.js"></script>
+<script src="../../assets/ds/sort-filter.js"></script>
 <script>
 /* Quick add (DS DG_quickAdd, 9 Nov 2026 — Figma Quick-Add i0Dgzx7sPX23ffsI55hhRp): when quick add is on for the PLP, the card's quick add
    (on-image bag-with-plus, "Add" under the image, or the mini price-row Add) adds straight away when there is nothing to choose,
@@ -296,6 +297,8 @@ let MODE='new',view=2,CAT_OVERRIDE='auto',USP='new'; // USP: new = DS component 
 // Quick add is a PAGE setting, never per card: on/off for every product, plus one style for every product.
 // QA_ON: auto (fascia config) | on | off.  QA_STYLE: auto | image (button on the photo, takes the wishlist button's shape) | button (under the image) | mini (price row)
 let QA_ON='auto',QA_STYLE='auto';
+// Sort & filter (DS sort-filter.js, 9 Dec 2026): ?sf=live|pills|combined|exposed · ?net=fast|medium|slow · ?tick=instant|wait. Without ?sf the page keeps its own bar.
+let SF=null,NETSPD='fast',TICK='instant';
 const qaStyleOf=v=>v==='icon'||v==='chip'?'image':v; // legacy config values collapse into the one on-image style
 function curCfg(mode,b){
   const c=Object.assign({},CFG[mode][b]);
@@ -548,6 +551,8 @@ function render(){
     const o=OVR[window.__ovrKey+i];let c=cfg;
     if(o&&o.brand!==undefined){c=Object.assign({},cfg);c.brand=o.brand;} // quick add is page-level — no per-card override
     return card(p,i,b,c,IC)}).join('');
+  if(SF&&window.DG_sortFilter){mobsplit.style.display='none';mobbar.style.display='';
+    DG_sortFilter.mount({variant:SF,net:NETSPD,tick:TICK,mobile:mobbar,desktop:deskbar,grid,header:document.querySelector('.hd-bar'),lib:LIB,ndd:cfg.nddD});}
   const lm=document.querySelector('.more .bd');
   lm.className='bd sec'; // load more is the secondary button — every fascia, both modes (golden truth)
   lm.style.cssText=(MODE==='live'&&b==='debenhams')
@@ -724,6 +729,9 @@ if(q.get('brand'))document.documentElement.setAttribute('data-brand',q.get('bran
 if(q.get('qa')){const v=q.get('qa');if(v==='none'||v==='off')QA_ON='off';else{QA_ON='on';QA_STYLE=qaStyleOf(v)}} // ?qa=off|image|button|mini
 if(q.get('cat'))CAT_OVERRIDE=q.get('cat');
 if(q.get('usp'))USP=q.get('usp'); // ?usp=old|new
+if(['live','pills','combined','exposed'].includes(q.get('sf')))SF=q.get('sf');
+if(['fast','medium','slow'].includes(q.get('net')))NETSPD=q.get('net');
+if(q.get('tick')==='wait')TICK='wait';
 if(window.PLP_PRESET){const P=window.PLP_PRESET;if(P.brand)document.documentElement.setAttribute('data-brand',P.brand);if(P.cat)CAT_OVERRIDE=P.cat;if(P.qaOn)QA_ON=P.qaOn;if(P.qaStyle)QA_STYLE=P.qaStyle;if(P.usp)USP=P.usp;} // exported zips bake the configuration in
 /* Google shopping agent (11 Nov 2026, from projects/shopping-agent): Ask pill beside the search, Next Best Action after row 4, the chat window — DS assets/ds/agent.js. ?agent=off hides it. */
 let AGENT=q.get('agent')!=='off';if(window.PLP_PRESET&&window.PLP_PRESET.agent===false)AGENT=false;

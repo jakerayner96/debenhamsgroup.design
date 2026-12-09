@@ -1,4 +1,6 @@
-# P-05 · PLP Alignment
+# P-05 PLP master
+
+Renamed from PLP Alignment / PLP Redesign on 9 Dec 2026. The folder stays `projects/plp-alignment/` so every page that embeds `plp.html` keeps working.
 
 **Status:** open · **Brief:** Scott (Head of Ecommerce & Trading, PLT & boohoo), email 01 Sep 2026 · **Target:** w/c 08 Sep · **Branch:** `plp-alignment`
 
@@ -70,3 +72,8 @@ Winner merges to main as **M-01 Master PLP**; the card/header/sort-filter/badges
   - Panel: Google agent On / Off · `?agent=off`.
 - **Wishlist and quick add per fascia:** DS catalogue *PLP card actions*. Hearts and bookmarks fill on tap (`wishlist.js`).
 - **Figma:** PLP master 2027 (`875yv62BXBCVjqIZBSkn32`).
+
+## 9 Dec 2026
+
+- **Renamed PLP master.**
+- **Sort & filter** (DS `assets/ds/sort-filter.js`) switches on with `?sf=live|pills|combined|exposed`, plus `?net=fast|medium|slow` and `?tick=instant|wait`. Without `?sf` the page keeps its own bar. Prototypes: `projects/sort-filter/`.
