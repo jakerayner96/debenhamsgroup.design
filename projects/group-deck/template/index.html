@@ -11,23 +11,28 @@
 </head>
 <!-- =====================================================================
      DEBENHAMS GROUP DECK TEMPLATE
-     One <section class="slide l-NAME"> per slide, 1920 x 1080. This file holds one of every layout (24).
+     One <section class="slide l-NAME"> per slide, 1920 x 1080. This file holds 24 slides: every layout (23), with the cover in both its versions.
      To make a deck: keep the sections you need, in the order you need, and change the words.
      Do not write new CSS. Do not change deck.css, deck.js, logos.css or fonts.css.
 
      Every content slide:   <div class="hd"> eyebrow + title </div>   <div class="bd"> content </div>
      deck.js adds the footer line, page numbers, glow, ghost number and the reveal motion.
 
-     data-layout   the layout's name, shown in the all-slides view (G)
+     data-layout   the layout's name, shown in the all-slides view (G). Leave it as it is.
      data-footer   on <body>: the short line in every footer ("Confidential"). Remove it for none.
-     class="light" on a slide: white slide, black text. Use it for dense tables and charts.
+     class="light" on a slide: white slide, black text. Three slides here show it. Keep or drop it slide by slide:
+                   it is for dense tables and charts, and for no more than a third of a deck.
+     class="hi"    on ONE piece of a slide, the thing to notice: a point, fact, column, figure (kpi), card (ask), bar, roadmap item or layer.
+     class="tbc"   on a .num, a status pill or a roadmap item: not confirmed yet. It shows as an outline.
+     <p class="src">Source: who, when.</p> as the last thing inside a slide: a source or caveat line under the content.
      <aside class="notes"> inside a slide: speaker notes (N). Never shown on the slide or in the PDF.
      ===================================================================== -->
 <body data-footer="Confidential">
 <div class="deck-viewport"><div class="deck-stage">
 
 <!-- ========== COVER ==========
-     Title: 1 or 2 lines, up to 14 characters a line. Tag: the area or audience, 2 or 3 words. -->
+     Title: 1 or 2 lines, up to 14 characters a line. Tag: the area, audience or occasion, 2 to 5 words.
+     Asked for a longer title? Put a short form here and the full title on a statement slide. -->
 <section class="slide l-cover" data-layout="Cover">
   <div class="cover-in">
     <span class="lg" data-logo="group" role="img" aria-label="Debenhams Group"></span>
@@ -51,7 +56,7 @@
 </section>
 
 <!-- ========== AGENDA ==========
-     3 to 6 rows. Number, part name (up to 28 characters), one line on it (up to 60), time. -->
+     3 to 6 rows. Number, part name (up to 28 characters), one line on it (up to 60), time. No timings? Delete the time spans. -->
 <section class="slide l-agenda" data-layout="Agenda">
   <div class="hd"><div class="eyebrow">Technology strategy</div><h2 class="title">Agenda</h2></div>
   <ol class="bd agenda">
@@ -64,7 +69,7 @@
 </section>
 
 <!-- ========== SECTION DIVIDER ==========
-     The big number and "Section 01" fill themselves in, in order. Title: 1 or 2 lines, up to 12 characters a line.
+     The big number and "Section 01" fill themselves in, in order. Title: 1 or 2 lines, up to 14 characters a line.
      The title also becomes the section name in the footer of the slides that follow. -->
 <section class="slide l-section" data-layout="Section divider">
   <div class="glow g2"></div>
@@ -153,12 +158,13 @@
 </section>
 
 <!-- ========== FOUR POINTS ==========
-     3 or 4 columns (delete one for 3). Number, heading (up to 24 characters), up to 150 characters of copy. -->
+     3 or 4 columns (delete one for 3). Number, heading (up to 24 characters), up to 150 characters of copy.
+     class="hi" on the one to notice (shown on the second here). -->
 <section class="slide l-points" data-layout="Four points">
   <div class="hd"><div class="eyebrow">Technology strategy</div><h2 class="title">Four points</h2></div>
   <div class="bd">
     <div class="point"><div class="n">01</div><div class="label">First priority</div><p>What it is, in one or two sentences. Keep each column to about the same length.</p></div>
-    <div class="point"><div class="n">02</div><div class="label">Second priority</div><p>What it is, in one or two sentences. Keep each column to about the same length.</p></div>
+    <div class="point hi"><div class="n">02</div><div class="label">Second priority</div><p>What it is, in one or two sentences. Keep each column to about the same length.</p></div>
     <div class="point"><div class="n">03</div><div class="label">Third priority</div><p>What it is, in one or two sentences. Keep each column to about the same length.</p></div>
     <div class="point"><div class="n">04</div><div class="label">Fourth priority</div><p>What it is, in one or two sentences. Keep each column to about the same length.</p></div>
   </div>
@@ -213,7 +219,9 @@
 </section>
 
 <!-- ========== SIX NUMBERS ==========
-     3 or 6 figures. Figure up to 6 characters, label up to 32. A figure that is not confirmed: add class "tbc" to its .num. -->
+     2 to 8 figures, 3 across. For 2 or 4 across put data-cols="2" or data-cols="4" on the .bd.
+     Figure up to 7 characters (5 when 4 across), label up to 32. A change reads as one figure: "4 to 1".
+     A figure that is not confirmed: write £— or —%, add class "tbc" to its .num, and say "To confirm" in its label. -->
 <section class="slide l-kpis" data-layout="Six numbers">
   <div class="hd"><div class="eyebrow">Technology strategy</div><h2 class="title">Six numbers</h2></div>
   <div class="bd">
@@ -224,6 +232,7 @@
     <div class="kpi"><div class="num">00K</div><div class="eyebrow">What the figure measures</div></div>
     <div class="kpi"><div class="num tbc">£00M</div><div class="eyebrow">A figure still to confirm</div></div>
   </div>
+  <p class="src">Source: who measured it, and when.</p>
 </section>
 
 <!-- ========== CHART AND CALLOUT ==========
@@ -254,7 +263,7 @@
 
 <!-- ========== FIGURES AND SCREENS ==========
      Left: up to 5 rows, figure (up to 6 characters) and what it measures. Right: two phones, placed with left / top and sized with --w.
-     Keep the title to 20 characters: the phones sit beside it. -->
+     Keep the title to 24 characters: the phones sit beside it. -->
 <section class="slide l-stats" data-layout="Figures and screens">
   <div class="hd"><div class="eyebrow">Technology strategy</div><h2 class="title">Figures and screens</h2></div>
   <div class="bd">
@@ -373,7 +382,8 @@
 </section>
 
 <!-- ========== DECISIONS ==========
-     2 or 3 cards. Number, the decision (up to 24 characters), up to 140 characters of detail, then who owns it and by when. -->
+     2 or 3 cards. Number, the decision (up to 24 characters), up to 140 characters of detail, then who owns it and by when.
+     An owner or a date you were not given: write "To confirm". Never leave it empty and never guess. -->
 <section class="slide l-asks" data-layout="Decisions">
   <div class="hd"><div class="eyebrow">Technology strategy</div><h2 class="title">Decisions we need</h2></div>
   <div class="bd">

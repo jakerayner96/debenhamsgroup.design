@@ -12,6 +12,7 @@
    Keys   Right, Space, Page Down, click = next     Left, Page Up = back     Home, End
           G = all slides     N = speaker notes     F = full screen     Esc = close
    Links  file.html#7 opens slide 7.   file.html?audit lists any slide whose content does not fit.
+          file.html?clean#7 hides the presenter bar (for screenshots).
    PDF    Print, Save as PDF, margins None, background graphics on: one slide per page.
    ===================================================================== */
 (function () {
@@ -192,10 +193,12 @@
       (res.length ? '<ul>' + res.map(function (r) { return '<li data-n="' + (r.slide - 1) + '">Slide ' + pad(r.slide) + ', ' + esc(r.layout) + ': ' + esc(r.issue) + '</li>'; }).join('') + '</ul>' : ''));
     p.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) show(+li.getAttribute('data-n')); });
     document.body.appendChild(p);
+    document.documentElement.setAttribute('data-audit', JSON.stringify(res)); /* read by build.py --look */
     console.log('DECK_AUDIT ' + JSON.stringify(res));
   }
 
   /* ---------- go ---------- */
+  if (/[?&]clean\b/.test(location.search)) document.body.classList.add('clean');
   fit();
   var start = parseInt(location.hash.slice(1), 10);
   i = start >= 1 && start <= total ? start - 1 : 0;

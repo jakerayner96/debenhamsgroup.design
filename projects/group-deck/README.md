@@ -25,6 +25,8 @@
 - **Colour:** black slide `#050505`, white text, the 96px grid texture, soft glow and ghost page number of the AI badge deck. `light` gives a white slide for dense tables and charts. One accent: Debenhams aqua `#7BE7D8` on black, teal `#00787D` on white, for the title rule and the one thing to notice. Grey is only the footer line and `.cap` captions.
 - **Cover and close:** the DS File cover look (glow from the top, group logo, Antonio 200 title, tag chip), rebuilt inside the deck so the file stays portable. Line height opened from .86 to .96 because deck titles run to two lines.
 - **Footer line:** group logo, the footer text (`<body data-footer>`), section, page number. Added by the engine.
+- **Three classes work across layouts:** `hi` (the one thing to notice: an accent bar on a point, fact, column, figure or card, an accent fill on a bar, roadmap item or layer), `tbc` (not confirmed yet: an outlined figure, pill or item, never grey), and `<p class="src">` (a source line under the content).
+- **Reduced motion:** every piece sits in its final state and nothing moves.
 - **No middle dots** anywhere. `build.py` fails a deck that has one.
 
 ## Layouts (24)
@@ -39,7 +41,7 @@ The only icons are in the presenter bar, outside the slides: `icons-grid`, `icon
 
 ## Making a deck
 1. Copy `template/` to a new folder and edit its `index.html`.
-2. `python3 projects/group-deck/build.py <folder>` checks it and writes `<folder>.html`.
+2. `python3 projects/group-deck/build.py <folder> --look` checks it against the house rules, writes `<folder>.html`, opens that in headless Chrome, lists any slide whose content does not fit, and saves a picture of every slide to `<folder>-look/`. Without `--look` it checks and builds only.
 3. Open that file. Arrow keys or click to move, **G** all slides, **N** notes, **F** full screen. Print, Save as PDF, margins None, background graphics on, gives one slide per page.
 
 Decks with real strategy content are confidential. This repo is public: keep them out of it.
@@ -54,6 +56,7 @@ Decks with real strategy content are confidential. This repo is public: keep the
 - The packed single file opens from `file://` with both fonts, every logo and every picture.
 - Print to PDF gives 24 pages, with reveals and chart bars in their final state.
 - `build.py` and the audit both tested against a deliberately broken deck (long title, middle dot, unknown layout, own colours, unknown logo, missing picture, overflowing list, cut-off roadmap item).
+- The skill tested once with a fresh Claude agent given only the skill folder and a CTO's rough notes (9 Dec): it built a 10 slide deck with no errors and no fit issues, used only template layouts, turned down a purple gradient and a bigger font, did not invent the two missing figures, and replaced middle dots with four points. Its feedback drove the item-count checks, the placeholder check against the template's own wording, `--look`, `hi` on more pieces, 2 and 4 across on Six numbers, and the `.src` line.
 
 ## Not done
 - Not in Figma. Nothing was added to the Figma library or to Figma Slides.

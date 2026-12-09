@@ -48,7 +48,7 @@ ul,ol{list-style:none}
 .num{font:700 96px/1.05 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .num small{display:block;font-size:.32em;line-height:1.2;letter-spacing:.04em}
 .cap{font:300 14px/1.5 var(--text);letter-spacing:0;color:var(--mute)}
-.tbc{color:var(--mute)} /* a figure that is not confirmed yet */
+.num.tbc{color:transparent;-webkit-text-stroke:1.5px var(--fg)} /* a figure that is not confirmed yet: outlined, not filled. Never grey */
 
 /* ---------- slide furniture ---------- */
 .hd{position:absolute;left:var(--m);right:var(--m);top:88px;z-index:3}
@@ -279,6 +279,19 @@ tr.rv{transform:none}
 .strip{position:absolute;left:var(--m);right:var(--m);bottom:72px;display:flex;align-items:center;justify-content:space-between;z-index:3}
 .strip .lg{width:calc(var(--s)*34px*var(--k,1))}
 
+/* ----- hi: the one thing to notice on a slide. An accent bar on the piece (bars, roadmap items and layers fill instead) ----- */
+.point.hi,.col.hi,.kpi.hi{border-top:4px solid var(--accent);padding-top:25px}
+.fact.hi{border-left:4px solid var(--accent);padding-left:25px}
+.ask.hi{box-shadow:inset 0 4px 0 var(--accent)}
+
+/* ----- l-kpis with 2 or 4 across: data-cols="2" or "4" on the .bd ----- */
+.l-kpis .bd[data-cols="2"]{grid-template-columns:repeat(2,1fr)}
+.l-kpis .bd[data-cols="4"]{grid-template-columns:repeat(4,1fr);column-gap:48px}
+.l-kpis .bd[data-cols="4"] .num{font-size:112px}
+
+/* ----- src: a source or caveat line on any content slide. A direct child of the slide, under the content area ----- */
+.src{position:absolute;left:var(--m);right:var(--m);bottom:84px;z-index:3;font:300 14px/1.5 var(--text);letter-spacing:0;color:var(--mute)}
+
 /* =====================================================================
    PRESENTER CHROME (outside the stage, added by deck.js)
    ===================================================================== */
@@ -286,6 +299,7 @@ tr.rv{transform:none}
 .deck-hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:100px;z-index:1001;
   background:rgba(24,24,24,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:300 12px/1 var(--text);transition:opacity .4s}
 body.idle .deck-hud,body.idle .deck-progress{opacity:0}
+body.clean .deck-hud,body.clean .deck-progress{display:none} /* file.html?clean: no presenter bar, for screenshots */
 .deck-hud button{height:36px;min-width:36px;padding:0 14px;border:0;border-radius:100px;background:transparent;color:#fff;font:inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
   display:flex;align-items:center;justify-content:center}
 .deck-hud button.ic{padding:0;width:36px}
@@ -329,4 +343,11 @@ body.notes-on .deck-notes{display:block}
   .deck-hud,.deck-progress,.deck-ov,.deck-notes,.deck-audit{display:none!important}
 }
 @page{size:1920px 1080px;margin:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important;animation-delay:0s!important}}
+/* reduced motion: every piece sits in its final state, nothing moves. Named pieces only: a blanket rule on * turns every
+   style change into a transition, and a browser that renders no frames (headless) then leaves things stuck half way. */
+@media (prefers-reduced-motion:reduce){
+  .rv,.hero,.display .ln>span{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
+  .hd::after{transform:none!important;animation:none!important}
+  .bar{height:calc(var(--v)*1%)!important;transition:none!important}
+  .deck-progress,.deck-hud{transition:none!important}
+}

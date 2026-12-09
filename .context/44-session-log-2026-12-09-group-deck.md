@@ -25,6 +25,16 @@ Jake asked for presentation templates for the CTO, for the CTO's strategy presen
 ## Checked (Playwright, 1920 x 1080)
 All 24 slides rendered and looked at. Audit clean. Packed file opens from `file://` with fonts, logos and pictures. PDF = 24 pages. Keys, click, G, N, deep link, the redirect from `projects/group-deck/`, and a phone-sized window. `build.py` and the audit catch every fault planted in a broken copy.
 
+## Skill test
+One fresh agent, given only the packaged skill and a CTO's rough notes that asked for a too-long title, a purple gradient, an "impressive" stat with no source, and priorities separated by middle dots. It built a 10 slide deck: no rule errors, no fit issues, template layouts only. It refused the gradient, marked both unknown figures "To confirm", and split the dotted line into four points. Its feedback changed the skill:
+- `build.py` now checks item counts per layout, statement length, big titles (14 characters, 2 lines), dots in the title, footer and notes, and placeholders by comparing against the template's own wording.
+- `build.py --look`: headless Chrome fit audit + a PNG of every slide, so an agent can look at its own work. The window size is exact because Chrome's screenshot mode uses the full window as the viewport.
+- `hi` now works on a point, fact, column, figure and card. Six numbers takes 2 or 4 across. `.src` source line. `tbc` is an outline, not grey.
+- SKILL.md: what to do with a title that is too long, unknown owners and dates, an off-template request, speaker notes, `data-layout`, sections over 12 slides.
+
+## Found on the way
+The first reduced-motion rule was the usual blanket `*{transition-duration:.01ms}`. That makes every style change a transition, and a headless browser that renders no frames leaves pieces stuck hidden (the footer line vanished from `--look` pictures). It now names the moving pieces and puts each in its final state.
+
 ## Open
 - Not in Figma or Figma Slides.
 - The cover photo (from the AI badge deck) and the four phone screens (DS prototype pages) are examples.
