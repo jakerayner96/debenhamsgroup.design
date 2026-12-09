@@ -17,7 +17,7 @@
    State survives re-renders (brand switch); DG_sortFilter.reset() clears it. */
 (function(){
   const NET={fast:500,medium:1000,slow:3000};
-  const SORTS=['Relevance','New in','Price: low to high','Price: high to low','Bestsellers','Top rated'];
+  const SORTS=['Relevance','New in','Price: Low-High','Price: High-Low','Bestsellers','Top rated']; // the live site's short labels (Jake 9 Dec)
   const DATA={
     'Size':{opts:['6','8','10','12','14','16','18','20','22','XS','S','M','L','XL','XXL']},
     'Colour':{opts:['Black','White','Cream','Beige','Brown','Grey','Navy','Blue','Green','Pink','Red','Purple','Yellow','Multi']},
@@ -81,22 +81,26 @@
 
   /* ---------- page furniture: mobile bar + desktop strip ---------- */
   function pill(label,attrs,sel,tail){return `<button class="sf-pill${sel?' is-sel':''}" aria-pressed="${!!sel}" ${attrs}>${esc(label)} ${tail}</button>`;}
+  // mobile Sort = a native select laid over the button: Safari / Chrome show their own picker, never our drawer (Jake 9 Dec)
+  function nativeSort(){return `<select data-native-sort aria-label="Sort">${SORTS.map(o=>`<option${o===shownSort()?' selected':''}>${esc(o)}</option>`).join('')}</select>`;}
+  function nativePill(sel){return `<label class="sf-pill sf-native${sel?' is-sel':''}"><span class="lbl">${esc(shownSort())}</span><i class="dn"></i>${nativeSort()}</label>`;}
   function nddPill(){return `<button class="sf-pill${NDD?' on':''}" data-ndd>Next Day Delivery <span class="track"></span></button>`;}
   function paintPage(){
     const m=O.mobile,d=O.desktop,v=O.variant;
     const anyF=anyIn(DONE),sortSel=SORT_DONE!=='Relevance';
     if(m){
       if(v==='live'){
-        m.innerHTML=`<div class="sf-stack"><div class="sf-split"><button data-open="root">Filters <span class="fic"></span></button><button data-open="sort">Sort: ${esc(SORT_DONE)} <i class="ch"></i></button></div>
+        m.innerHTML=`<div class="sf-stack"><div class="sf-split"><button data-open="root">Filters <span class="fic"></span></button><label class="sf-native"><span class="lbl">${esc(shownSort())}</span><i class="ch"></i>${nativeSort()}</label></div>
           <span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span></div>`;
       }else{
         let h='';
         if(v==='combined')h=nddPill()+pill('Sort & Filter','data-open="root"',anyF||sortSel,ic('icons-filter'));
-        else if(v==='pills')h=pill('Filter','data-open="root"',anyF,ic('icons-filter'))+pill('Sort','data-open="sort"',sortSel,'<i class="dn"></i>')+nddPill()+PILLS.pills.map(f=>pill(f,`data-open="facet" data-f="${esc(f)}"`,anyIn(DONE,f),'<i class="dn"></i>')).join('');
-        else h=nddPill()+pill('Sort','data-open="sort"',sortSel,'<i class="dn"></i>')+PILLS.exposed.map(f=>pill(f,`data-open="facet" data-f="${esc(f)}"`,anyIn(DONE,f),'<i class="dn"></i>')).join('');
+        else if(v==='pills')h=pill('Filter','data-open="root"',anyF,ic('icons-filter'))+nativePill(sortSel)+nddPill()+PILLS.pills.map(f=>pill(f,`data-open="facet" data-f="${esc(f)}"`,anyIn(DONE,f),'<i class="dn"></i>')).join('');
+        else h=nddPill()+nativePill(sortSel)+PILLS.exposed.map(f=>pill(f,`data-open="facet" data-f="${esc(f)}"`,anyIn(DONE,f),'<i class="dn"></i>')).join('');
         m.innerHTML=`<div class="sf-float">${h}</div>`;
       }
       m.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open,b.dataset.f));
+      m.querySelectorAll('[data-native-sort]').forEach(sel=>sel.onchange=()=>{SORT=sel.value;if(O.tick!=='wait'){const l=sel.parentElement.querySelector('.lbl');if(l)l.textContent=SORT;}call();});
     }
     if(d){
       d.innerHTML=`${O.ndd!==false?`<span class="sf-ndd${NDD?' on':''}" data-ndd role="switch" aria-checked="${NDD}"><span class="track"></span>Next Day Delivery</span>`:''}

@@ -343,6 +343,11 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-split{display:grid;grid-template-columns:1fr 1fr;border-top:var(--border-w) solid var(--border-subtle);border-bottom:var(--border-w) solid var(--border-subtle);font-family:var(--font-family-base);font-size:15px;color:var(--text-primary);margin:0 calc(var(--plp-margin,16px) * -1)} /* rules run edge to edge; button padding keeps labels on the margin */
 .sf-split button{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;font-family:inherit;font-size:inherit;color:inherit;text-align:left}
 .sf-split button+button{border-left:var(--border-w) solid var(--border-subtle)}
+/* mobile Sort: a native <select> laid invisibly over the button, so the phone shows its own picker (iOS glass list); the label is just the sort, no "Sort:" (Jake 9 Dec) */
+.sf-native{position:relative;cursor:pointer}
+.sf-split .sf-native{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-left:var(--border-w) solid var(--border-subtle)}
+.sf-native select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;border:0;cursor:pointer} /* 16px: iOS doesn't zoom */
+.sf-native .lbl{white-space:nowrap}
 .sf-split i.ch{width:16px;height:16px;background:url("icons/lib/icons-down.svg") center/contain no-repeat}
 .sf-split .fic{width:18px;height:18px;background:url("icons/lib/icons-filter.svg") center/contain no-repeat;display:inline-block}
 .sf-dd{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:160px;height:42px;padding:8px;background:var(--surface-page);border:var(--border-w) solid var(--surface-media);border-radius:var(--radius-default);font-family:inherit;font-size:16px;font-weight:var(--w-regular);color:var(--text-primary);cursor:pointer;text-transform:var(--filter-case,var(--cta-case))} /* 160px dropdowns, grey-2 keyline (Figma 13003-147068) */
