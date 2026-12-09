@@ -49,3 +49,4 @@ The first reduced-motion rule was the usual blanket `*{transition-duration:.01ms
 - Bullets are small squares, not dashes.
 - No grid lines on black or white slides (too distracting).
 - The stylesheet and script links carry `?v=`, bumped on each change, because Pages lets browsers hold a file for 10 minutes and Jake saw a stale stylesheet. `build.py` ignores the stamp when packing.
+- One subheading style, deck wide (Jake: "this is the deck wide subtitle styling"): small capitals, Geologica Light 20, tracked, no chip. It is the line under both cover titles, the line above every slide title and the section divider's line (`.tag`, `.hd>.eyebrow`, `.sec-in .eyebrow` share one rule). The chip is gone from the first cover. The picture cover's placeholder reads "Subheading". Labels on figures stay `.eyebrow` at 16.

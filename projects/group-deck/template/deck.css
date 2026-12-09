@@ -40,6 +40,9 @@ ul,ol{list-style:none}
 
 /* ---------- type ---------- */
 .eyebrow{font:300 16px/1.5 var(--text);letter-spacing:.28em;text-transform:uppercase}
+/* the deck-wide subheading: small capitals in Light, no chip. One style for the line under a cover title (.tag),
+   the line above every slide title and the section divider's line. Labels on figures stay .eyebrow at 16. */
+.tag,.hd>.eyebrow,.sec-in .eyebrow{font:300 20px/1.4 var(--text);letter-spacing:.28em;text-transform:uppercase}
 .title{font:700 96px/1 var(--display);letter-spacing:-.02em;text-transform:uppercase;margin-top:12px;white-space:nowrap}
 .display{font:700 200px/.96 var(--display);letter-spacing:-.04em;text-transform:uppercase}
 .lead{font:300 40px/1.3 var(--text);letter-spacing:-.015em}
@@ -102,12 +105,12 @@ tr.rv{transform:none}
    LAYOUTS  (class on the <section class="slide …">)
    ===================================================================== */
 
-/* ----- l-cover: Cover (after the DS File cover: glow from the top, group logo, Antonio 200 title, a small tag chip) ----- */
+/* ----- l-cover: Cover (after the DS File cover: glow from the top, group logo, Antonio 200 title, the subheading under it) ----- */
 .l-cover,.l-close{background-color:#000;
   background-image:radial-gradient(70% 95% at 50% 0,rgba(255,255,255,.26) 0,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 100%)}
 .cover-in{position:absolute;left:var(--m);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;z-index:3}
 .cover-in .lg{width:230px;margin-bottom:32px}
-.tag{display:inline-flex;align-items:center;margin-top:40px;padding:12px 16px;border-radius:8px;background:rgba(255,255,255,.04);font:300 20px/1 var(--text);letter-spacing:0}
+.tag{display:block;margin-top:36px}
 .foot{position:absolute;left:var(--m);right:var(--m);bottom:64px;display:flex;gap:48px;font:300 20px/1.4 var(--text);z-index:3}
 /* cover with a picture: add <img class="hero"> as the first child */
 .l-cover:has(.hero){background-image:none;background-color:var(--bg)}
@@ -115,8 +118,6 @@ tr.rv{transform:none}
 .slide.visible .hero{opacity:1}
 .l-cover:has(.hero)::after{content:"";position:absolute;inset:0;z-index:1;
   background:linear-gradient(90deg,#050505 0%,#050505 24%,rgba(5,5,5,.86) 38%,rgba(5,5,5,0) 66%),linear-gradient(180deg,#050505 0%,rgba(5,5,5,0) 34%,rgba(5,5,5,0) 70%,#050505 100%)}
-/* on the picture cover the tag is not a chip: small caps text under the title */
-.l-cover:has(.hero) .tag{display:block;margin-top:36px;padding:0;border-radius:0;background:none;font:300 20px/1.4 var(--text);letter-spacing:.28em;text-transform:uppercase}
 
 /* ----- l-agenda: Agenda ----- */
 /* list dividers sit between rows only: none above the first row, none below the last */

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group deck template</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTE1IiBoZWlnaHQ9IjExNSIgdmlld0JveD0iMCAwIDExNSAxMTUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMTUiIGhlaWdodD0iMTE1IiBmaWxsPSIjN0JFN0Q4Ii8+CjxwYXRoIGQ9Ik01NS4xMTcxIDI3LjE4NjZIMzIuNTA4MVY4Ny42NjU1SDU1LjYzMjlDNzguOTU5NSA4Ny42NjU1IDg5Ljg0NzMgNzQuNzA3MSA4OS44NDczIDU3LjQyNDJDODkuODQ3MyAzNy4wMzUzIDc2LjM2OTMgMjcuMTg2NiA1NS4xMTcxIDI3LjE4NjZaTTU1LjYzNjYgODQuOTA3MUM1MC43MTA0IDg0LjkwNzEgNDkuOTY2NiA4NS4xMDE1IDQ5Ljg2NTcgNzkuMzQ5MkM0OS44Njk0IDc5LjY4OTMgNDkuODgwNiA4MC4wMTA4IDQ5Ljg4ODEgODAuMzI4NUM0OS44Njk0IDc5LjcxMTggNDkuODU4MiA3OS4wNTc3IDQ5Ljg1MDcgNzguMzRWNzguMzUxM0M0OS44NTA3IDc3LjkwNjUgNDkuODQ3IDc3LjQ0NjcgNDkuODQ3IDc2Ljk2MDlWNzYuOTUzNFYyOS45NDg3SDUzLjIxODRDNjguNTA5MSAyOS45NDg3IDcwLjE1MzYgMzcuNDcyNiA3MC4xNTM2IDU3LjQyNzlDNzAuMTUzNiA3OS40NTc2IDY1LjQ4OTEgODQuOTA3MSA1NS42NDA0IDg0LjkwNzFINTUuNjM2NloiIGZpbGw9ImJsYWNrIi8+Cjwvc3ZnPgo=">
-<link rel="stylesheet" href="fonts.css?v=20261209d">
-<link rel="stylesheet" href="logos.css?v=20261209d">
-<link rel="stylesheet" href="deck.css?v=20261209d">
+<link rel="stylesheet" href="fonts.css?v=20261209e">
+<link rel="stylesheet" href="logos.css?v=20261209e">
+<link rel="stylesheet" href="deck.css?v=20261209e">
 </head>
 <!-- =====================================================================
      DEBENHAMS GROUP DECK TEMPLATE
@@ -16,6 +16,7 @@
      Do not write new CSS. Do not change deck.css, deck.js, logos.css or fonts.css. Leave the ?v= on their links as it is.
 
      Every content slide:   <div class="hd"> eyebrow + title </div>   <div class="bd"> content </div>
+     One subheading style runs through the deck: the line under a cover title and the eyebrow above every slide title.
      deck.js adds the footer line, page numbers, glow, ghost number and the reveal motion.
 
      data-layout   the layout's name, shown in the all-slides view (G). Leave it as it is.
@@ -31,7 +32,7 @@
 <div class="deck-viewport"><div class="deck-stage">
 
 <!-- ========== COVER ==========
-     Title: 1 or 2 lines, up to 14 characters a line. Tag: the area, audience or occasion, 2 to 5 words, in a small chip.
+     Title: 1 or 2 lines, up to 14 characters a line. Subheading under it: the area, audience or occasion, 2 to 5 words.
      Asked for a longer title? Put a short form here and the full title on a statement slide. -->
 <section class="slide l-cover" data-layout="Cover">
   <div class="cover-in">
@@ -44,14 +45,13 @@
 </section>
 
 <!-- ========== COVER WITH A PICTURE ==========
-     As the cover, with <img class="hero"> first. The picture fills the slide and fades to black on the left, so keep its subject on the right.
-     Here the tag is not a chip: it shows as small capitals under the title. -->
+     As the cover, with <img class="hero"> first. The picture fills the slide and fades to black on the left, so keep its subject on the right. -->
 <section class="slide l-cover" data-layout="Cover with a picture">
   <img class="hero" src="img/cover.jpg" alt="">
   <div class="cover-in">
     <span class="lg" data-logo="group" role="img" aria-label="Debenhams Group"></span>
     <h1 class="display">Title and<br>image</h1>
-    <p class="tag">Area or audience</p>
+    <p class="tag">Subheading</p>
   </div>
   <p class="foot"><span>16 December 2026</span><span>Paul Aspen, Chief Technology Officer</span></p>
 </section>
@@ -427,6 +427,6 @@
 </section>
 
 </div></div>
-<script src="deck.js?v=20261209d"></script>
+<script src="deck.js?v=20261209e"></script>
 </body>
 </html>

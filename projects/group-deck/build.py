@@ -57,7 +57,7 @@ LIMITS = {
 }
 PLACEHOLDER = re.compile(r"\b00[%MK]|£00|\b0\.0s\b|00\.00\.|\b00 Month\b|Month 2027|Name Surname|Initiative name|Owner name|Milestone name|"
                          r"What it measures|Label for the figure|Example data|Lead-in words|Workstream (one|two|three|four|five)\b|"
-                         r"\b(First|Second|Third|Fourth) (priority|theme)\b|Section title|Title and image|Area or audience|Picture, \d+ x \d+")
+                         r"\b(First|Second|Third|Fourth) (priority|theme)\b|Section title|Title and image|\bSubheading\b|Picture, \d+ x \d+")
 # template wording that is fine to keep in a real deck
 KEEP = {'where we are', 'where we are going', 'how we get there', 'what we need', 'decisions we need',
         'paul aspen, chief technology officer', '16 december 2026'}
