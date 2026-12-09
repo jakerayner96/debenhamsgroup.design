@@ -1,0 +1,4 @@
+/* Deck fonts, embedded so the deck works offline. Antonio Bold = every title and figure. Geologica = all copy, Light 300 and SemiBold 600 only.
+   Both are SIL Open Font Licence (Google Fonts, latin subset). */
+@font-face{font-family:'Antonio';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/antonio-700.woff2) format('woff2')}
+@font-face{font-family:'Geologica';font-style:normal;font-weight:300 600;font-display:swap;src:url(fonts/geologica-var.woff2) format('woff2')}
