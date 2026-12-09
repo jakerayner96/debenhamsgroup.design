@@ -357,7 +357,7 @@ a.hd-usp:hover .usp-t{text-decoration:underline;text-underline-offset:2px}
 .sf-sort .lbl{white-space:nowrap}
 .sf-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 0;min-width:0} /* one row of what fits + Show more | Clear at its end; Show more puts the rest on rows below (sort-filter.js fitStrip, Figma 527:58152) */
 .sf-sort{align-self:flex-start}
-.sf-bar>.sf-ndd{align-self:flex-start;min-height:42px;display:flex;align-items:center} /* stays on the first row when the filters expand */
+.sf-bar>.sf-ndd{align-self:flex-start;min-height:42px;display:flex;align-items:center;font-size:16px} /* desktop: same size as the dropdown labels (Jake 9 Dec) */ /* stays on the first row when the filters expand */
 .sf-more{font-size:14px;color:var(--text-primary);white-space:nowrap;align-self:center;flex:none}
 .sf-bar--clamp{flex-wrap:nowrap}
 .sf-bar:has(.sf-float){padding:0} /* pill rows carry their own 8px */
