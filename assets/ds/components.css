@@ -393,7 +393,7 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 /* sections = DS accordions (.acc-set .acc): a tap expands the section in place to its tick boxes; 10 options then DS Show more (9 Dec) */
 .sf-accs{margin-top:-16px}.sf-applied+.sf-accs{margin-top:0}
 .sf-accs .acc{border-bottom:var(--border-w,1px) solid var(--border-subtle)}.sf-accs .acc+.acc{border-top:0}
-.sf-accs .acc-h{font-weight:var(--w-regular)} /* section titles stay the fascia light / regular weight, as the old rows (Jake 9 Dec: "should not be bold") */
+.acc-set.sf-accs .acc-h{font-weight:var(--w-regular)} /* section titles stay the fascia light / regular weight, as the old rows (Jake 9 Dec: "should not be bold") */
 .sf-accs .acc-b{padding:0 0 var(--gap-4,16px)}
 .sf-drawer .sf-grp-h{font-size:16px;height:44px}
 .sf-drawer .sf-grp.open .sf-opts{padding:4px 0 0}
