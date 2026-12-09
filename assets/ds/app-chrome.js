@@ -1,6 +1,6 @@
 /* DG Group Design System — app chrome drop-in (30 Nov 2026, AI Generated badge prototype). iOS Liquid Glass, as the App Master Prototype.
    Markup for the DS app components, so no page hand-builds them:
-     DG_appTop('home',  {brand, search, inbox, logo})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790); logo:'left' = .app-top--logo-left: inbox top right (+ account when signedIn:false), search full width, no Ask. Default: Debenhams centre, every other fascia left (9 Dec)
+     DG_appTop('home',  {brand, search, inbox, logo})   → .app-top.app-top--home   App Home Header (Figma App / Home Header · iOS 14317:4790); options logo (left|center) and agent (true|false) are independent; agent off = icons top right of the logo row, search full width; signedIn:false adds account (9 Dec)
      DG_appTop('title', {title, action})          → .app-top.app-top--title  back + centred title + optional action (share | filter)
      DG_appTop('flow',  {})                       → .app-top.app-top--flow   back + share, in flow (Core PDP app, Figma 11:1470)
      DG_appTop('float', {})                       → .app-top                 back + share floating over a full-bleed gallery
@@ -16,13 +16,18 @@
     const A=(o.base??'')+'assets/',L=A+'ds/icons/lib/',isl=o.island!==false;
     const btn=(n,ic)=>`<button aria-label="${n}"><img src="${L}${ic}.svg" alt=""></button>`;
     if(type==='home'){const b=o.brand||'debenhams';
-      const logo=`<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`,left=(o.logo||(b==='debenhams'?'center':'left'))==='left';
+      // Two independent options (Jake, 9 Dec 2026): logo 'left' | 'center' (default Debenhams centre, others left), and
+      // agent (default Debenhams on, others off). Agent on: AI icon beside search, icons beside it. Agent off: icons top
+      // right of the logo row, search full width. Icons: inbox, + account when signedIn:false.
+      const left=(o.logo||(b==='debenhams'?'center':'left'))==='left',agent=o.agent??(b==='debenhams'),top=!agent;
+      const logo=`<div class="app-logo"><img src="${A}brands/${b}.svg" alt="${esc(NAME[b]||b)}"></div>`;
       const acc=`<button class="app-gbtn" aria-label="Account"><img src="${L}icons-account.svg" alt=""></button>`;
-      const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`
-        +(left?(o.signedIn===false?acc:''):acc);
-      return `<div class="app-top app-top--home${left?' app-top--logo-left':''}" data-app-top data-brand="${esc(b)}">${SB(isl)}${left?`<div class="app-lrow">${logo}${btns}</div>`:logo}`
+      const n=o.signedIn===false?2:1;
+      const btns=`<button class="app-gbtn" aria-label="Inbox"><img src="${L}icons-email.svg" alt="">${o.inbox?`<span class="cnt">${o.inbox}</span>`:''}</button>`+(n===2?acc:'');
+      const cls=`app-top app-top--home ${left?'app-top--logo-left':'app-top--logo-centre'}${top?' app-top--icons-top':''}`;
+      return `<div class="${cls}" style="--app-run:${n*48+(n-1)*8}px" data-app-top data-brand="${esc(b)}">${SB(isl)}<div class="app-lrow">${logo}${top?btns:''}</div>`
         +`<div class="app-srow"><button class="app-sbox" aria-label="Search"><img src="${L}icons-search.svg" alt=""><span>${esc(o.search||'Search')}</span><img src="${L}icons-camera.svg" alt=""></button>`
-        +`${left?'':'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>'+btns}</div></div>`}
+        +`${agent?'<button class="app-gbtn" aria-label="Ask AI"><i class="ai-icon"></i></button>':''}${top?'':btns}</div></div>`}
     if(type==='title'){const act=o.action==='filter'?btn('Filter','icons-filter'):o.action==='share'?btn('Share','icons-share'):'<i></i>';
       return `<div class="app-top app-top--title" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span class="ttl">${esc(o.title||'')}</span>${act}</div></div>`}
     return `<div class="app-top${type==='flow'?' app-top--flow':''}" data-app-top>${SB(isl)}<div class="nav">${btn('Back','icons-left')}<span>${btn('Share','icons-share')}</span></div></div>`;
