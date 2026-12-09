@@ -190,7 +190,7 @@ const P={
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com'},
   files:['page.html','proto.js','README.md','../../assets/ds/wishlist.js'],
   store:'proto-wishlist-collections',
-  initial:()=>({page:'plp',wl:'new',rv:1,sf:'pills'}),
+  initial:()=>({page:'plp',wl:'new',rv:1,sf:'live',net:'slow',tick:'instant'}),   // sort & filter = projects/sort-filter ?sf=live&net=slow&tick=instant (Jake 9 Dec)
 };
 const APP_BRANDS=['plt','debenhams','boohoo','boohooman','karenmillen','warehouse'];
 const PAGES=[['plp','PLP','Tap a heart on any product card'],['pdp','PDP','The heart by the title'],['wishlist','Wishlist','All Items, My Collections, Inspiration']];
@@ -200,7 +200,7 @@ const STATES=[
   ['colls','Has collections','Every heart opens Add to Collections: My Wishlist ticked first, collections, Create New last (2145:120753)'],
 ];
 /* PLP sort & filter: the four layouts of the latest filter prototype (projects/sort-filter, DS sort-filter.js, 9 Dec) */
-const SFS=[['pills','2A. Separate sort and filter pills','Filter, Sort, NDD, then a pill per filter'],['combined','2B. Sort and filter combined','NDD + one Sort & Filter pill'],['exposed','2C. Exposed categories','NDD, Sort, then every filter as its own pill'],['live','1. Live, instant tick','Split bar Filters and Sort, NDD toggle']];
+const SFS=[['live','1. Live, instant tick','Split bar Filters and Sort, NDD toggle'],['pills','2A. Separate sort and filter pills','Filter, Sort, NDD, then a pill per filter'],['combined','2B. Sort and filter combined','NDD + one Sort & Filter pill'],['exposed','2C. Exposed categories','NDD, Sort, then every filter as its own pill']];
 const FIG='https://www.figma.com/design/HoBuVNEhf1qpL61XFipy0f/Best-App-Ever?node-id=';
 let LIVE='';   /* the store's state right now, from the page (it moves on as you click: new → seen → colls) */
 function renderPanel(host,S,update){
@@ -209,7 +209,7 @@ function renderPanel(host,S,update){
   <div class="card"><h3>Shopper starts as</h3>${STATES.map(([v,n,d])=>`<button class="opt${wl===v?' on':''}" data-wl="${v}"><span class="r"></span><span class="t"><b>${n}</b><span>${d}</span></span></button>`).join('')}
     <p style="margin:8px 0 0">${lv?`Now: <b>${lv[1]}</b>`:''} <button class="lnk" data-reset style="background:none;border:0;color:var(--accent);cursor:pointer;padding:0">Start again</button></p></div>
   ${S.app?'':`<div class="card"><h3>Page <small>or click through the page</small></h3>${PAGES.map(([v,n,d])=>`<button class="opt${pg===v?' on':''}" data-pg="${v}"><span class="r"></span><span class="t"><b>${n}</b><span>${d}</span></span></button>`).join('')}</div>`}
-  ${!S.app&&pg==='plp'?`<div class="card"><h3>Sort &amp; filter <small>as the Sort &amp; Filter prototype</small></h3>${SFS.map(([v,n,d])=>`<button class="opt${(S.cfg.sf||'pills')===v?' on':''}" data-sf="${v}"><span class="r"></span><span class="t"><b>${n}</b><span>${d}</span></span></button>`).join('')}</div>`:''}
+  ${!S.app&&pg==='plp'?`<div class="card"><h3>Sort &amp; filter <small>as Sort &amp; Filter: slow connection, instant tick</small></h3>${SFS.map(([v,n,d])=>`<button class="opt${(S.cfg.sf||'live')===v?' on':''}" data-sf="${v}"><span class="r"></span><span class="t"><b>${n}</b><span>${d}</span></span></button>`).join('')}</div>`:''}
   ${S.app&&!APP_BRANDS.includes(S.brand)?'<div class="card"><h3>App</h3><p>The app has no '+S.brand+' build. It shows Debenhams.</p></div>':''}
   <div class="card"><h3>The flow</h3><ol class="ol">
     <li>First heart ever: Add to Collections with the <b>NEW Organise your wishlist</b> intro and Create New.</li>
