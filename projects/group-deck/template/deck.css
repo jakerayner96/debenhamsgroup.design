@@ -7,7 +7,7 @@
    Type      Antonio Bold, caps = every title and every big figure.
              Geologica Light 300 = copy. Geologica SemiBold 600 = emphasis. No other weights.
    Colour    Black slide, white text. .light = white slide, black text.
-             One accent (Debenhams aqua) for the title rule and the one thing to notice on a slide.
+             One accent (Debenhams aqua) for the one thing to notice on a slide. No rule under the title.
              Grey (--mute) is for the tiny footer line and .cap captions only.
    Spacing   Multiples of 4. Outer margin 96. Content area: x 96 to 1824, y 304 to 968.
    ===================================================================== */
@@ -52,9 +52,6 @@ ul,ol{list-style:none}
 
 /* ---------- slide furniture ---------- */
 .hd{position:absolute;left:var(--m);right:var(--m);top:88px;z-index:3}
-.hd::after{content:"";display:block;height:1px;margin-top:24px;background:linear-gradient(90deg,var(--accent),transparent);transform:scaleX(0);transform-origin:left}
-.slide.visible .hd::after{animation:draw 1s var(--ease) .35s forwards}
-@keyframes draw{to{transform:scaleX(1)}}
 .bd{position:absolute;left:var(--m);right:var(--m);top:var(--top);bottom:var(--bot);z-index:2}
 
 .glow{position:absolute;width:1200px;height:1200px;border-radius:50%;filter:blur(120px);opacity:.55;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 60%)}
@@ -122,8 +119,10 @@ tr.rv{transform:none}
 .l-cover:has(.hero) .tag{background:rgba(255,255,255,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 
 /* ----- l-agenda: Agenda ----- */
-.agenda li{display:grid;grid-template-columns:128px 640px 1fr auto;align-items:baseline;padding:24px 0;border-top:1px solid var(--hair)}
-.agenda li:last-child{border-bottom:1px solid var(--hair)}
+/* list dividers sit between rows only: none above the first row, none below the last */
+.agenda li{display:grid;grid-template-columns:128px 640px 1fr auto;align-items:baseline;padding:24px 0}
+.agenda li+li{border-top:1px solid var(--hair)}
+.agenda li:first-child{padding-top:0}
 .agenda .n{font:700 48px/1 var(--display)}
 .agenda .t{font:300 40px/1.2 var(--text);letter-spacing:-.015em}
 .agenda .m{min-width:160px;text-align:right}
@@ -199,8 +198,9 @@ tr.rv{transform:none}
 
 /* ----- l-stats: List of figures with phones ----- */
 .l-stats .hd,.l-stats .bd{right:auto;width:900px}
-.stat{display:grid;grid-template-columns:300px 1fr;align-items:baseline;padding:22px 0;border-top:1px solid var(--hair)}
-.stat:last-child{border-bottom:1px solid var(--hair)}
+.stat{display:grid;grid-template-columns:300px 1fr;align-items:baseline;padding:22px 0}
+.stat+.stat{border-top:1px solid var(--hair)}
+.stat:first-child{padding-top:0}
 .stat .num{font-size:72px;line-height:1}
 .stat p{font-size:26px}
 .l-stats>.phone,.l-brand>.phone{position:absolute;z-index:3}
@@ -209,12 +209,12 @@ tr.rv{transform:none}
 .tbl{width:100%;border-collapse:collapse;table-layout:fixed}
 .tbl th{font:300 14px/1.5 var(--text);letter-spacing:.28em;text-transform:uppercase;text-align:left;padding:0 24px 16px 0;border-bottom:1px solid var(--fg)}
 .tbl td{font-size:24px;line-height:1.35;padding:22px 24px 22px 0;border-bottom:1px solid var(--hair);vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
 .tbl td:first-child{font-weight:600}
 
 /* ----- l-roadmap: Lanes across periods ----- */
 .rm{display:flex;flex-direction:column}
 .rm-row{display:grid;grid-template-columns:320px 1fr;align-items:center;min-height:88px;padding:16px 0;border-top:1px solid var(--hair)}
-.rm-row:last-child{border-bottom:1px solid var(--hair)}
 .rm-track{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);column-gap:12px}
 .rm-head{min-height:0;padding:0 0 16px;border-top:0}
 .rm-head .rm-track span{font:300 14px/1.5 var(--text);letter-spacing:.28em;text-transform:uppercase}
@@ -317,7 +317,7 @@ body.clean .deck-hud,body.clean .deck-progress{display:none} /* file.html?clean:
 .ov-item:hover .ov-thumb{outline-color:#fff}
 .ov-thumb .slide{transform:scale(.2);transform-origin:0 0;visibility:visible;opacity:1;pointer-events:none}
 .ov-thumb *,.ov-thumb *::before,.ov-thumb *::after{transition:none!important;animation:none!important}
-.ov-thumb .hd::after,.ov-thumb .display .ln>span{transform:none;opacity:1}
+.ov-thumb .display .ln>span{transform:none;opacity:1}
 .ov-cap{display:flex;gap:12px;margin-top:12px;font:300 13px/1 var(--text);letter-spacing:.14em;text-transform:uppercase}
 .ov-cap b{font-weight:600}
 
@@ -338,7 +338,6 @@ body.notes-on .deck-notes{display:block}
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slide:last-child{break-after:auto;page-break-after:auto}
   .rv,.hero,.display .ln>span{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
-  .hd::after{transform:none!important;animation:none!important}
   .bar{height:calc(var(--v)*1%)!important;transition:none!important}
   .deck-hud,.deck-progress,.deck-ov,.deck-notes,.deck-audit{display:none!important}
 }
@@ -347,7 +346,6 @@ body.notes-on .deck-notes{display:block}
    style change into a transition, and a browser that renders no frames (headless) then leaves things stuck half way. */
 @media (prefers-reduced-motion:reduce){
   .rv,.hero,.display .ln>span{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
-  .hd::after{transform:none!important;animation:none!important}
   .bar{height:calc(var(--v)*1%)!important;transition:none!important}
   .deck-progress,.deck-hud{transition:none!important}
 }

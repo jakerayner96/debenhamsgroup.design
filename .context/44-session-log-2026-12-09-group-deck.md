@@ -39,3 +39,8 @@ The first reduced-motion rule was the usual blanket `*{transition-duration:.01ms
 - Not in Figma or Figma Slides.
 - The cover photo (from the AI badge deck) and the four phone screens (DS prototype pages) are examples.
 - Real strategy decks stay out of this public repo.
+
+## Later the same day: Jake on the first look
+- No underline under the title: the accent rule under every header is gone (`.hd::after` and its animation removed). The accent is now only the one thing to notice on a slide.
+- List dividers sit between rows only: agenda, figures list, table and roadmap have no line above the first row or below the last. The table and roadmap keep the line between their column headings and the first row.
+- Not touched: the top rule on each column of Four points, Two columns, Three columns and Six numbers.

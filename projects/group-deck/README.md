@@ -22,8 +22,9 @@
 ## The look
 - **Stage:** 1920 x 1080, scaled whole to the window, as both earlier decks. Outer margin gap 24 (96px). Content area x 96 to 1824, y 304 to 968.
 - **Type:** Antonio Bold, caps, for every title (96) and big title (200) and every figure. Geologica Light for copy, SemiBold for emphasis. No other weights (the two-tier rule, 30 Nov).
-- **Colour:** black slide `#050505`, white text, the 96px grid texture, soft glow and ghost page number of the AI badge deck. `light` gives a white slide for dense tables and charts. One accent: Debenhams aqua `#7BE7D8` on black, teal `#00787D` on white, for the title rule and the one thing to notice. Grey is only the footer line and `.cap` captions.
+- **Colour:** black slide `#050505`, white text, the 96px grid texture, soft glow and ghost page number of the AI badge deck. `light` gives a white slide for dense tables and charts. One accent: Debenhams aqua `#7BE7D8` on black, teal `#00787D` on white, for the one thing to notice on a slide (no rule under the title). Grey is only the footer line and `.cap` captions.
 - **Cover and close:** the DS File cover look (glow from the top, group logo, Antonio 200 title, tag chip), rebuilt inside the deck so the file stays portable. Line height opened from .86 to .96 because deck titles run to two lines.
+- **Lists** (agenda, figures, table, roadmap): dividers sit between rows only, none above the first row or below the last.
 - **Footer line:** group logo, the footer text (`<body data-footer>`), section, page number. Added by the engine.
 - **Three classes work across layouts:** `hi` (the one thing to notice: an accent bar on a point, fact, column, figure or card, an accent fill on a bar, roadmap item or layer), `tbc` (not confirmed yet: an outlined figure, pill or item, never grey), and `<p class="src">` (a source line under the content).
 - **Reduced motion:** every piece sits in its final state and nothing moves.
