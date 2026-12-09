@@ -402,7 +402,7 @@ html.sf-lock,html.sf-lock body{overflow:hidden}
 /* selected count = the bag count (black circle, white number), left of the chevron */
 .sf-acc-r,.sf-dd-r{display:flex;align-items:center;gap:16px;flex:none} /* count to chevron 16 (Jake 9 Dec) */
 .sf-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--icon-primary);color:var(--text-inverse);font-size:10px;font-weight:var(--w-mid);line-height:1}
-.sf-showmore{margin-top:24px;display:block} /* DS text link CTA (.lnk-cta) */
+.lnk-cta.sf-showmore{margin-top:24px;display:block} /* DS text link CTA (.lnk-cta) */
 .sf-row i{width:16px;height:16px;background:url("icons/lib/icons-right.svg") center/contain no-repeat}
 /* options: DS Checkbox (.chk) or Radio (.rad) + label, gap 4 (16px), 40 tall — they change on tap, never wait for the call */
 .sf-opts{display:flex;flex-direction:column}
