@@ -5,6 +5,7 @@
    --toast-top = the bottom of the lowest USP row in view (the sticky black bar once the page scrolls) + 16 — following that edge while it shows.
      DG_toast({msg, action:'View', onAction, close:true, ms:6000, busy:false, icon})   icon = a DS icon library file URL (20, 1pt), drawn before the message (9 Dec: the wishlist toasts) → {el, close(), done(action)}   (one at a time; a new toast replaces the old)
        busy:true shows the small spinner where the action goes (saving…); done('Manage') swaps it for the action when the save lands.
+     style = 'ink' | 'tone' | 'outline' | 'accent' (11 Dec, in review: adds .toast--<style>; or set data-toast-style on <html> for every toast)
      DG_toastTop() → the px value the toast uses (also exported for .toast--prod callers) */
 (function(root){
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -20,7 +21,7 @@
     return h?Math.round(h)+12:16}
   let cur=null;
   function toast(o){o=o||{};if(cur)cur.close(true);
-    const el=document.createElement('div');el.className='toast toast--top';el.setAttribute('role','status');el.setAttribute('data-dg-toast','');
+    const el=document.createElement('div');el.className='toast toast--top'+(o.style&&o.style!=='white'?' toast--'+o.style:'');el.setAttribute('role','status');el.setAttribute('data-dg-toast','');
     el.innerHTML=`${o.icon?`<img class="toast-ic" src="${esc(o.icon)}" alt="" aria-hidden="true">`:''}<span class="toast-msg">${esc(o.msg)}</span><span class="toast-end">${o.busy?'<span class="spin sm" aria-label="Saving"></span>':o.action?`<button class="act" type="button">${esc(o.action)}</button>`:''}${o.close===false?'':'<button class="toast-x" type="button" aria-label="Close"></button>'}</span>`;
     document.body.appendChild(el);
     const place=()=>{el.style.setProperty('--toast-top',toastTop()+'px');el.style.setProperty('--toast-bottom',toastBottom()+'px')};let raf=0;const onMove=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(place)};

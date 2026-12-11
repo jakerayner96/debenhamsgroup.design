@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project-32.png?v=1" sizes="32x32"><link rel="apple-touch-icon" href="/debenhamsgroup.design/assets/brands/favicon-project-180.png?v=1"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Toast pattern · configurator — All Brands</title>
+<title>Toast pattern v2</title>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -83,6 +83,8 @@ body.fold .device{height:calc(var(--k) * 874px);border-radius:calc(var(--k) * 44
 body.fold .device .sb,body.fold .device .tb,body.fold .device .home{display:flex}
 body.fold .device .chin{display:block;flex:none;height:calc(var(--k) * 82px);background:#FFF}
 body.fold .device iframe{box-shadow:none}
+body.app.fold .device .sb,body.app.fold .device .tb,body.app.fold .device .chin{display:none}
+.sw8{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;box-shadow:inset 0 0 0 1px #3a3a3a}
 .device .sb{height:calc(var(--k) * 62px);flex:none;background:#FFF;position:relative;align-items:center;justify-content:space-between;padding:0 calc(var(--k) * 30px) 0 calc(var(--k) * 48px);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif}
 .device .sb .time{font-size:calc(var(--k) * 17px);font-weight:600;color:#000;letter-spacing:-.02em;width:calc(var(--k) * 54px)}
 .device .sb .island{position:absolute;left:50%;top:calc(var(--k) * 11px);transform:translateX(-50%);width:calc(var(--k) * 124px);height:calc(var(--k) * 36px);background:#000;border-radius:99px}
@@ -131,7 +133,7 @@ body.fold .device iframe{box-shadow:none}
   <div class="mid">
     <span class="chips" id="brands"></span>
     <span class="div"></span>
-    <span class="seg" id="dev"><button data-w="0">Desktop</button><button data-w="390" class="on">Mobile</button></span>
+    <span class="seg" id="dev"><button data-w="0">Desktop</button><button data-w="390" class="on">Mobile</button><button data-w="app">App</button></span>
     <select id="preset" aria-label="Width preset" title="Exact width — or drag the handle on the preview">
       <option value="390" selected>390</option><option value="402">402</option><option value="440">440</option><option value="768">768</option><option value="1024">1024</option><option value="1280">1280</option><option value="1440">1440</option><option value="0">Fit</option>
     </select>
@@ -168,42 +170,61 @@ body.fold .device iframe{box-shadow:none}
 <div id="hidden"></div>
 <script>
 /* ======================= PROJECT CONFIG — the only part a new prototype edits ======================= */
+/* Toast pattern v2 (11 Dec 2026, Jake): "the white shadowy one isn't noticeable". Two decisions, made here before the Figma:
+   1. PLACEMENT on desktop: top centre (where the wishlist toast is now) or bottom right (where the agent's re-open toast is).
+   2. STYLE: today's white toast or four alternatives, each resolved per fascia from DS tokens (components.css TOAST v2).
+   Phones keep the bottom (DS rule, 10 Nov); the app keeps its toast above the tab bar. */
 const P={
   name:'toast-pattern',
   title:'Toast pattern',
-  page:'page.html',                      // opens the DS template (PLP / PDP) as it stands + layer.js, which fires the DS toast
+  page:'page.html',                      // board.html (every style side by side) or the DS template (PLP / PDP / shopping agent) as it stands + layer.js
   brands:[['debenhams','Debenhams'],['boohoo','boohoo'],['boohooman','boohooMAN'],['plt','PLT'],['karenmillen','Karen Millen'],['warehouse','Warehouse'],['brandroom','Brand Room'],['principles','Principles']],
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com',principles:'principlesfashion.com'},
-  files:['page.html','layer.js','README.md'],
-  store:'proto-toast-pattern',
-  initial:b=>({page:b==='principles'?'pdp':'plp',toast:'wishlist',hold:true,place:'ds',scroll:true}),
+  files:['page.html','layer.js','board.html','README.md'],
+  store:'proto-toast-pattern-v2',
+  initial:b=>({page:'board',toast:'wishlist',style:'white',place:'top',hold:true,scroll:true}),
 };
-const TOASTS=[['wishlist','Added to Wishlist · Manage','Heart / bookmark tapped — spinner while saving, then Manage (Figma 13557-10294)'],
-  ['removed','Removed from Wishlist · Undo','Tapped again — Undo puts it back'],
-  ['bag','Added to Bag · View Bag','PDP Add to bag, no mini bag'],
-  ['product','Product toast · thumbnail','.toast--prod — Added to Bag with the product image (Figma 13732:383)'],
-  ['none','No toast — tap a heart yourself','Every wishlist button on the page is live (wishlist.js)']];
-const PLACES=[['ds','DS rule (10 Nov)','Phones: bottom, 16 in / 16 up, above bottom bars · Desktop: top-centre under the USP banners'],
-  ['top','Compare: top everywhere','The 3 Nov placement — under the USP banners on phones too'],
-  ['bottom','Compare: bottom everywhere','Bottom on desktop too (not recommended — far from the header)']];
-function renderPanel(host,S,update){const c=S.cfg,pr=S.brand==='principles';
-  const opt=(k,list)=>list.map(([v,n,d])=>`<button class="opt${c[k]===v?' on':''}" data-k="${k}" data-v="${v}"${k==='page'&&pr&&v==='plp'?' disabled':''}><span class="r"></span><span class="t"><b>${n}</b><span>${d}</span></span></button>`).join('');
-  host.innerHTML=`<h1>Toast pattern</h1><p class="intro">One floating white toast for every web confirmation (Added to Wishlist, Added to Bag, removed, saved). It replaces the full-width black bar the live sites use (Principles, Nov 2026). Switch fascia and Desktop / Mobile on top. Phones float it at the bottom; desktop drops it in top-centre under the USP banners.</p>
-  <div class="card"><h3>Page <small>the DS template as it stands</small></h3>${opt('page',[['plp','PLP','projects/plp-alignment/plp.html · hearts on every card'],['pdp','PDP','templates/pdp.html · wishlist beside the title, Add to bag']])}${pr?'<p class="note">Principles isn’t in the PLP template yet — PDP only.</p>':''}</div>
-  <div class="card"><h3>Toast</h3>${opt('toast',TOASTS)}
-    <label class="sw" style="display:flex;justify-content:space-between;width:100%;padding:8px 0 0"><span>Hold on screen <small style="color:var(--dim)">(for review + export; off = leaves after 6s)</small></span><input type="checkbox" data-c="hold" ${c.hold?'checked':''}><i></i></label>
+const PAGES=[['board','All styles side by side','Every style for this fascia, on white and over product photos: wishlist, product and agent toasts'],
+  ['plp','Wishlist on the PLP','projects/plp-alignment/plp.html, a heart on a card is tapped'],
+  ['pdp','Wishlist on the PDP','templates/pdp.html, the heart beside the title is tapped'],
+  ['agent','Shopping agent','projects/shopping-agent: chat closed, the re-open toast bottom right, then a wishlist tap']];
+const TOASTS=[['wishlist','Wishlist: Added','Wishlist icon, Added, Create a Collection (wishlist.js, 9 Dec)'],
+  ['removed','Wishlist: Removed','Removed from Wishlist, Undo'],
+  ['bag','Added to Bag','Added to Bag, View Bag'],
+  ['product','Product toast','Added to Bag with the product thumbnail (.toast--prod)'],
+  ['none','No toast','Tap a heart yourself: every wishlist button is live']];
+const PLACES=[['top','Top centre','Where the wishlist toast is now: 400 wide, 16 under the USP banners. Close to the header icon it confirms.'],
+  ['br','Bottom right','Where the agent’s re-open toast is: 400 wide, 16 from the bottom, in line with the page container’s right edge. Rides 12 above the agent toast and back to top.']];
+/* the swatch in the panel = what the DS tokens resolve to for each fascia (tokens in components.css, TOAST v2) */
+const INK={plt:'#550503'};
+const TONE={debenhams:['#7BE7D8','Debenhams aqua, black type'],boohoo:['#F9D7EA','boohoo pink, black type'],boohooman:['#01FE8A','MAN green, black type'],plt:['#FFE4D2','PLT cream, black type, oxblood action'],
+  karenmillen:['#D24508','KM orange, white type'],warehouse:['#F2F2F2','Mono fascia, no brand colour: light grey with a black rule'],brandroom:['#F2F2F2','Mono fascia, no brand colour: light grey with a black rule'],principles:['#7BE7D8','Principles has no toast colour yet: falls back to Debenhams aqua']};
+const EDGE={debenhams:'#00787D',boohoo:'#CD6AA2',boohooman:'#01FE8A',plt:'#550503',karenmillen:'#D24508',warehouse:'#0F0F0F',brandroom:'#0F0F0F',principles:'#00787D'};
+function styles(b){const t=TONE[b]||TONE.debenhams;return [
+  ['white','Today: white','White, soft 10% shadow. The one that isn’t noticeable.','#FFFFFF'],
+  ['ink','Ink','Solid '+(b==='plt'?'PLT oxblood':'black')+', white type and action, firmer shadow',INK[b]||'#0F0F0F'],
+  ['tone','Fascia colour',t[1],t[0]],
+  ['outline','Outline','White with a 1px black rule and a firmer shadow','#FFFFFF','#0F0F0F'],
+  ['accent','Colour edge','White, a 4px fascia-colour edge on the left, firmer shadow','#FFFFFF',null,EDGE[b]]]}
+function renderPanel(host,S,update){const c=S.cfg,pr=S.brand==='principles',board=c.page==='board',desk=!S.app&&(S.w===0||S.w>=1024);
+  const opt=(k,list)=>list.map(([v,n,d,bg,bd,edge])=>`<button class="opt${c[k]===v?' on':''}" data-k="${k}" data-v="${v}"${k==='page'&&pr&&(v==='plp'||v==='agent')?' disabled':''}><span class="r"></span><span class="t"><b>${bg?`<i class="sw8" style="background:${bg};${bd?`box-shadow:inset 0 0 0 1px ${bd}`:''}${edge?`;box-shadow:inset 4px 0 0 ${edge},inset 0 0 0 1px #3a3a3a`:''}"></i>`:''}${n}</b><span>${d}</span></span></button>`).join('');
+  host.innerHTML=`<h1>Toast pattern v2</h1><p class="intro">Feedback: the white toast with the soft shadow isn’t noticeable. Pick a desktop placement and a style here, then we finalise it in Figma. Switch fascia, Desktop, Mobile and App on top.</p>
+  <div class="card"><h3>Page</h3>${opt('page',PAGES)}${pr?'<p class="note">Principles isn’t in the PLP or agent yet: board and PDP only.</p>':''}</div>
+  <div class="card"><h3>Style <small>per fascia, from DS tokens</small></h3>${opt('style',styles(S.brand))}${board?'<p class="note">The board shows every style at once. The highlighted one is used on the PLP, PDP and agent pages.</p>':''}</div>
+  <div class="card"><h3>Desktop placement <small>1024 and up</small></h3>${opt('place',PLACES)}
+    <p class="note">${desk?'':'You’re on '+(S.app?'App':'Mobile')+': switch to Desktop to see it. '}Phones keep the bottom, 16 in and 16 up. The app keeps its toast 16 above the tab bar.</p></div>
+  ${board?'':`<div class="card"><h3>Toast</h3>${opt('toast',TOASTS)}
+    <label class="sw" style="display:flex;justify-content:space-between;width:100%;padding:8px 0 0"><span>Hold on screen <small style="color:var(--dim)">(off = leaves after 6s)</small></span><input type="checkbox" data-c="hold" ${c.hold?'checked':''}><i></i></label>
     <label class="sw" style="display:flex;justify-content:space-between;width:100%;padding:8px 0 0"><span>Scroll into the page first <small style="color:var(--dim)">(sticky bar showing)</small></span><input type="checkbox" data-c="scroll" ${c.scroll?'checked':''}><i></i></label>
-    <button class="opt" data-replay style="margin-top:10px"><span class="t"><b>↻ Show it again</b><span>replays the motion</span></span></button></div>
-  <div class="card"><h3>Placement</h3>${opt('place',PLACES)}</div>
-  <div class="card"><h3>The rules <small>DS · Toast</small></h3><ul class="bk"><li><b>Where</b><small>Phones + tablets (&lt; 1024): bottom, 16 in from each side, 16 above the bottom edge + safe area, 12 above any bar pinned to the bottom. Desktop: centred, 400 wide, 16 under the USP banners / sticky bar.</small></li>
-    <li><b>When</b><small>One at a time — a new one replaces the old. 6s with an action, then it leaves; × closes it early. Spinner in the action slot while a save is in flight.</small></li>
-    <li><b>Look</b><small>White 90% + blur, radius 8, shadow 0 0 20 10%, padding 16 · message 14/18 · action 13.33 strong in the fascia link colour · 12px close (Figma DS 5146-559).</small></li>
-    <li><b>Motion</b><small>Phones rise 8px in, sink out · desktop drops in, lifts out · 300ms · reduced motion = fade.</small></li>
-    <li><b>Never</b><small>Errors in a toast · black full-width bars · stacking · covering the header, USP bar or a sticky ATB.</small></li></ul>
-    <p class="note">Code: <code>assets/ds/toast.js</code> (DG_toast) · <code>assets/ds/wishlist.js</code> · <code>components.css</code> Toast · DS site → Toast.</p></div>`;
+    <button class="opt" data-replay style="margin-top:10px"><span class="t"><b>Show it again</b><span>replays the motion</span></span></button></div>`}
+  <div class="card"><h3>What stays the same</h3><ul class="bk"><li><b>Anatomy</b><small>Leading icon, message 14/18, action strong, 12px close, radius --radius-lg, padding 16. Only the fill, rule and shadow change.</small></li>
+    <li><b>One at a time</b><small>A new toast replaces the old. 6s, then it leaves; the close ends it early.</small></li>
+    <li><b>Icons</b><small>DS lib icons at 1pt. On a dark fill they only change colour.</small></li>
+    <li><b>Agent toast</b><small>The re-open toast takes the same style, so the two read as one family.</small></li></ul>
+    <p class="note">Code: components.css TOAST v2 (data-toast-style, data-toast-place on html), toast.js DG_toast({style}).</p></div>`;
   host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.disabled)return;c[b.dataset.k]=b.dataset.v;panel();save();frame.src=src()});
   host.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{c[i.dataset.c]=i.checked;save();frame.src=src()});
-  host.querySelector('[data-replay]').onclick=()=>{try{frame.contentWindow.postMessage({toastReplay:1},'*')}catch(e){}};
+  const rp=host.querySelector('[data-replay]');if(rp)rp.onclick=()=>{try{frame.contentWindow.postMessage({toastReplay:1},'*')}catch(e){}};
 }
 /* ==================================================================================================== */
 
@@ -221,27 +242,29 @@ function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);if(S
   S.app=q.get('app')==='1';if(q.has('w'))S.w=+q.get('w')||0;S.fold=q.get('fold')==='1';S.ver=q.get('ver')||'live';
   let d={};try{d=JSON.parse(q.get('s')||'{}')}catch(e){}S.by[S.brand]=Object.assign(P.initial(S.brand),d)})();
 const $=s=>document.querySelector(s),frame=$('#frame'),stage=$('#stage'),win=$('#win'),preset=$('#preset');
-const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,w:S.w,fold:S.fold,by:S.by}))}catch(e){}};
-const state=()=>Object.assign({brand:S.brand},S.cfg);
-const src=()=>P.page+'?s='+encodeURIComponent(JSON.stringify(state()))+'&_='+Date.now();
+const save=()=>{syncURL();try{localStorage.setItem(P.store,JSON.stringify({brand:S.brand,w:S.w,fold:S.fold,app:!!S.app,by:S.by}))}catch(e){}};
+const state=o=>Object.assign({brand:S.brand,app:!!S.app},S.cfg,o||{});
+const src=o=>P.page+'?s='+encodeURIComponent(JSON.stringify(state(o)))+'&_='+Date.now();
 function update(){save();try{frame.contentWindow.postMessage({protoSet:state()},'*')}catch(e){frame.src=src()}}
 function panel(){renderPanel($('#cfgpanel'),S,()=>{update()})}
 function apply(){
   if(matchMedia('(max-width:760px)').matches){frame.style.width='100%';win.style.width='100%';return}
+  if(S.app)S.w=390;document.body.classList.toggle('app',!!S.app);
   const fs=document.body.classList.contains('full'),avail=stage.clientWidth-(fs?0:16),w=Math.min(S.w||avail,avail);
   frame.style.width=w+'px';win.style.width=(w+(fs&&w>=avail?0:16))+'px';
   const mobile=w<600;document.body.classList.toggle('fold',S.fold&&mobile);document.documentElement.style.setProperty('--k',(w/390).toFixed(4));
   document.querySelectorAll('#fold button').forEach(b=>{b.classList.toggle('on',(+b.dataset.f===1)===(S.fold&&mobile));b.disabled=!mobile});
   $('#urltxt').textContent=P.domains[S.brand]||'';$('#sizebox').textContent=Math.round(w)+'px';
-  document.querySelectorAll('#dev button').forEach(b=>b.classList.toggle('on',(b.dataset.w==='390'&&w<600)||(b.dataset.w==='0'&&w>=600)));
+  document.querySelectorAll('#dev button').forEach(b=>b.classList.toggle('on',S.app?b.dataset.w==='app':((b.dataset.w==='390'&&w<600)||(b.dataset.w==='0'&&w>=600))));preset.disabled=!!S.app;
+  if(S.app)$('#urltxt').textContent='';
 }
 function brands(){['#brands','#brands-m'].forEach(id=>{$(id).innerHTML=P.brands.map(([v,n])=>`<button class="chip${S.brand===v?' on':''}" data-b="${v}">${n}</button>`).join('');
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>setBrand(b.dataset.b))})}
-function setBrand(b){S.brand=b;history.replaceState(null,'','?brand='+b);$('#ttl').textContent=P.title+' · '+(P.brands.find(x=>x[0]===b)||[0,b])[1];brands();panel();save();frame.src=src();apply()}
-document.querySelectorAll('#dev button').forEach(b=>b.onclick=()=>{S.w=+b.dataset.w;preset.value=String(S.w);save();apply()});
+function setBrand(b){S.brand=b;history.replaceState(null,'','?brand='+b);$('#ttl').textContent=P.title+', '+(P.brands.find(x=>x[0]===b)||[0,b])[1];brands();panel();save();frame.src=src();apply()}
+document.querySelectorAll('#dev button').forEach(b=>b.onclick=()=>{const a=b.dataset.w==='app',was=!!S.app;S.w=a?390:+b.dataset.w;S.app=a;preset.value=String(S.w);save();apply();panel();if(a!==was)frame.src=src()});
 preset.onchange=()=>{S.w=+preset.value;save();apply()};
 document.querySelectorAll('#fold button').forEach(b=>b.onclick=()=>{S.fold=b.dataset.f==='1';save();apply()});
-$('#hr').addEventListener('pointerdown',e=>{e.preventDefault();document.body.classList.add('dragging');const sx=e.clientX,sw=frame.offsetWidth;
+$('#hr').addEventListener('pointerdown',e=>{if(S.app)return;e.preventDefault();document.body.classList.add('dragging');const sx=e.clientX,sw=frame.offsetWidth;
   const move=ev=>{S.w=Math.max(320,sw+(ev.clientX-sx));preset.value='0';apply()};
   const up=()=>{document.body.classList.remove('dragging');removeEventListener('pointermove',move);removeEventListener('pointerup',up);save()};
   addEventListener('pointermove',move);addEventListener('pointerup',up)});
@@ -263,28 +286,29 @@ setBrand(S.brand);
 
 /* ---------- Export: one zip — full-page 390 + 1440 PNGs, config.json, the page code ---------- */
 const status=$('#status'),exp=$('#exp'),exptxt=$('#exptxt');
-function loadFrame(w){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:900px;border:0`;f.src=src();$('#hidden').appendChild(f);
+function loadFrame(w,o){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:900px;border:0`;f.src=src(o);$('#hidden').appendChild(f);
   const t=setTimeout(()=>rej(new Error('page did not answer protoReady')),20000);
   const onMsg=e=>{if(e.source!==f.contentWindow||!e.data)return;
     if(e.data.protoReady){f.contentWindow.postMessage({protoSet:state(),exporting:true},'*');setTimeout(()=>f.contentWindow.postMessage({protoPing:1},'*'),400)}
     if(e.data.protoPong){clearTimeout(t);removeEventListener('message',onMsg);f.style.height=(e.data.h+20)+'px';setTimeout(()=>res(f),700)}};
   addEventListener('message',onMsg)})}
-async function shot(w){const f=await loadFrame(w),doc=f.contentDocument,h=doc.documentElement.scrollHeight;
+async function shot(w,o){const f=await loadFrame(w,o),doc=f.contentDocument,h=doc.documentElement.scrollHeight;
   const c=await html2canvas(doc.documentElement,{width:w,height:h,windowWidth:w,windowHeight:h,scale:2,useCORS:true,backgroundColor:'#FFFFFF',logging:false});f.remove();
   return new Promise(r=>c.toBlob(r,'image/png'))}
 const stamp=()=>new Date().toISOString().slice(0,16).replace('T','-').replace(':','');
 async function doExport(){const btns=[$('#exportbtn'),$('#exportbtn2')];btns.forEach(b=>b.disabled=true);exp.hidden=false;
   try{const name=`${P.name}-${S.brand}-${stamp()}`;
-    exptxt.textContent='Rendering mobile (390) full page…';const m=await shot(390);
-    exptxt.textContent='Rendering desktop (1440) full page…';const d=await shot(1440);
+    exptxt.textContent='Rendering mobile (390) full page…';const m=await shot(390,{app:false});
+    exptxt.textContent='Rendering app (390) full page…';const ap=await shot(390,{app:true});
+    exptxt.textContent='Rendering desktop (1440) full page…';const d=await shot(1440,{app:false});
     exptxt.textContent='Packaging…';const zip=new JSZip(),root=zip.folder(name);
-    root.file(`${name}-mobile-390.png`,m);root.file(`${name}-desktop-1440.png`,d);
+    root.file(`${name}-mobile-390.png`,m);root.file(`${name}-app-390.png`,ap);root.file(`${name}-desktop-1440.png`,d);
     root.file('config.json',JSON.stringify(Object.assign(state(),{exportedAt:new Date().toISOString()}),null,2));
     for(const f of P.files){try{const r=await fetch(f);if(r.ok)root.file(f,await r.blob())}catch(e){}}
     root.file('README.txt',`${P.title} — ${S.brand}\nExported ${new Date().toISOString()}\n\n${name}-mobile-390.png / -desktop-1440.png = full-page designs at this configuration.\nconfig.json = the decision record. Open ${P.page} over HTTP with ?s=<config.json> to reproduce it.\n`);
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
-    status.textContent='Exported ✓ zip (390 + 1440 PNGs)';
+    status.textContent='Exported ✓ zip (mobile 390, app 390, desktop 1440 PNGs)';
   }catch(err){console.error(err);status.textContent='Export failed: '+err.message}
   finally{btns.forEach(b=>b.disabled=false);exp.hidden=true;setTimeout(()=>status.textContent='',8000)}}
 $('#exportbtn').onclick=doExport;$('#exportbtn2').onclick=doExport;

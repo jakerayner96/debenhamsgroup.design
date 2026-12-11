@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="debenhams">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml">
+<base href="../../">
+<title>Toast styles board</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;500;600&family=Archivo:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/components.css">
+<style>
+/* Toast pattern v2 board (11 Dec 2026): every style option for one fascia, side by side, on white and over product photos.
+   The toasts are the DS markup (catalogue: Toast, Product toast, AI resume desktop toast) with the DS style class (.toast--ink / --tone / --outline / --accent).
+   The only local CSS is the board itself: rows, cells and pinning each toast inside its cell (as the DS .toast-demo frame). */
+body{margin:0;background:var(--surface-page,#FFF);color:var(--text-primary);font-family:var(--font-family-base)}
+.tpb-bd{max-width:1440px;margin:0 auto;padding:var(--gap-8,32px) var(--gap-10,40px) var(--gap-12,48px);box-sizing:border-box;display:flex;flex-direction:column;gap:var(--gap-8,32px)}
+.tpb-bd-h{display:flex;flex-direction:column;gap:var(--gap-1,4px)}
+.tpb-bd-h h1{margin:0;font-size:24px;line-height:30px;font-weight:var(--w-strong)}
+.tpb-bd-h p{margin:0;font-size:14px;line-height:20px}
+.tpb-row{display:flex;flex-direction:column;gap:var(--gap-3,12px)}
+.tpb-row-h{display:flex;align-items:baseline;gap:var(--gap-3,12px);flex-wrap:wrap}
+.tpb-row-h h2{margin:0;font-size:18px;line-height:24px;font-weight:var(--w-strong)}
+.tpb-row-h p{margin:0;font-size:14px;line-height:20px}
+.tpb-row-h .tpb-pick{font-size:12px;line-height:16px;font-weight:var(--w-strong);padding:2px 8px;border-radius:var(--radius-pill,99px);background:var(--surface-inverse,#0F0F0F);color:var(--text-inverse,#FFF)}
+.tpb-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.7fr);gap:var(--gap-4,16px)}
+.tpb-cell{position:relative;height:180px;overflow:hidden;border-radius:var(--radius-default,4px);background:var(--surface-page,#FFF) center/cover no-repeat;box-shadow:0 0 0 1px var(--border-subtle,#E7E7E7)}
+.tpb-cell .toast.toast--top:not(.tpb-x){position:absolute;top:50%;left:16px;right:16px;bottom:auto;width:auto;margin:0;transform:translateY(-50%);animation:none}
+.tpb-cell .toast.toast--top.ai-dbar:not(.tpb-x){position:absolute;left:auto;right:16px;top:auto;bottom:16px;transform:none}
+.tpb-cap{font-size:12px;line-height:16px;margin-top:var(--gap-1,4px)}
+@media(max-width:900px){.tpb-bd{padding:var(--gap-6,24px) var(--gap-4,16px)}.tpb-cells{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="tpb-bd" id="bd"></main>
+<script>
+(function(){
+  let C={brand:'debenhams',style:'white'};
+  try{const q=new URLSearchParams(location.search).get('s');if(q)C=Object.assign(C,JSON.parse(q))}catch(e){}
+  const b=C.brand,html=document.documentElement;html.setAttribute('data-brand',b);
+  const img=n=>'projects/plp-alignment/img/'+(b==='principles'?'debenhams':b)+'/p'+n+'.jpg';
+  const BM=['boohooman','karenmillen','brandroom','trainingdept'];
+  const ic='assets/ds/icons/lib/'+(BM.includes(b)?'icon-bookmark':'icons-wishlist')+'.svg';
+  const NAME={debenhams:'Debenhams',boohoo:'boohoo',boohooman:'boohooMAN',plt:'PrettyLittleThing',karenmillen:'Karen Millen',warehouse:'Warehouse',brandroom:'The Brand Room',principles:'Principles'};
+  const ask=b==='debenhams'?'Ask Deb':'Ask';
+  const STY=[['white','Today: white','White, soft 10% shadow'],['ink','Ink','Solid fascia ink, white type'],['tone','Fascia colour','The fascia’s brand colour as the fill'],
+    ['outline','Outline','White, 1px black rule, firmer shadow'],['accent','Colour edge','White, 4px fascia-colour edge, firmer shadow']];
+  const cls=s=>s==='white'?'':' toast--'+s;
+  const wish=s=>'<div class="toast toast--top'+cls(s)+'" role="status"><img class="toast-ic" src="'+ic+'" alt=""><span class="toast-msg">Added</span><span class="toast-end"><button class="act" type="button">Create a Collection</button><button class="toast-x" type="button" aria-label="Close"></button></span></div>';
+  const prod=s=>'<div class="toast toast--top toast--prod'+cls(s)+'" role="status"><img class="toast-img" src="'+img(3)+'" alt=""><span class="toast-tx">Added to Bag</span><button class="act" type="button">View Bag</button></div>';
+  const agent=s=>'<div class="toast toast--top ai-dbar'+cls(s)+'" role="status"><span class="toast-msg"><i class="ai-icon"></i>'+ask+'</span><span class="toast-end"><button class="act" type="button">Open</button><button class="toast-x" type="button" aria-label="Dismiss"></button></span></div>';
+  const cell=(bg,t,cap)=>'<div><div class="tpb-cell"'+(bg?' style="background-image:url('+bg+')"':'')+'>'+t+'</div><div class="tpb-cap">'+cap+'</div></div>';
+  document.getElementById('bd').innerHTML='<div class="tpb-bd-h"><h1>Toast styles, '+NAME[b]+'</h1><p>Each row is one style. Wishlist toast on white and over a photo, the product toast, and the agent’s re-open toast.</p></div>'
+   +STY.map(([s,n,d])=>'<section class="tpb-row" data-style="'+s+'"><div class="tpb-row-h"><h2>'+n+'</h2><p>'+d+'</p>'+(s===C.style?'<span class="tpb-pick">Selected</span>':'')+'</div><div class="tpb-cells">'
+     +cell('',wish(s),'Wishlist, on white')+cell(img(1),wish(s),'Wishlist, over a photo')+cell(img(2),prod(s),'Product toast, over a photo')+cell(img(4),agent(s),'Agent re-open toast')+'</div></section>').join('');
+  addEventListener('message',e=>{const d=e.data||{};if(d.protoSet)html.classList.toggle('exporting',!!d.exporting);
+    if(d.protoPing)parent.postMessage({protoPong:1,h:html.scrollHeight},'*')});
+  addEventListener('load',()=>setTimeout(()=>parent.postMessage({protoReady:1},'*'),300));
+})();
+</script>
+</body>
+</html>

@@ -3444,8 +3444,7 @@ button.co-tile,label.co-tile{width:100%;box-sizing:border-box;cursor:pointer;fon
 .rec-links-row a:hover{background:var(--rec-chip-bg-hover,var(--neutral-pressed,#E7E7E7))}
 [data-brand="debenhams"]{--rec-chip-bg:#E8F4F2;--rec-chip-bg-hover:#D9EDE9}
 
-/* ============================================================
-   Spec redlines (.spec-rl): measurement annotations drawn over a real page in prototypes and spec boards (Home roundels, 11 Dec 2026).
+/* =====================================================   Spec redlines (.spec-rl): measurement annotations drawn over a real page in prototypes and spec boards (Home roundels, 11 Dec 2026).
    Design review only, never shipped. .spec-rl = the layer over the page (no pointer events) · .spec-rl-b = a measured space (tinted)
    · .spec-rl-b--size = a measured element (dashed outline) · .spec-rl-n = the number tag, centred on its box (--up / --down put it outside).
    ============================================================ */
@@ -3456,3 +3455,46 @@ button.co-tile,label.co-tile{width:100%;box-sizing:border-box;cursor:pointer;fon
 .spec-rl-n--up{top:auto;bottom:100%;transform:translate(-50%,-4px)}
 .spec-rl-n--down{top:100%;transform:translate(-50%,4px)}
 .spec-rl-n--start{left:0;transform:translate(0,-50%)}.spec-rl-n--start.spec-rl-n--down{transform:translate(0,4px)}.spec-rl-n--start.spec-rl-n--up{transform:translate(0,-4px)} /* tag from the box's left edge, for boxes at the screen edge */
+=======
+/* ======================================================================================================================================
+   TOAST v2 · IN REVIEW (11 Dec 2026, Jake, projects/toast-pattern): feedback = the white toast with the soft shadow isn't noticeable.
+   Two switches, set on <html> (or any ancestor) so every toast on the page follows, the DS toast.js, the wishlist toasts, the product
+   toast and the agent's desktop re-open toast (.ai-dbar) alike. No attribute = today's DS toast (white, --shadow-toast, top-centre).
+   STYLE  data-toast-style="ink | tone | outline | accent"   (or the class .toast--ink / --tone / --outline / --accent on one toast;
+          DG_toast({style:'ink'}) adds it)
+     ink      solid fascia ink (--toast-ink-*: black; PLT oxblood), white type + action, firmer shadow (--shadow-float)
+     tone     the fascia's brand colour as the fill (--toast-tone-*: Debenhams aqua, boohoo pink, MAN green, PLT cream, KM orange; the
+              mono fascias Warehouse + Brand Room have no colour, so light grey + a 1px black rule)
+     outline  white, 1px --text-primary rule, firmer shadow
+     accent   white, a 4px fascia-colour edge on the leading side (--toast-edge), firmer shadow
+   Icons stay the DS lib files at 1pt: on a dark fill the 12 close and the leading 20 icon only change colour (--toast-ic-filter, invert).
+   PLACE  data-toast-place="br"  desktop (>= 1024) confirmations sit bottom right, 400 wide, in line with the page container's right edge
+          (as the agent's re-open toast + back to top), and ride 12 above them when they show. Phones / tablets and the app don't change.
+   ====================================================================================================================================== */
+:root{--toast-ink-bg:#0F0F0F;--toast-ink-fg:#FFF;--toast-tone-bg:var(--primary,#7BE7D8);--toast-tone-fg:#0F0F0F;--toast-tone-act:#0F0F0F;--toast-tone-bd:transparent;--toast-tone-ic:none;--toast-edge:var(--cta,#00787D)}
+[data-brand="boohoo"]{--toast-tone-bg:#F9D7EA;--toast-edge:var(--brand-primary-dark,#CD6AA2)}
+[data-brand="boohooman"]{--toast-tone-bg:#01FE8A;--toast-edge:#01FE8A}
+[data-brand="plt"]{--toast-ink-bg:#550503;--toast-tone-bg:#FFE4D2;--toast-tone-act:#550503;--toast-edge:#550503}
+[data-brand="karenmillen"]{--toast-tone-bg:#D24508;--toast-tone-fg:#FFF;--toast-tone-act:#FFF;--toast-tone-ic:invert(1);--toast-edge:#D24508}
+[data-brand="warehouse"],[data-brand="brandroom"]{--toast-tone-bg:#F2F2F2;--toast-tone-bd:#0F0F0F;--toast-edge:#0F0F0F}
+[data-brand="burton"]{--toast-ink-bg:#284D7B;--toast-tone-bg:#E2EAF4;--toast-tone-act:#284D7B;--toast-edge:#284D7B}
+
+.toast.toast--ink,[data-toast-style="ink"] .toast{--toast-bg:var(--toast-ink-bg);--toast-fg:var(--toast-ink-fg);--toast-act:var(--toast-ink-fg);--toast-bd:transparent;--toast-ic-filter:invert(1);--ai-icon-bg:var(--toast-ink-fg);--ai-icon-mask:url("icons/ai.svg") center/contain no-repeat}
+.toast.toast--tone,[data-toast-style="tone"] .toast{--toast-bg:var(--toast-tone-bg);--toast-fg:var(--toast-tone-fg);--toast-act:var(--toast-tone-act);--toast-bd:var(--toast-tone-bd);--toast-ic-filter:var(--toast-tone-ic);--ai-icon-bg:var(--toast-tone-fg);--ai-icon-mask:url("icons/ai.svg") center/contain no-repeat}
+.toast.toast--outline,[data-toast-style="outline"] .toast{--toast-bg:var(--surface-raised,#FFF);--toast-fg:var(--text-primary,#0F0F0F);--toast-act:var(--text-link);--toast-bd:var(--text-primary,#0F0F0F);--toast-ic-filter:none}
+.toast.toast--accent,[data-toast-style="accent"] .toast{--toast-bg:var(--surface-raised,#FFF);--toast-fg:var(--text-primary,#0F0F0F);--toast-act:var(--text-link);--toast-bd:transparent;--toast-ic-filter:none}
+:is(.toast--ink,.toast--tone,.toast--outline,.toast--accent,[data-toast-style] .toast).toast{background:var(--toast-bg);color:var(--toast-fg);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:inset 0 0 0 1px var(--toast-bd),var(--shadow-float)}
+:is(.toast--accent,[data-toast-style="accent"] .toast).toast{box-shadow:inset 4px 0 0 var(--toast-edge),var(--shadow-float);padding-left:20px}
+:is(.toast--accent,[data-toast-style="accent"] .toast).toast.toast--prod{padding-left:8px}
+:is(.toast--ink,.toast--tone,.toast--outline,.toast--accent,[data-toast-style] .toast) .act{color:var(--toast-act)}
+:is(.toast--ink,.toast--tone,.toast--outline,.toast--accent,[data-toast-style] .toast) :is(.toast-x,.toast-ic){filter:var(--toast-ic-filter,none)}
+:is(.toast--ink,.toast--tone,.toast--outline,.toast--accent,[data-toast-style] .toast) .toast-timer{background:var(--toast-act);opacity:.6}
+.toast .toast-ic{width:20px;height:20px;flex:none;display:block}   /* the leading lib icon in any toast (the app toast too) */
+@media(min-width:1024px){
+  [data-toast-place="br"] .toast.toast--top:not(.toast--app):not(.toast--glass):not(.toast--inset):not(.ai-dbar){top:auto;left:auto;margin:0;width:400px;box-sizing:border-box;
+    right:calc(max(0px,(100vw - var(--page-max,1440px)) / 2) + var(--ai-dbar-gutter,40px) + 16px);bottom:calc(16px + var(--toast-br-lift,0px));animation-name:toastRise}
+  [data-toast-place="br"] .toast.toast--top:not(.toast--app):not(.toast--glass):not(.toast--inset):not(.ai-dbar).toast--out{animation-name:toastSink}
+  [data-toast-place="br"]:has(.btt.is-on){--toast-br-lift:52px}
+  [data-toast-place="br"]:has(.ai-dbar){--toast-br-lift:64px}
+  [data-toast-place="br"]:has(.ai-dbar):has(.btt.is-on){--toast-br-lift:116px}
+}

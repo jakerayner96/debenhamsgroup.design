@@ -3,23 +3,29 @@
 <head>
 <meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project-32.png?v=1" sizes="32x32"><link rel="apple-touch-icon" href="/debenhamsgroup.design/assets/brands/favicon-project-180.png?v=1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="../../">
-<title>Toast pattern · page</title>
+<title>Toast pattern page</title>
 </head>
 <body>
 <script>
-/* Toast pattern — the page. Like the master, it has no page of its own: it writes the DS template for state.page AS IT STANDS into this
-   document (PLP projects/plp-alignment/plp.html?mode=new · PDP templates/pdp.html), so the toast is fixed to the device viewport, then adds
-   layer.js, which fires the configured DS toast (toast.js / wishlist.js — loaded by the templates). in: ?s={brand,page,toast,hold,place,scroll} */
+/* Toast pattern v2 — the page. No page of its own: page=board opens board.html (every style side by side); otherwise it writes the DS page for
+   state.page AS IT STANDS into this document (PLP projects/plp-alignment/plp.html?mode=new, PDP templates/pdp.html, the shopping agent
+   projects/shopping-agent/page.html with the chat closed so the desktop re-open toast shows), so the toast is fixed to the device viewport,
+   then adds layer.js, which sets data-toast-style / data-toast-place and fires the DS toast. in: ?s={brand,app,page,toast,style,place,hold,scroll} */
 (function(){
-  const SRC={plp:'projects/plp-alignment/plp.html',pdp:'templates/pdp.html'};
-  let S={brand:'debenhams',page:'plp',toast:'wishlist',hold:true,place:'ds',scroll:true};
+  const SRC={plp:'projects/plp-alignment/plp.html',pdp:'templates/pdp.html',agent:'projects/shopping-agent/page.html'};
+  let S={brand:'debenhams',app:false,page:'board',toast:'wishlist',style:'white',place:'top',hold:true,scroll:true};
   try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}   // URLSearchParams already decodes
-  if(!SRC[S.page])S.page='plp';if(S.brand==='principles')S.page='pdp';
-  const sp=new URLSearchParams();sp.set('s',JSON.stringify(S));sp.set('brand',S.brand);if(S.page==='plp')sp.set('mode','new');
+  if(S.page==='board'){location.replace(new URL('board.html',location.href).href+'?s='+encodeURIComponent(JSON.stringify(S)));return}
+  if(!SRC[S.page])S.page='plp';
+  if(S.brand==='principles'&&S.page!=='pdp')S.page='pdp';
+  if(S.app&&S.page==='agent')S.page='plp';   /* the agent re-open toast is desktop web: the app shows the PLP */
+  const sp=new URLSearchParams();
+  if(S.page==='agent')sp.set('s',JSON.stringify({brand:S.brand,page:'plp',resumeDemo:1}));
+  else{sp.set('s',JSON.stringify(S));sp.set('brand',S.brand);if(S.page==='plp')sp.set('mode','new')}
   history.replaceState(null,'',location.pathname+'?'+sp.toString());
   fetch(SRC[S.page],{cache:'no-cache'}).then(r=>r.text()).then(h=>{
     h=S.page==='plp'?h.replace(/<head>/i,'<head><base href="'+new URL('../plp-alignment/',location.href).href+'">')
-                    :h.replace('<base href="../">','<base href="../../">');
+     :S.page==='pdp'?h.replace('<base href="../">','<base href="../../">'):h;
     const pre=`<script>window.TOASTCFG=${JSON.stringify(S)}<\/script>`;
     h=h.replace(/<\/head>/i,pre+'</head>').replace(/<\/body>(?![\s\S]*<\/body>)/i,'<script src="'+new URL('layer.js',location.href).href+'"><\/script></body>');
     document.open();document.write(h);document.close();
