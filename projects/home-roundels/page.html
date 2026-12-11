@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="debenhams">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Home roundels page</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;500;600&family=Archivo:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/components.css">
+<style>
+/* Home roundels prototype page. The DS Home template as it stands (templates/home.html: header, USP banners, the fascia's live home, footer)
+   with its roundel module swapped for the DS Home roundel row (.cat-row--home). Live = the module as captured from live (web) or as measured
+   on the app on a device (app: 114 roundels, 1 apart, 0 margin). Redlines = the DS Spec redlines (.spec-rl). App = DS app chrome (app-chrome.js). */
+*{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
+body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased;position:relative}
+.mod{padding:var(--gap-8) var(--gap-4)}
+@media(min-width:1024px){.mod{padding:var(--gap-12) var(--gap-10)}}
+footer[data-ftr]{margin-top:var(--gap-10)}
+html.app [data-app-tabbar]{position:fixed;left:0;right:0;bottom:0;z-index:60}
+html.app body{padding-bottom:104px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/ds/header.js"></script>
+<script src="assets/ds/nav-live.js"></script>
+<script src="assets/ds/nav.js"></script>
+<script src="assets/ds/usp-live.js"></script>
+<script src="assets/ds/usp.js"></script>
+<script src="assets/ds/footer.js"></script>
+<script src="assets/ds/catalogue.js"></script>
+<script src="assets/ds/carousel.js"></script>
+<script src="assets/ds/app-chrome.js"></script>
+<script src="assets/ds/export-masks.js"></script>
+<script src="projects/usp-banner/home.js"></script>
+<script src="projects/plp-alignment/data.js"></script>
+<script src="templates/feed.js"></script>
+<script>
+/* in: ?s={brand, app, mode:'spec'|'live', redlines, v:{app,mob,desk}} · {protoSet} / {protoPing}. out: {protoReady}, {protoPong,h}, {protoMeasure} */
+const q=new URLSearchParams(location.search);
+let S={brand:q.get('brand')||'debenhams',app:false,mode:'spec',redlines:true,v:{}},EXPORTING=false;
+try{const s=q.get('s');if(s)S=Object.assign(S,JSON.parse(s))}catch(e){}
+const desk=()=>!S.app&&innerWidth>=1024;
+const plat=()=>S.app?'app':desk()?'desk':'mob';
+/* the spec (= the DS .cat-row--home defaults) and what is live today */
+const SPEC={app:{size:104,gap:8,side:16,top:16,bot:24},mob:{size:104,gap:8,side:16,top:16,bot:24},desk:{size:104,gap:16,side:52,top:24,bot:40}};
+const LIVE_APP={size:114,gap:1,side:0,top:9,bot:4};   /* measured: the Debenhams app on an iPhone 17 Pro, 11 Dec 2026 (Jake's screenshot, 3x) */
+/* the roundel module in each fascia's live home (projects/usp-banner/home.js): a row of 3+ square tiles */
+function liveIdx(d){const L=(HOME_LIVE[S.brand]||[]).map(x=>x[d?'d':'m']).filter(Boolean);
+  return L.findIndex(o=>o.t==='tiles'&&(o.items||[]).length>=3&&o.items.every(t=>Math.abs((t.ar||0)-1)<.02))}
+const LABELS={debenhams:['Women','Men','Home','Beauty','Gifts','Shoes','Kids','Sale'],boohoo:['New In','Dresses','Tops','Jeans','Coats','Shoes','Beauty','Sale'],boohooman:['New In','Hoodies','Jackets','Jeans','Tracksuits','Shoes','Sale'],plt:['New In','Dresses','Tops','Shoes','Shape','Petite','Sale'],karenmillen:['New In','Dresses','Coats','Tailoring','Knitwear','Occasion','Sale'],warehouse:['New In','Dresses','Knitwear','Denim','Coats','Tops','Sale'],brandroom:['Women','Men','Accessories','Shoes','Brands','Sale']};
+function items(){const d=(HOME_LIVE[S.brand]||[]).map(x=>x.d).filter(Boolean),i=liveIdx(true);
+  if(i>=0)return d[i].items.map(t=>({img:t.src}));   /* the live roundels (text in the picture) */
+  const P=(window.PRODUCTS_ALL||{})[S.brand]||[];   /* no roundels live: the fascia's PLP pictures, label on the picture */
+  return (LABELS[S.brand]||LABELS.debenhams).map((l,k)=>({img:`projects/plp-alignment/img/${S.brand}/p${(P[k*3]||{}).img??k}.jpg`,label:l}))}
+function vals(){const p=plat();if(S.mode==='live'&&p==='app')return LIVE_APP;return Object.assign({},SPEC[p],(S.v||{})[p]||{})}
+function row(){const v=vals(),d=desk(),sfx=d?'-d':'';
+  const st=`--rr-size${sfx}:${v.size}px;--rr-gap${sfx}:${v.gap}px;--rr-side${sfx}:${v.side}px;--rr-top${sfx}:${v.top}px;--rr-bot${sfx}:${v.bot}px`;
+  return `<div class="cat-row cat-row--home" data-rr style="${st}">${items().map(r=>`<a class="roundel${r.label?' roundel--onimage roundel--display':''}" href="#"><i><img src="${r.img}" alt="${r.label||''}"></i>${r.label?`<span>${r.label}</span>`:''}</a>`).join('')}</div>`}
+function header(){
+  if(S.app)return DG_appTop('home',{brand:S.brand,inbox:1})+'<div data-usp-banners data-usp-auto="0"></div>';
+  const dev=desk()?'desktop':'mobile';
+  return `<header class="hd${desk()?' hd--desktop':''}${((window.DG_HEADER||{})[S.brand]||{}).inv?' hd--inv':''}" data-hd-brand="${S.brand}" data-hd-kind="main" data-hd-device="${dev}">${window.DG_headerHTML?DG_headerHTML(S.brand,'main',dev):''}</header><div data-usp-banners data-usp-auto="${EXPORTING?0:5}"></div>`}
+function home(){
+  const d=desk();if(!window.renderHome)return '';
+  const doc=new DOMParser().parseFromString(renderHome(S.brand,d),'text/html'),hm=doc.querySelector('.hm');if(!hm)return '';
+  const kids=[...hm.children],i=liveIdx(d),wrap=doc.createElement('section');wrap.setAttribute('data-slot','roundels');
+  const webLive=S.mode==='live'&&!S.app;
+  if(webLive){if(i>=0)kids[i].setAttribute('data-slot','roundels')}   /* live web: the captured module as it is */
+  else{wrap.innerHTML=row();if(i>=0)kids[i].replaceWith(wrap);else hm.prepend(wrap)}
+  if(S.app||i<0||!webLive){/* the app and the spec put the roundels at the very top, straight under the USP strip */
+    const r=hm.querySelector('[data-slot="roundels"]');if(r&&r!==hm.firstElementChild)hm.prepend(r);
+    /* the row owns the space under it: the next module's own captured top margin goes, so "space below" is the spec number */
+    const n=r&&r.nextElementSibling;if(n){n.style.marginTop='0';n.style.paddingTop='0'}}
+  return `<main data-slot="home">${hm.outerHTML}</main>`}
+/* Spec redlines (DS .spec-rl): side margin, size, gap, above, below, measured from the page itself */
+function redlines(){document.querySelectorAll('.spec-rl').forEach(n=>n.remove());
+  const r=document.querySelector('[data-slot="roundels"]');let m=null;
+  if(r){const rows=r.matches('.cat-row')?r:r.querySelector('.cat-row,.hm-row')||r,
+      a=[...rows.querySelectorAll('.roundel i,.hm-t')].slice(0,2),R=rows.getBoundingClientRect(),sx=scrollX,sy=scrollY;
+    if(a.length===2){const A=a[0].getBoundingClientRect(),B=a[1].getBoundingClientRect(),
+        top=r.getBoundingClientRect().top,prev=r.previousElementSibling,above=(prev?prev.getBoundingClientRect().bottom:top),
+        next=r.nextElementSibling,below=next?next.getBoundingClientRect().top:R.bottom;
+      m={plat:plat(),mode:S.mode,size:Math.round(A.width*10)/10,gap:Math.round((B.left-A.right)*10)/10,side:Math.round((A.left-R.left+rows.scrollLeft)*10)/10,top:Math.round((A.top-above)*10)/10,bot:Math.round((below-A.bottom)*10)/10};
+      if(S.redlines){const L=document.createElement('div');L.className='spec-rl';const g=n=>{const k=n/4;return Number.isInteger(k)?` (gap ${k})`:''};
+        const box=(x,y,w,h,t,cls='',pos='',ts='')=>`<div class="spec-rl-b ${cls}" style="left:${x+sx}px;top:${y+sy}px;width:${Math.max(w,1)}px;height:${Math.max(h,1)}px"><span class="spec-rl-n ${pos}"${ts?` style="${ts}"`:''}>${t}</span></div>`;
+        const sd=desk()&&S.mode!=='live'&&m.side>vals().side+1?`${m.side} (centred, min ${vals().side})`:m.side+g(m.side);
+        L.innerHTML=box(R.left,A.top,A.left-R.left,A.height,sd,'','spec-rl-n--start')
+          +box(A.left,A.top,A.width,A.height,m.size+' x '+m.size,'spec-rl-b--size','','top:22%')
+          +box(A.right,B.top+B.height*.25,B.left-A.right,B.height*.5,m.gap+g(m.gap),'','spec-rl-n--down')
+          +box(A.left+A.width*.3,above,A.width*.4,A.top-above,m.top+g(m.top))
+          +box(A.left+A.width*.3,A.bottom,A.width*.4,below-A.bottom,m.bot+g(m.bot));
+        document.body.appendChild(L)}}}
+  parent.postMessage({protoMeasure:m},'*')}
+function render(){document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);document.documentElement.classList.toggle('app',!!S.app);
+  if(window.HOME_CSS&&!document.getElementById('homecss')){const st=document.createElement('style');st.id='homecss';st.textContent=HOME_CSS;document.head.appendChild(st)}
+  document.getElementById('app').innerHTML=header()+home()+(S.app?DG_appTabbar(S.brand,'home'):`<footer data-ftr="${S.brand}"></footer>`);
+  if(window.DG_uspMount)DG_uspMount();
+  document.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));
+  document.dispatchEvent(new CustomEvent('dg:render'));
+  const rr=document.querySelector('[data-rr]');if(rr)rr.addEventListener('scroll',()=>redlines(),{passive:true});
+  requestAnimationFrame(()=>setTimeout(redlines,60));
+  [...document.images].forEach(im=>{if(!im.complete)im.addEventListener('load',()=>redlines(),{once:true})})}
+render();
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});
+let rz,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if((lw>=1024)!==(innerWidth>=1024)){lw=innerWidth;render()}else redlines()},150)});
+addEventListener('message',e=>{const d=e.data||{};
+  if(d.protoSet){S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;render()}
+  if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
+addEventListener('load',()=>{redlines();parent.postMessage({protoReady:1},'*')});
+</script>
+</body>
+</html>
