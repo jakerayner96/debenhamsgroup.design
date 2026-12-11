@@ -4,6 +4,9 @@ Brief (Jake, 11 Dec 2026): the padding values around the roundels at the top of 
 
 Live: https://jakerayner96.github.io/debenhamsgroup.design/projects/home-roundels/
 
+## Figma
+Home Roundels Spec: https://www.figma.com/design/Ay8pKsrIAz6BkwQrALY2De (page 0:1). Sections: App 402 (3:1696), App live today (3:1858), Mobile web 390 (3:1979), Desktop 1440 (3:2114). Built from DS library instances (Roundel Geologica On Image, App / Home Header, App / Tab Bar, Header, USP BANNER), paddings bound to the Core gap variables; local component Spec redline / Tag (3:1694).
+
 ## Live today (measured)
 - **App** (Debenhams, iPhone 17 Pro 402pt, Jake's screenshot at 3x): roundels 114, 1 apart, 0 side margin, 9 under the title, 4 above the hero. They touch each other and the screen edge.
 - **Mobile web** (live home capture, projects/usp-banner/home.js): 4 tiles at 27.18% of the screen (106 at 390), 7 apart, no margin.
