@@ -3444,7 +3444,8 @@ button.co-tile,label.co-tile{width:100%;box-sizing:border-box;cursor:pointer;fon
 .rec-links-row a:hover{background:var(--rec-chip-bg-hover,var(--neutral-pressed,#E7E7E7))}
 [data-brand="debenhams"]{--rec-chip-bg:#E8F4F2;--rec-chip-bg-hover:#D9EDE9}
 
-/* =====================================================   Spec redlines (.spec-rl): measurement annotations drawn over a real page in prototypes and spec boards (Home roundels, 11 Dec 2026).
+/* ============================================================
+   Spec redlines (.spec-rl): measurement annotations drawn over a real page in prototypes and spec boards (Home roundels, 11 Dec 2026).
    Design review only, never shipped. .spec-rl = the layer over the page (no pointer events) · .spec-rl-b = a measured space (tinted)
    · .spec-rl-b--size = a measured element (dashed outline) · .spec-rl-n = the number tag, centred on its box (--up / --down put it outside).
    ============================================================ */
