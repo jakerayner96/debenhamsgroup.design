@@ -130,13 +130,13 @@
     const b=k==='seller'?seller(Object.assign({},o,{seller:o.seller===false?null:o.seller}),1)
       :o.journey&&window.DG_journey?`<p class="dgrid-retacc">${DG_journey.returns({site:1})}</p>`:`<p class="dgrid-retacc">Eligible for return within ${esc(o.retDays||21)} days. Exclusions apply. Please see our <a href="#">returns policy</a>.</p>`;
     return `<div class="acc${o.accOpen&&o.accOpen[k]?' open':''}" data-dg-acc="${k}"><button class="acc-h">${h}<img src="${IC}icons-down.svg" alt="" onerror="this.remove()"></button><div class="acc-b">${b}</div></div>`}
-  /* o.sellerRail (15 Dec, Jake): html or fn(seller) → the seller's products as a DS Product carousel at the top of the modal; the footer button becomes Shop more */
+  /* o.sellerRail (15 Dec, Jake): html or fn(seller) → the seller's products as a small DS Product carousel under the seller details; the footer button becomes Shop more */
   function sellerModal(o){const x=sellerOf(o)||{},lay=o.desk?'mdl--sm':'mdl--up';
     const sec=(h,b)=>b?`<div><dt>${h}</dt><dd>${b}</dd></div>`:'';
     return `<div class="dopts-layer${lay==='mdl--up'?' dopts-layer--up':''}" data-dg-smodal><div class="mdl-scrim" data-dg-close></div>
       <div class="mdl ${lay} dseller" role="dialog" aria-modal="true" aria-label="${esc(x.name)}"><div class="modal-hd"><span class="mt">${esc(x.name)}</span><button class="modal-x" data-dg-close aria-label="Close"></button></div>
-      <div class="mdl-bd">${o.sellerRail&&!x.site?`<div class="dseller-rail">${typeof o.sellerRail==='function'?o.sellerRail(x):o.sellerRail}</div>`:''}<dl>${sec('Owned by:',esc(x.owner))}${sec('Registered address:',(x.addr||[]).map(esc).join('<br>'))}${sec('VAT registration number:',esc(x.vat))}${sec('Registered company number:',esc(x.co))}</dl>
-      <div class="dseller-ret">${retCopy(o)}</div></div>${(o.more!==false||o.sellerRail)&&o.moreModal!==false&&!x.site?`<div class="mdl-ft"><button type="button" class="bd ${o.sellerRail?'pri':'sec'}" data-dg-sellermore>${o.sellerRail?'Shop more':'Shop all from '+esc(x.name)}</button></div>`:''}</div></div>`}
+      <div class="mdl-bd"><dl>${sec('Owned by:',esc(x.owner))}${sec('Registered address:',(x.addr||[]).map(esc).join('<br>'))}${sec('VAT registration number:',esc(x.vat))}${sec('Registered company number:',esc(x.co))}</dl>
+      <div class="dseller-ret">${retCopy(o)}</div>${o.sellerRail&&!x.site?`<div class="dseller-rail">${typeof o.sellerRail==='function'?o.sellerRail(x):o.sellerRail}</div>`:''}</div>${(o.more!==false||o.sellerRail)&&o.moreModal!==false&&!x.site?`<div class="mdl-ft"><button type="button" class="bd ${o.sellerRail?'pri':'sec'}" data-dg-sellermore>${o.sellerRail?'Shop more':'Shop all from '+esc(x.name)}</button></div>`:''}</div></div>`}
   function openSeller(doc,o){doc.querySelectorAll('[data-dg-smodal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',sellerModal(o));
     const m=doc.querySelector('[data-dg-smodal]');m.querySelectorAll('[data-dg-close]').forEach(x=>x.onclick=()=>m.remove());wireMore(m,o,()=>m.remove())}
   function wireMore(r,o,done){r.querySelectorAll('[data-dg-sellermore]').forEach(b=>b.onclick=e=>{e.preventDefault();const doc=r.ownerDocument||r,x=sellerOf(o);

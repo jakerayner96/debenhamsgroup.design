@@ -169,7 +169,7 @@ button.pc-swatch:focus-visible{outline:var(--border-w-focus,2px) solid var(--bor
 .pc--compact{gap:8px}
 .pc--compact .pc-info{gap:6px;font-size:12px}
 .pc--compact .pc-titles{gap:2px}
-.pc--compact .pc-brand{font-size:11px} /* title case, never caps */
+.pc--compact .pc-brand{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* title case, never caps · one line, a long brand / seller name ends in … (15 Dec) */
 .pc--compact .pc-name{font-size:12px}
 .pc--compact .pc-price{font-size:13px}
 .pc--compact .pc-offer,.pc--compact .pc-sponsored{font-size:11px}
@@ -1897,6 +1897,8 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 /* PDP seller line under the title (EMP, option): "Sold by <seller>" 14/20 + the same link, wraps under on narrow screens */
 /* Sold by under the title (15 Dec, Jake): seller line 14, the link a small 12 subline under it, styled like the returns policy link */
 .pdp-seller{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gap-1,4px);font-size:14px;line-height:17px;color:var(--text-primary)}
+/* in a small grey box under the Google agent prompts (Jake 15 Dec) */
+.pdp-seller--box{padding:var(--gap-3,12px) var(--gap-4,16px);background:var(--surface-sunken,#F5F5F5);border-radius:var(--radius-default)}
 .pdp-seller-s{font-size:12px;line-height:15px;font-weight:var(--w-regular,300);color:inherit}
 .pdp-seller b{font-weight:var(--w-strong)}
 /* Seller Authenticated row (Figma 1496:11318): the seller line's layout, authenticity icon (lib/authenticity.svg) · Learn more = underlined link → .dseller modal (.dauth-p 16/22) */
@@ -1906,7 +1908,8 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 .pdp-more{display:flex;justify-content:center}
 .dgrid-retacc{margin:0}.dgrid-retacc a{color:inherit}
 /* Seller modal (.dseller on the DS .mdl): seller name title · label 16 semibold / value 16 regular, gap 4 (16px) between · returns copy */
-.dseller-rail{margin:0 calc(-1 * var(--gap-4,16px)) var(--gap-6,24px)}.dseller-rail .pcar{padding:0 var(--gap-4,16px)}
+.dseller .mdl-bd:has(.dseller-rail){overflow-y:auto;overscroll-behavior:contain}  /* a carousel makes it long: the body scrolls, the Shop more footer stays */
+.dseller-rail{margin:var(--gap-6,24px) calc(-1 * var(--gap-4,16px)) 0}.dseller-rail .pcar{padding:0 var(--gap-4,16px)}
 .dseller dl{margin:0;display:flex;flex-direction:column;gap:var(--gap-4,16px)}
 .dseller dt{font-size:16px;line-height:22px;font-weight:var(--w-strong,600)}
 .dseller dd{margin:0;font-size:16px;line-height:22px}

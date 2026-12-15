@@ -194,13 +194,13 @@ let setCfg=()=>{};
 const SPOT={figma:'.pdp-more',grid:'.dgrid [data-dg-sellermore]',title:'.pdp-seller',modal:'[data-dg-sellerinfo]',rail:'[data-pl="seller"]'};
 let goT=0;function goTo(id){clearTimeout(goT);const sel=SPOT[id],t0=Date.now();
   const tick=()=>{let el=null;try{const d=frame.contentDocument;el=d&&d.querySelector('.pdp-under,.under,.acc-set')&&d.querySelector(sel)}catch(e){}
-    if(el){setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},250);return}
+    if(el){setTimeout(()=>{try{const d=frame.contentWindow,tall=el.getBoundingClientRect().height>d.innerHeight*.5;d.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+d.scrollY-(tall?120:d.innerHeight/2-el.offsetHeight/2)),behavior:'smooth'})}catch(e){}},250);return}
     if(Date.now()-t0<6000)goT=setTimeout(tick,150)};goT=setTimeout(tick,300)}
 /* One numbered list of ideas (Jake 15 Dec: simple toggle through the ideas). Each idea = a set of PDP template options. */
 const IDEAS=[
   ['figma','Your Figma: link under the product info','Centred "More From This Seller" under the accordions, plus the Seller Authenticated row in the delivery box',{moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true,modalRail:false}],
   ['grid','Link in the delivery box','Small subline under "Sold and sent by", styled like the returns policy link',{moreSeller:'grid',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}],
-  ['title','Sold by line under the title','"Sold by AMASS ECOMMERCE", seen without scrolling',{moreSeller:'title',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}],
+  ['title','Sold by box under the agent questions','"Sold by AMASS ECOMMERCE" + the small link, in a grey box',{moreSeller:'title',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}],
   ['modal','In the seller details, with their products','No link on the page. Tap the seller name: a carousel of their products, then Shop more',{moreSeller:'off',sellerAuth:false,morePos:'below',moreModal:true,modalRail:true}],
   ['rail','More From This Seller carousel','Like We Think You\'ll Like, just this seller\'s products',{moreSeller:'rail',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}]];
 function renderPanel(host,S,update){const c=S.cfg,cur=(IDEAS.find(i=>i[0]===c.idea)||IDEAS[0])[0];
