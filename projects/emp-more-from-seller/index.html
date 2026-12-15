@@ -176,7 +176,7 @@ const P={
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com'},
   files:['page.html','README.md'],
   store:'proto-emp-more-from-seller',
-  initial:()=>({idea:'figma',page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true}),
+  initial:()=>({idea:'figma',page:'pdp',look:false,bundle:false,modalRail:false,seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true}),
 };
 
 /* panel helpers */
@@ -191,19 +191,18 @@ addEventListener('message',e=>{const d=e.data||{};if(!d.protoCfg||e.source!==fra
 const AMASS={owner:'AMASS ECOMMERCE LOGISTICS (UK) LTD',addr:['124-128 City Road','London','London','EC1V 2NX'],vat:'UK GB470288383',co:'15717182'};
 let setCfg=()=>{};
 /* each idea scrolls the page to the thing it changes (Jake 15 Dec). Waits for the PDP to re-render (or reload from the seller shop), then centres it */
-const SPOT={figma:'.pdp-more',grid:'.dgrid-more',side:'.dgrid-more',title:'.pdp-seller',modal:'[data-dg-sellerinfo]',all:'.pdp-seller'};
+const SPOT={figma:'.pdp-more',grid:'.dgrid [data-dg-sellermore]',title:'.pdp-seller',modal:'[data-dg-sellerinfo]',rail:'[data-pl="seller"]'};
 let goT=0;function goTo(id){clearTimeout(goT);const sel=SPOT[id],t0=Date.now();
   const tick=()=>{let el=null;try{const d=frame.contentDocument;el=d&&d.querySelector('.pdp-under,.under,.acc-set')&&d.querySelector(sel)}catch(e){}
     if(el){setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},250);return}
     if(Date.now()-t0<6000)goT=setTimeout(tick,150)};goT=setTimeout(tick,300)}
 /* One numbered list of ideas (Jake 15 Dec: simple toggle through the ideas). Each idea = a set of PDP template options. */
 const IDEAS=[
-  ['figma','Your Figma: link under the product info','Centred "More From This Seller" under the accordions, plus the Seller Authenticated row in the delivery box',{moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true}],
-  ['grid','Link in the delivery box','Own line under "Sold and sent by". The simplest version of Dan\'s ask',{moreSeller:'grid',sellerAuth:false,morePos:'below',moreModal:true}],
-  ['side','Link beside the seller name','Same place, right of the seller line',{moreSeller:'grid',sellerAuth:false,morePos:'side',moreModal:true}],
-  ['title','Sold by line under the title','"Sold by AMASS ECOMMERCE", seen without scrolling',{moreSeller:'title',sellerAuth:false,morePos:'below',moreModal:true}],
-  ['modal','In the seller details only','No link on the page. Tap the seller name: "Shop all from" in the modal',{moreSeller:'off',sellerAuth:false,morePos:'below',moreModal:true}],
-  ['all','All of them together','Every placement at once, to compare taps',{moreSeller:'info,grid,title',sellerAuth:true,morePos:'below',moreModal:true}]];
+  ['figma','Your Figma: link under the product info','Centred "More From This Seller" under the accordions, plus the Seller Authenticated row in the delivery box',{moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true,modalRail:false}],
+  ['grid','Link in the delivery box','Small subline under "Sold and sent by", styled like the returns policy link',{moreSeller:'grid',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}],
+  ['title','Sold by line under the title','"Sold by AMASS ECOMMERCE", seen without scrolling',{moreSeller:'title',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}],
+  ['modal','In the seller details, with their products','No link on the page. Tap the seller name: a carousel of their products, then Shop more',{moreSeller:'off',sellerAuth:false,morePos:'below',moreModal:true,modalRail:true}],
+  ['rail','More From This Seller carousel','Like We Think You\'ll Like, just this seller\'s products',{moreSeller:'rail',sellerAuth:false,morePos:'below',moreModal:true,modalRail:false}]];
 function renderPanel(host,S,update){const c=S.cfg,cur=(IDEAS.find(i=>i[0]===c.idea)||IDEAS[0])[0];
   setCfg=o=>{const pg=c.page;Object.assign(S.cfg,o);panel();if(o.page&&o.page!==pg){save();frame.src=src()}else update()};
   host.innerHTML=`<h1>${P.title}</h1>

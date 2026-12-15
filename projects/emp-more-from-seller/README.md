@@ -26,3 +26,5 @@ Core PDP 2026 vVJJ1bgaTGCbGd68bsNiVT, PDP 1496:11238: the seller box with "Selle
 
 ## 15 Dec pm: numbered ideas
 Panel = one numbered list of ideas (Jake: easy simple toggle). Opens on mobile 390 Fold unless the link sets a width.
+
+Later 15 Dec: ideas now 1 Figma, 2 delivery box subline (returns style), 3 Sold by + subline under the title, 4 seller modal with a carousel of their products + Shop more, 5 More From This Seller carousel under the Google agent prompts. Beside-the-seller and All-together removed. Create the Look and bundling off in this prototype. Each idea scrolls to its spot. Text link hover = underline goes.

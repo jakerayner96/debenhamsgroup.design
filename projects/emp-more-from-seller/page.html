@@ -12,14 +12,16 @@
      seller → projects/plp-alignment/plp.html (mode=new), titled with the seller: where "More from this seller" lands
    The link fires dg:seller-more in the template; this layer tells the shell ({protoCfg:{page:'seller'},reload:true}) or, opened on its own, goes there itself. */
 (function(){
-  let S={brand:'debenhams',page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true};
+  let S={brand:'debenhams',page:'pdp',look:false,bundle:false,seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true};
   try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
   const pg=S.page==='seller'?'seller':'pdp',file=pg==='seller'?'projects/plp-alignment/plp.html':'templates/pdp.html';
   const sp=new URLSearchParams();sp.set('brand',S.brand);sp.set('s',JSON.stringify(S));if(pg==='seller'){sp.set('mode','new');sp.set('cat','none')}
   const self=location.pathname+'?'+new URLSearchParams({s:JSON.stringify(S)}).toString();
   const layer=`<script>(function(){const NAME=${JSON.stringify(S.sellerName||'AMASS ECOMMERCE')},PG=${JSON.stringify(pg)},inFrame=parent!==window;
     const go=o=>{if(inFrame)parent.postMessage({protoCfg:o,reload:true},'*');else{const s=Object.assign(${JSON.stringify(S)},o);location.href=${JSON.stringify(location.pathname)}+'?s='+encodeURIComponent(JSON.stringify(s))}};
-    if(PG==='pdp'){document.addEventListener('dg:seller-more',e=>{e.preventDefault();go({page:'seller'})});return}
+    if(PG==='pdp'){document.addEventListener('dg:seller-more',e=>{e.preventDefault();go({page:'seller'})});
+      /* a product in a seller carousel = that product's PDP: close the modal, back to the top */
+      document.addEventListener('click',e=>{const c=e.target.closest('[data-pl^="seller"] .pc');if(!c||e.target.closest('.pcar-arr,.wl-btn,[data-qa]'))return;e.preventDefault();document.querySelectorAll('[data-dg-smodal]').forEach(m=>m.remove());scrollTo({top:0,behavior:'smooth'})},true);return}
     /* seller shop: the PLP template, its title and breadcrumb set to the seller (re-applied after any PLP re-render) */
     const fix=()=>{const h=document.querySelector('.plp-title h1');if(h&&h.textContent!==NAME){h.textContent=NAME;h.style.textTransform=''}
       const bc=document.querySelector('.bc');if(bc&&!bc.dataset.seller){bc.dataset.seller=1;bc.innerHTML='<a href="#" data-back>Back to product</a><span class="sep">/</span><span class="cur">'+NAME.replace(/[&<>]/g,'')+'</span>'}};

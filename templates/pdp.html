@@ -85,13 +85,13 @@ let SELLER=null;
 /* EMP / marketplace product (15 Dec 2026, projects/emp-more-from-seller): S.seller = a DS SELLERS key ('amass') or {name,owner,addr,vat,co} — picking a size shows that seller, not the site.
    S.sz = a size index to open with a size already picked. "More from this seller" (Dan Gwynne: start with a simple link, more prominence if the interact rate is high):
    S.moreSeller 'grid' (default: on the seller line in the delivery box) · 'title' (a "Sold by" line under the title, seller known before a size) · 'both' · 'off'.
-   S.morePos 'below' (default) | 'side' (seller line) · S.moreModal false = no "Shop all from" button in the seller modal. Clicks fire dg:seller-more {seller, from}. */
+   S.morePos 'below' (default) | 'side' (seller line) · S.moreModal false = no "Shop more" button in the seller modal · S.modalRail = the seller's products as a carousel in the modal · 'rail' in S.moreSeller = a More From This Seller carousel under the Google agent prompts · S.bundle false = no bundling. Clicks fire dg:seller-more {seller, from}. */
 /* S.moreSeller is a list (15 Dec, Jake's Figma 1496:11238): any of grid,title,info — 'info' = the centred Text only button under the accordion set.
    Old values still work: 'both' = grid,title · 'off' = none. S.sellerAuth = the Seller Authenticated row in the delivery box (Figma 1496:11318). */
-const AT=()=>String(S.moreSeller??'grid').replace('both','grid,title').split(',').filter(x=>['grid','title','info'].includes(x));
+const AT=()=>String(S.moreSeller??'grid').replace('both','grid,title').split(',').filter(x=>['grid','title','info','rail'].includes(x));
 const MORE=()=>AT().join(',')||'off';
 const sellerObj=()=>!S.seller?null:typeof S.seller==='string'?((window.DG_delivery||{}).SELLERS||{})[S.seller]:S.seller;
-const DG_OPTS=()=>({sellerAuth:!!S.sellerAuth,more:AT().includes('grid'),morePos:S.morePos||'below',moreModal:S.moreModal!==false&&AT().length>0,layout:'tabs',tab:'home',retIn:S.dgRet||'box',sellerIn:S.dgSeller||'box',ccLabel:S.dgCC||'Collection',scen:'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:SELLER,journey:!!S.journey});   /* S.journey: dates + returns from DS journey.js (the same as the bag and checkout) */
+const DG_OPTS=()=>({sellerAuth:!!S.sellerAuth,sellerRail:S.modalRail?x=>R({id:'seller-mdl',size:'sm',fixed:true,arrows:false,title:'More From This Seller',items:DG_feed(S.brand,20,8,1)}):null,more:AT().includes('grid'),morePos:S.morePos||'below',moreModal:S.moreModal!==false&&(AT().length>0||!!S.modalRail),layout:'tabs',tab:'home',retIn:S.dgRet||'box',sellerIn:S.dgSeller||'box',ccLabel:S.dgCC||'Collection',scen:'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:SELLER,journey:!!S.journey});   /* S.journey: dates + returns from DS journey.js (the same as the bag and checkout) */
 /* Subscribe & Save: the product at 5% off, size = the first size until one is picked; centred modal from 600px, bottom sheet on phones */
 const SNS=P=>({brand:P.brand,name:P.name,price:P.price,img:P.imgs[0],size:(document.querySelector('.sz.on')||{}).textContent||P.sizes[0],colour:P.colour,pct:5});
 const DPLUS=['debenhams','boohoo','boohooman','plt','karenmillen','warehouse'];   /* every fascia but The Brand Room runs Deliver+ (bag-summary.js BAG_LIVE) */
@@ -125,7 +125,7 @@ function accSet(P){const rows=[['At a Glance',P.glance?`<ul class="glance glance
   /* Returns + Seller Information rows come from delivery.js (S.dgRet / S.dgSeller: 'box' default since 9 Nov = in the delivery grid · 'acc' = out of it, in here) */
   return `<div class="acc-set" data-slot="info">${rows.map(([h,b,o,k])=>k&&window.DG_delivery?DG_delivery.acc(DG_OPTS(),k):`<div class="acc${o?' open':''}"><button class="acc-h">${h}<img src="${LIB}icons-down.svg" alt="" onerror="this.remove()"></button><div class="acc-b">${b}</div></div>`).join('')}</div>`}
 /* Bundling · Complete Your Purchase With (DS bundle.js, 2 Nov 2026, from live Debenhams): this product + three bought with it, under Subscribe & Save */
-function bundle(P){if(!window.DG_bundle)return '';
+function bundle(P){if(!window.DG_bundle||S.bundle===false)return '';
   const WEAR=/dress|boot|shoe|heel|court|sandal|trainer|top|jumper|cardigan|coat|jacket|blazer|trouser|jean|skirt|knit|hoodie|shirt|suit|bag|scarf|belt/i;   /* things with a size or colour choice, not home goods */
   const more=window.DG_feed?DG_feed(S.brand,0,40,1).filter(x=>WEAR.test(x.name)&&x.name!==P.name).slice(3,6).map(x=>({img:x.img,brand:x.brand,name:x.name,price:x.price,was:x.was,sizes:P.sizes})):[];
   return `<div data-slot="bundle">${DG_bundle.html({items:[{img:P.imgs[0],brand:P.brand,name:P.name,price:P.price,was:P.was,colour:P.colour,sizes:P.sizes,current:true}].concat(more)})}</div>`}
@@ -142,7 +142,7 @@ function page(){const P=(window.DG_PDP_PRODUCTS||{})[S.brand]||DG_PDP_PRODUCTS.d
   const buy=`<div class="buy" data-slot="buy">
       ${d?'':chips}
       <div class="pdp-head"><div class="titles"><span class="brand">${esc(P.brand)}</span><h1 class="name">${esc(P.name)}</h1></div><button class="wish" aria-label="Add to wishlist"><img src="${wishIcon(S.brand)}" alt=""></button></div>
-      ${(()=>{const x=sellerObj();return x&&AT().includes('title')?`<div class="pdp-seller" data-slot="seller"><span>Sold by <b>${esc(x.name)}</b></span>${DG_delivery.moreSeller(x)}</div>`:''})()}
+      ${(()=>{const x=sellerObj();return x&&AT().includes('title')?`<div class="pdp-seller" data-slot="seller"><span>Sold by <b>${esc(x.name)}</b></span><a href="#" class="pdp-seller-s" data-dg-sellermore>More from this seller</a></div>`:''})()}
       ${V('ratings',1).replace(/ style="[^"]*"/,'')}
       ${price(P)}
       <div class="opt-label">Colour: <b>${esc(P.colour)}</b></div>
@@ -150,6 +150,7 @@ function page(){const P=(window.DG_PDP_PRODUCTS||{})[S.brand]||DG_PDP_PRODUCTS.d
       <div class="sizes"><div class="sizes-head"><span>Size: <b>${S.sz!=null&&P.sizes[S.sz]?esc(P.sizes[S.sz]):'Select a size'}</b></span><span class="guide">Size guide</span></div><div class="set">${P.sizes.map((z,i)=>`<button class="sz${S.sz===i?' on':''}">${esc(z)}</button>`).join('')}</div></div>
       <div class="pdp-ctas" data-slot="ctas"><button class="bd pri">Add to bag</button><button class="pay pay--paypal"><img src="assets/ds/icons/payments/paypal-wordmark.svg" alt="PayPal"><span class="pp-co">Checkout</span></button><button class="pay pay--apple"><img src="assets/ds/icons/payments/applepay-onblack.svg" alt="Apple Pay"></button></div>
       ${window.DG_aiPromptsHTML?DG_aiPromptsHTML(S.brand,{sku:P.sku||''}):''}
+      ${AT().includes('rail')&&sellerObj()&&window.DG_pcarHTML&&window.DG_feed?`<div data-slot="seller-rail">${R({id:'seller',size:'sm',per:3,bleed:false,title:'More From This Seller',items:DG_feed(S.brand,20,8,1)})}</div>`:''}
       ${window.DG_memberBoxHTML&&!S.memberOff?DG_memberBoxHTML(S.brand):''}
       ${dplus}
       ${window.DG_delivery?DG_delivery.grid(DG_OPTS()):''}

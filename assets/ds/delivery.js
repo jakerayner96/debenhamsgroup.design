@@ -106,10 +106,12 @@
     if(!x)return `<div class="${cls} is-empty" data-dg-seller>${ic}<span>Select a size to see seller info</span></div>`;
     const t=`Sold and sent by ${x.site?esc(x.name):`<button type="button" class="lnk" data-dg-sellerinfo>${esc(x.name)}</button>`}`;
     /* More from this seller (15 Dec 2026, Dan Gwynne: EMP products, start with a simple link): marketplace sellers only, never the site.
-       o.more !== false → the link · o.morePos 'below' (default: its own line under the seller name; always in the accordion row) | 'side' (right of the line, wraps under on a long name) */
+       o.more !== false → the link · o.morePos 'below' (default: the returns row's layout, the link as the small subline; own line in the accordion row) | 'side' (right of the line, wraps under on a long name) */
     if(x.site||o.more===false)return `<div class="${cls}" data-dg-seller>${ic}<span>${t}</span></div>`;
     const lk=moreSeller(x);
-    return acc||o.morePos!=='side'?`<div class="${cls}" data-dg-seller>${ic}<span class="dgrid-seller-t"><span>${t}</span>${lk}</span></div>`
+    /* 'below' in the box (Jake 15 Dec): the returns row's layout: seller line = .t, the link = the smaller .s subline, styled like "returns policy" */
+    if(!acc&&o.morePos!=='side')return `<div class="${cls} dgrid-seller--sub" data-dg-seller>${ic}<div><div class="t">${t}</div><div class="s"><a href="#" data-dg-sellermore>More from this seller</a></div></div></div>`;
+    return acc?`<div class="${cls}" data-dg-seller>${ic}<span class="dgrid-seller-t"><span>${t}</span>${lk}</span></div>`
       :`<div class="${cls} dgrid-seller--more" data-dg-seller>${ic}<span>${t}</span>${lk}</div>`}
   /* Seller Authenticated row (15 Dec 2026, Jake's Core PDP 2026 idea, Figma vVJJ1bgaTGCbGd68bsNiVT 1496:11318): o.sellerAuth + a marketplace seller →
      authenticity icon + "Seller Authenticated by <fascia>" + Learn more (→ DG_delivery.authModal). Sits straight under the seller line; never for the site itself. */
@@ -128,12 +130,13 @@
     const b=k==='seller'?seller(Object.assign({},o,{seller:o.seller===false?null:o.seller}),1)
       :o.journey&&window.DG_journey?`<p class="dgrid-retacc">${DG_journey.returns({site:1})}</p>`:`<p class="dgrid-retacc">Eligible for return within ${esc(o.retDays||21)} days. Exclusions apply. Please see our <a href="#">returns policy</a>.</p>`;
     return `<div class="acc${o.accOpen&&o.accOpen[k]?' open':''}" data-dg-acc="${k}"><button class="acc-h">${h}<img src="${IC}icons-down.svg" alt="" onerror="this.remove()"></button><div class="acc-b">${b}</div></div>`}
+  /* o.sellerRail (15 Dec, Jake): html or fn(seller) → the seller's products as a DS Product carousel at the top of the modal; the footer button becomes Shop more */
   function sellerModal(o){const x=sellerOf(o)||{},lay=o.desk?'mdl--sm':'mdl--up';
     const sec=(h,b)=>b?`<div><dt>${h}</dt><dd>${b}</dd></div>`:'';
     return `<div class="dopts-layer${lay==='mdl--up'?' dopts-layer--up':''}" data-dg-smodal><div class="mdl-scrim" data-dg-close></div>
       <div class="mdl ${lay} dseller" role="dialog" aria-modal="true" aria-label="${esc(x.name)}"><div class="modal-hd"><span class="mt">${esc(x.name)}</span><button class="modal-x" data-dg-close aria-label="Close"></button></div>
-      <div class="mdl-bd"><dl>${sec('Owned by:',esc(x.owner))}${sec('Registered address:',(x.addr||[]).map(esc).join('<br>'))}${sec('VAT registration number:',esc(x.vat))}${sec('Registered company number:',esc(x.co))}</dl>
-      <div class="dseller-ret">${retCopy(o)}</div></div>${o.more!==false&&o.moreModal!==false&&!x.site?`<div class="mdl-ft"><button type="button" class="bd sec" data-dg-sellermore>Shop all from ${esc(x.name)}</button></div>`:''}</div></div>`}
+      <div class="mdl-bd">${o.sellerRail&&!x.site?`<div class="dseller-rail">${typeof o.sellerRail==='function'?o.sellerRail(x):o.sellerRail}</div>`:''}<dl>${sec('Owned by:',esc(x.owner))}${sec('Registered address:',(x.addr||[]).map(esc).join('<br>'))}${sec('VAT registration number:',esc(x.vat))}${sec('Registered company number:',esc(x.co))}</dl>
+      <div class="dseller-ret">${retCopy(o)}</div></div>${(o.more!==false||o.sellerRail)&&o.moreModal!==false&&!x.site?`<div class="mdl-ft"><button type="button" class="bd ${o.sellerRail?'pri':'sec'}" data-dg-sellermore>${o.sellerRail?'Shop more':'Shop all from '+esc(x.name)}</button></div>`:''}</div></div>`}
   function openSeller(doc,o){doc.querySelectorAll('[data-dg-smodal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',sellerModal(o));
     const m=doc.querySelector('[data-dg-smodal]');m.querySelectorAll('[data-dg-close]').forEach(x=>x.onclick=()=>m.remove());wireMore(m,o,()=>m.remove())}
   function wireMore(r,o,done){r.querySelectorAll('[data-dg-sellermore]').forEach(b=>b.onclick=e=>{e.preventDefault();const doc=r.ownerDocument||r,x=sellerOf(o);
