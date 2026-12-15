@@ -190,6 +190,12 @@ addEventListener('message',e=>{const d=e.data||{};if(!d.protoCfg||e.source!==fra
 
 const AMASS={owner:'AMASS ECOMMERCE LOGISTICS (UK) LTD',addr:['124-128 City Road','London','London','EC1V 2NX'],vat:'UK GB470288383',co:'15717182'};
 let setCfg=()=>{};
+/* each idea scrolls the page to the thing it changes (Jake 15 Dec). Waits for the PDP to re-render (or reload from the seller shop), then centres it */
+const SPOT={figma:'.pdp-more',grid:'.dgrid-more',side:'.dgrid-more',title:'.pdp-seller',modal:'[data-dg-sellerinfo]',all:'.pdp-seller'};
+let goT=0;function goTo(id){clearTimeout(goT);const sel=SPOT[id],t0=Date.now();
+  const tick=()=>{let el=null;try{const d=frame.contentDocument;el=d&&d.querySelector('.pdp-under,.under,.acc-set')&&d.querySelector(sel)}catch(e){}
+    if(el){setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},250);return}
+    if(Date.now()-t0<6000)goT=setTimeout(tick,150)};goT=setTimeout(tick,300)}
 /* One numbered list of ideas (Jake 15 Dec: simple toggle through the ideas). Each idea = a set of PDP template options. */
 const IDEAS=[
   ['figma','Your Figma: link under the product info','Centred "More From This Seller" under the accordions, plus the Seller Authenticated row in the delivery box',{moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true}],
@@ -204,7 +210,7 @@ function renderPanel(host,S,update){const c=S.cfg,cur=(IDEAS.find(i=>i[0]===c.id
   <p class="intro">EMP (marketplace) product on the PDP. Tap through the ideas. Tap the link on the page to see where it lands.</p>
   <div class="card"><h3>Ideas</h3>${IDEAS.map(([v,b,d],n)=>`<button class="opt${cur===v?' on':''}" data-idea="${v}"><span class="r"></span><span class="t"><b>${n+1}. ${b}</b><span>${d}</span></span></button>`).join('')}</div>
   ${c.page==='seller'?`<div class="card"><button class="opt" id="back"><span class="t"><b>Back to the PDP</b><span>You're on the seller shop the link opens</span></span></button></div>`:''}`;
-  host.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const i=IDEAS.find(x=>x[0]===b.dataset.idea);setCfg(Object.assign({idea:i[0],page:'pdp',sz:0},i[3]))});
+  host.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const i=IDEAS.find(x=>x[0]===b.dataset.idea);setCfg(Object.assign({idea:i[0],page:'pdp',sz:0},i[3]));goTo(i[0])});
   const bk=host.querySelector('#back');if(bk)bk.onclick=()=>setCfg({page:'pdp'});
 }
 /* ==================================================================================================== */
