@@ -20,3 +20,10 @@ Live: https://jakerayner96.github.io/debenhamsgroup.design/projects/phone-captur
 
 ## Not built yet
 App inbox, email, Your Account, or in the checkout delivery step. Same component.
+
+
+## 15 Dec pm: Jake's Figma ideas
+Figma: Order Confirmation Rokt Content Spots `9r0Kz3va76UVCqXvwnqBxz`, node 21269:3890 (current field 21270:4259, new field 21270:5023, saved 21270:4638).
+- New default idea: "Complete your profile" card inside the Thank You block, above Continue shopping (`why:'profile'`), field label inside (`field:'float'`) or above (`field:'above'`), Save details full width.
+- Saved: tick + "Your profile has been updated", centred, the card goes.
+- Panel is now one list of ideas plus a Show it saved switch (Jake: "an easy simple toggle through the ideas").

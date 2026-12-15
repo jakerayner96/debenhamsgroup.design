@@ -176,7 +176,7 @@ const P={
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com'},
   files:['page.html','README.md'],
   store:'proto-phone-capture',
-  initial:()=>({step:'confirm',phoneCap:'card',customer:'nonum',phWhy:'delivery',phOffers:false,phErr:false,phVal:'',phSaved:'',phDone:false}),
+  initial:()=>({idea:'fig-new',step:'confirm',phoneCap:'card',customer:'nonum',phWhy:'profile',phField:'float',phOffers:false,phErr:false,phVal:'',phSaved:'',phDone:false}),
 };
 
 /* panel helpers */
@@ -189,23 +189,22 @@ function bind(host,S,update,extra){host.querySelectorAll('[data-k]').forEach(b=>
 addEventListener('message',e=>{const d=e.data||{};if(!d.protoCfg||e.source!==frame.contentWindow)return;Object.assign(S.cfg,d.protoCfg);save();panel();if(d.reload)frame.src=src()});
 
 let setCfg=()=>{};
+/* One list of ideas (Jake 15 Dec: "an easy simple toggle through the ideas"). Each idea = a set of DS Phone capture options. */
+const IDEAS=[
+  ['fig-new','Complete your profile, new field','Your Figma (Rokt file 21269:3890): label inside the field',{phoneCap:'card',phWhy:'profile',phField:'float'}],
+  ['fig-cur','Complete your profile, current field','Your Figma: label above the field, as the live site',{phoneCap:'card',phWhy:'profile',phField:'above'}],
+  ['delivery','Delivery updates card','"Get delivery updates by text", under the order header',{phoneCap:'card',phWhy:'delivery',phField:'float'}],
+  ['order','This and future orders card','"Add your mobile number", under the order header',{phoneCap:'card',phWhy:'order',phField:'float'}],
+  ['modal','Modal on arrival','Bottom sheet on phones, small dialog on desktop',{phoneCap:'modal',phWhy:'delivery',phField:'float'}]];
 const fresh={phErr:false,phVal:'',phSaved:'',phDone:false};
-function renderPanel(host,S,update){const c=S.cfg,st=c.phSaved?'saved':c.phErr?'err':'empty',hidden=c.customer!=='nonum';
-  setCfg=o=>{const step=c.step;Object.assign(S.cfg,o);panel();if(o.step&&o.step!==step){save();frame.src=src()}else update()};
+function renderPanel(host,S,update){const c=S.cfg,cur=(IDEAS.find(i=>i[0]===c.idea)||IDEAS[0])[0];
+  setCfg=o=>{Object.assign(S.cfg,o);panel();if(o.idea==='modal'||o.phDone===false){save();frame.src=src()}else update()};
   host.innerHTML=`<h1>${P.title}</h1>
-  <p class="intro">Dan Gwynne, 15 Dec: collect phone numbers at order confirmation for signed-in customers we don't have a number for. Two formats to compare: a card on the page, or a modal on arrival.</p>
-  <div class="card"><h3>Format</h3>${radios('phoneCap',[['card','Card on the page','Under Thank You, above the order details. Nothing in the way of the confirmation'],['modal','Modal on arrival','Bottom sheet on phones, small centred dialog on desktop. Not now closes it for good']],c)}
-    ${c.phoneCap==='modal'?`<button class="opt" id="replay"><span class="t"><b>Show the modal again</b></span></button>`:''}</div>
-  <div class="card"><h3>Customer</h3>${radios('customer',[['nonum','Signed in, no number','The only customer who sees it'],['hasnum','Signed in, has a number','Never asked again'],['guest','Guest','Out of scope: gave a number in checkout, or no account to save it to']],c)}
-    ${hidden?'<p style="margin:8px 0 0;color:var(--warn)">Not shown to this customer: the page is the normal order confirmation.</p>':''}</div>
-  <div class="card"><h3>Reason we give</h3>${radios('phWhy',[['delivery','Delivery updates','"Get delivery updates by text"'],['order','This and future orders','"Add your mobile number"']],c)}</div>
-  <div class="card"><h3>Options</h3>${sw('phOffers','SMS offers tick box (never pre-ticked)',c)}<p style="margin:8px 0 0">Marketing consent is a separate opt-in. Off = service texts only.</p></div>
-  <div class="card"><h3>State</h3>${radios('st',[['empty','Empty',''],['err','Error','Not a UK mobile number'],['saved','Saved','Confirmation message']],{st},()=>hidden)}</div>
-  <div class="card"><h3>Start from</h3>${radios('step',[['confirm','Order confirmation',''],['checkout','Checkout','Pay to arrive on the confirmation, as a customer would']],c)}</div>
-  <div class="card"><h3>Where else to ask (not built)</h3><p class="rules" style="margin:0">App inbox message, a post-purchase email, Your Account, or in checkout as part of the delivery step (the earlier checkout designs). Same DS component: <b>DG_phoneCap.card()</b> or <b>.modal()</b>.</p></div>`;
-  bind(host,S,update,{st:v=>v==='saved'?{phErr:false,phVal:'',phSaved:'07123 456789',phDone:false}:v==='err'?{phErr:true,phVal:'0161 496 0000',phSaved:'',phDone:false}:fresh});
-  host.querySelectorAll('[data-k="st"]').forEach(b=>{const o=b.onclick;b.onclick=()=>{if(b.disabled)return;const v=JSON.parse(b.dataset.v);setCfg(v==='saved'?{phErr:false,phVal:'',phSaved:'07123 456789',phDone:false}:v==='err'?{phErr:true,phVal:'0161 496 0000',phSaved:'',phDone:false}:fresh)}});
-  const r=host.querySelector('#replay');if(r)r.onclick=()=>{Object.assign(S.cfg,{phDone:false});save();frame.src=src()};
+  <p class="intro">Order confirmation, signed-in customer with no number on the account. Tap through the ideas. Type a number and save to see the next step.</p>
+  <div class="card"><h3>Ideas</h3>${IDEAS.map(([v,b,d])=>`<button class="opt${cur===v?' on':''}" data-idea="${v}"><span class="r"></span><span class="t"><b>${b}</b><span>${d}</span></span></button>`).join('')}</div>
+  <div class="card">${sw('phSavedSw','Show it saved',{phSavedSw:!!c.phSaved})}</div>`;
+  host.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const i=IDEAS.find(x=>x[0]===b.dataset.idea);setCfg(Object.assign({idea:i[0]},i[3],fresh))});
+  host.querySelector('[data-sw]').onchange=e=>setCfg(e.target.checked?{phErr:false,phVal:'',phSaved:'07123 456789'}:fresh);
 }
 /* ==================================================================================================== */
 

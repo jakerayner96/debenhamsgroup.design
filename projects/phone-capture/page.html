@@ -11,7 +11,7 @@
    with the DS phone capture (S.phoneCap card | modal, S.customer, S.phWhy, S.phOffers — all template options). Saves, closes and Pay are
    reported back to the shell ({protoCfg}) so the share URL follows. */
 (function(){
-  let S={brand:'debenhams',step:'confirm',phoneCap:'card',customer:'nonum',phWhy:'delivery',phOffers:false};
+  let S={brand:'debenhams',step:'confirm',phoneCap:'card',customer:'nonum',phWhy:'profile',phField:'float',phOffers:false};
   try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
   const file='templates/checkout.html',sp=new URLSearchParams();sp.set('brand',S.brand);sp.set('s',JSON.stringify(S));
   const layer=`<script>(function(){const tell=o=>{if(parent!==window)parent.postMessage({protoCfg:o},'*')};

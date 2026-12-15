@@ -252,8 +252,8 @@ function methodModal(t){if(!S.mOpen)return '';const m=t.m,d=desk(),lay=d?'mdl--s
 /* ================= Order confirmation (Figma 6924:3137) ================= */
 /* Phone capture (15 Dec 2026, projects/phone-capture, DS phone-capture.js): S.phoneCap 'card' (under Thank You) · 'modal' (opens on arrival) · off by default.
    Shown only to a signed-in customer with no number (S.customer 'nonum', default); 'hasnum' / 'guest' never see it. S.phOffers = optional SMS offers tick box,
-   S.phWhy 'delivery' | 'order' = the reason we give. State: S.phErr + S.phVal (error), S.phSaved (saved), S.phDone (modal closed). */
-const PH=()=>({brand:S.brand,desk:innerWidth>=600,customer:S.customer||'nonum',offers:!!S.phOffers,offersOn:!!S.offersOn,why:S.phWhy||'delivery',saved:S.phSaved||'',err:!!S.phErr,value:S.phVal||''});
+   S.phWhy 'delivery' | 'order' | 'profile' (Jake's Figma: card inside the Thank You block, above Continue shopping) = the reason we give, S.phField 'float' | 'above' = field style. State: S.phErr + S.phVal (error), S.phSaved (saved), S.phDone (modal closed). */
+const PH=()=>({brand:S.brand,desk:innerWidth>=600,customer:S.customer||'nonum',offers:!!S.phOffers,offersOn:!!S.offersOn,why:S.phWhy||'delivery',field:S.phField||'float',saved:S.phSaved||'',err:!!S.phErr,value:S.phVal||''});
 const phOn=()=>S.step==='confirm'&&window.DG_phoneCap&&DG_phoneCap.show(PH());
 function phWire(){if(!phOn()){document.querySelectorAll('[data-phcap-modal]').forEach(n=>n.remove());return}const on=o=>set(Object.assign({phErr:false,phVal:'',offersOn:false},o.err!=null&&o.err?{phErr:true,phVal:o.value,offersOn:o.offersOn}:{phSaved:o.saved}));
   /* the modal stays mounted across re-renders (only its dialog content is swapped), so it slides up once */
@@ -267,8 +267,8 @@ function confirmPage(t){const me=t.me,pid=payId(),pm=(PMS().find(x=>x.id===pid)|
   const r=(l,v,c)=>`<div class="ck-r${c?' '+c:''}"><dt>${l}</dt><dd>${v}</dd></div>`;
   const rows=[r('Subtotal',gbp(t.sub)),r(`Delivery<small>${esc(me.n)}</small>`,t.del?gbp(t.del):'FREE'),t.mem?r(esc(t.m.name),gbp(t.mem)):'',t.prot?r('Package protection',gbp(t.prot)):'',t.char?r('Charity round-up',gbp(t.char)):'',...t.disc.map(d=>r(esc(d.n),'−'+gbp(d.p),'ck-r--disc'))].join('');
   return `<main class="ck-pg"><section class="ck-conf" aria-labelledby="ck-h-ty"><div class="ck-conf-hd"><h1 class="ck-h1" id="ck-h-ty">Thank You</h1><p class="ck-p"><b>Order Number:</b> DUX010559282</p>
-    <p class="ck-p">We sent an email to <b>jake.rayner@email.com</b> with your order confirmation and receipt</p><button type="button" class="bd sec" data-ck="continue">Continue shopping</button></div>
-    ${S.phoneCap==='card'&&phOn()?DG_phoneCap.card(PH()):''}
+    <p class="ck-p">We sent an email to <b>jake.rayner@email.com</b> with your order confirmation and receipt</p>${S.phWhy==='profile'&&S.phoneCap==='card'&&phOn()?DG_phoneCap.card(PH()):''}<button type="button" class="bd sec" data-ck="continue">Continue shopping</button></div>
+    ${S.phWhy!=='profile'&&S.phoneCap==='card'&&phOn()?DG_phoneCap.card(PH()):''}
     <div class="ck-blk"><div class="ck-conf-grid"><div><h3>Delivery Address</h3>${`<address>${ADDR.slice(1,5).map(esc).join('<br>')}</address>`}</div><div><h3>Billing Address</h3><address>${ADDR.slice(1,5).map(esc).join('<br>')}</address></div><div><h3>Payment Method</h3><p>${esc(pm.id==='card'?'Credit Card':pm.l)}</p></div></div></div>
     ${J()?DG_journey.sellers(t.I,S.brand).map(g=>`<div class="ck-blk"><div class="bag-sec-hd">${ic('order')}<span class="bag-seller">${DG_journey.SOLD} <b>${esc(g.name)}</b></span></div><p class="ck-p">${esc(g.site?arrive(me.days)+', '+me.n:g.note)}</p>${g.items.map(line).join('')}<p class="ck-p">${DG_journey.returns(g)}</p></div>`).join('')
       :`<div class="ck-blk"><div class="bag-sec-hd">${ic('order')}<span class="bag-seller">Sold and sent by <b>${esc(FN[S.brand])}</b></span></div><p class="ck-p">${esc(arrive(me.days))}, ${esc(me.n)}</p>${t.I.map(line).join('')}</div>`}

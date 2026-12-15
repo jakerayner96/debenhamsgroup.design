@@ -3339,6 +3339,15 @@ button.co-tile,label.co-tile{width:100%;box-sizing:border-box;cursor:pointer;fon
 .phcap-mdl .mdl-bd{display:flex;flex-direction:column;gap:var(--gap-4,16px)}
 .phcap-mdl .phcap-fine{font-size:12px;line-height:16px;color:var(--text-secondary)}
 .phcap--saved{padding:0;border:0;background:none}
+/* why:'profile' (Jake's Figma, Order Confirmation Rokt 21269:3890): 18 heading, 16 body, gap 6 (24px) between parts, Save details full width; saved = tick + bold line, centred */
+.phcap--profile{gap:var(--gap-6,24px)}
+.phcap--profile .phcap-hd{gap:var(--gap-2,8px)}
+.phcap--profile .phcap-hd p{font-size:16px;line-height:22px}
+.phcap--profile>.bd{width:100%}
+.ck-conf-hd>.phcap{align-self:stretch}
+.phcap-done{display:flex;align-items:center;justify-content:center;gap:var(--gap-2,8px);font-size:16px;line-height:22px;color:var(--text-primary)}
+.phcap-done img{width:24px;height:24px;flex:none}.phcap-done b{font-weight:var(--w-strong)}
+.fld-stack.invalid .fld-stack-in,.fld-stack.invalid .fld-stack-in:focus-within{border-color:var(--text-error)}
 @media(min-width:600px){.phcap-row{flex-direction:row;align-items:flex-start}.phcap-row>.bd{width:200px;flex:none}}
 @media(min-width:1024px){.phcap{padding:var(--gap-6,24px)}}
 .ck-conf-grid{display:grid;grid-template-columns:1fr;gap:var(--gap-6,24px)}
