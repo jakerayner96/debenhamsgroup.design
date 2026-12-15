@@ -86,9 +86,12 @@ let SELLER=null;
    S.sz = a size index to open with a size already picked. "More from this seller" (Dan Gwynne: start with a simple link, more prominence if the interact rate is high):
    S.moreSeller 'grid' (default: on the seller line in the delivery box) · 'title' (a "Sold by" line under the title, seller known before a size) · 'both' · 'off'.
    S.morePos 'below' (default) | 'side' (seller line) · S.moreModal false = no "Shop all from" button in the seller modal. Clicks fire dg:seller-more {seller, from}. */
-const MORE=()=>S.moreSeller||'grid';
+/* S.moreSeller is a list (15 Dec, Jake's Figma 1496:11238): any of grid,title,info — 'info' = the centred Text only button under the accordion set.
+   Old values still work: 'both' = grid,title · 'off' = none. S.sellerAuth = the Seller Authenticated row in the delivery box (Figma 1496:11318). */
+const AT=()=>String(S.moreSeller??'grid').replace('both','grid,title').split(',').filter(x=>['grid','title','info'].includes(x));
+const MORE=()=>AT().join(',')||'off';
 const sellerObj=()=>!S.seller?null:typeof S.seller==='string'?((window.DG_delivery||{}).SELLERS||{})[S.seller]:S.seller;
-const DG_OPTS=()=>({more:MORE()==='grid'||MORE()==='both',morePos:S.morePos||'below',moreModal:S.moreModal!==false&&MORE()!=='off',layout:'tabs',tab:'home',retIn:S.dgRet||'box',sellerIn:S.dgSeller||'box',ccLabel:S.dgCC||'Collection',scen:'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:SELLER,journey:!!S.journey});   /* S.journey: dates + returns from DS journey.js (the same as the bag and checkout) */
+const DG_OPTS=()=>({sellerAuth:!!S.sellerAuth,more:AT().includes('grid'),morePos:S.morePos||'below',moreModal:S.moreModal!==false&&AT().length>0,layout:'tabs',tab:'home',retIn:S.dgRet||'box',sellerIn:S.dgSeller||'box',ccLabel:S.dgCC||'Collection',scen:'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:SELLER,journey:!!S.journey});   /* S.journey: dates + returns from DS journey.js (the same as the bag and checkout) */
 /* Subscribe & Save: the product at 5% off, size = the first size until one is picked; centred modal from 600px, bottom sheet on phones */
 const SNS=P=>({brand:P.brand,name:P.name,price:P.price,img:P.imgs[0],size:(document.querySelector('.sz.on')||{}).textContent||P.sizes[0],colour:P.colour,pct:5});
 const DPLUS=['debenhams','boohoo','boohooman','plt','karenmillen','warehouse'];   /* every fascia but The Brand Room runs Deliver+ (bag-summary.js BAG_LIVE) */
@@ -134,11 +137,12 @@ function page(){const P=(window.DG_PDP_PRODUCTS||{})[S.brand]||DG_PDP_PRODUCTS.d
      Virtual Stylist (hanger), centred: between the gallery and the title on mobile, under the gallery on desktop (Jake 22 Oct 2026, from live KM).
      Shop Similar is a Google feature not launched yet: it stays in the DS (catalogue AI tag chip) but is off the default PDP. */
   const chips=`<div class="pdp-chips pdp-chips--center" data-slot="ai-chips"><button class="ai-pill ai-pill--soft ai-pill--tag"><i class="ic ic--hanger" aria-hidden="true"></i>Virtual Stylist</button></div>`;
-  const under=`<div class="under" data-slot="below">${accSet(P)}</div>`;
+  const sx=sellerObj(),more=sx&&AT().includes('info')?`<div class="pdp-more" data-slot="seller-more"><button type="button" class="bd txt" data-dg-sellermore>More From This Seller</button></div>`:'';
+  const under=`<div class="under" data-slot="below">${accSet(P)}${more}</div>`;
   const buy=`<div class="buy" data-slot="buy">
       ${d?'':chips}
       <div class="pdp-head"><div class="titles"><span class="brand">${esc(P.brand)}</span><h1 class="name">${esc(P.name)}</h1></div><button class="wish" aria-label="Add to wishlist"><img src="${wishIcon(S.brand)}" alt=""></button></div>
-      ${(()=>{const x=sellerObj();return x&&(MORE()==='title'||MORE()==='both')?`<div class="pdp-seller" data-slot="seller"><span>Sold by <b>${esc(x.name)}</b></span>${DG_delivery.moreSeller(x)}</div>`:''})()}
+      ${(()=>{const x=sellerObj();return x&&AT().includes('title')?`<div class="pdp-seller" data-slot="seller"><span>Sold by <b>${esc(x.name)}</b></span>${DG_delivery.moreSeller(x)}</div>`:''})()}
       ${V('ratings',1).replace(/ style="[^"]*"/,'')}
       ${price(P)}
       <div class="opt-label">Colour: <b>${esc(P.colour)}</b></div>
@@ -176,7 +180,7 @@ function wire(){
   document.querySelectorAll('.sz').forEach(z=>z.onclick=()=>{document.querySelectorAll('.sz').forEach(x=>x.classList.toggle('on',x===z));const l=document.querySelector('.sizes-head b');if(l)l.textContent=z.textContent;
     if(!SELLER){SELLER=S.seller||'site';if(window.DG_delivery)DG_delivery.setSeller(document,DG_OPTS())}});
   /* the "Sold by" line under the title has its own More from this seller link: the same event as the delivery box one */
-  document.querySelectorAll('[data-slot=seller] [data-dg-sellermore]').forEach(b=>b.onclick=e=>{e.preventDefault();document.dispatchEvent(new CustomEvent('dg:seller-more',{cancelable:true,detail:{seller:sellerObj(),from:'title'}}))});
+  document.querySelectorAll('[data-slot=seller] [data-dg-sellermore],[data-slot=seller-more] [data-dg-sellermore]').forEach(b=>b.onclick=e=>{e.preventDefault();document.dispatchEvent(new CustomEvent('dg:seller-more',{cancelable:true,detail:{seller:sellerObj(),from:b.closest('[data-slot=seller]')?'title':'info'}}))});
   document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});
   /* Create the Look: any tap on the rail (not its arrows) opens the DS Create the Look picker, the tapped piece pre-ticked; capture, so it wins over page-level card links */
   if(!wire.look){wire.look=1;document.addEventListener('click',e=>{const lk=e.target.closest('[data-pl="look"]');if(!lk||e.target.closest('.pcar-arr')||!window.DG_lookPicker)return;e.preventDefault();e.stopPropagation();

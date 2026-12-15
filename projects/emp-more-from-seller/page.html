@@ -12,7 +12,7 @@
      seller → projects/plp-alignment/plp.html (mode=new), titled with the seller: where "More from this seller" lands
    The link fires dg:seller-more in the template; this layer tells the shell ({protoCfg:{page:'seller'},reload:true}) or, opened on its own, goes there itself. */
 (function(){
-  let S={brand:'debenhams',page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'grid',morePos:'below',moreModal:true};
+  let S={brand:'debenhams',page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true};
   try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
   const pg=S.page==='seller'?'seller':'pdp',file=pg==='seller'?'projects/plp-alignment/plp.html':'templates/pdp.html';
   const sp=new URLSearchParams();sp.set('brand',S.brand);sp.set('s',JSON.stringify(S));if(pg==='seller'){sp.set('mode','new');sp.set('cat','none')}

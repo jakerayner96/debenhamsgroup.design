@@ -21,7 +21,7 @@
    and a "Shop all from <seller>" button in the seller modal (o.moreModal false drops it); o.more false = neither. Clicks fire "dg:seller-more" {seller, from}.
    o: {layout, scen:'std'|'cc'|'market'|'market2'|'bulky'|'noaddr' (+ sizeFirst), premier, prog, pr, prBadge:'fastest'|'home', badges, tab, modal, ni:'split'|'mixed',
        sort:'price'|'speed', cut:'midnight'|'12am', more2:'hide'|'show', ret, retDays, pc, known, sheet:'alert'|'up', desk, today:Date, brand, seller,
-       retIn:'box'|'acc', sellerIn:'box'|'acc', ccLabel, more, morePos:'below'|'side', moreModal}
+       retIn:'box'|'acc', sellerIn:'box'|'acc', ccLabel, more, morePos:'below'|'side', moreModal, sellerAuth}
    Rows (9 Nov, Jake: the winning option, formats 1, 2 and 4 removed): "Get It By" · Tomorrow / 4th Nov (+ badge) / method · cut-off.
    Size first (12 Nov): o.sizeFirst — until a size is picked the box is only the grey box icon + "Select a size to see seller and delivery info" (+ returns).
    Modal rows (12 Nov, Jake): method name / "Get it by 17th Nov" · cut-off | price — the method leads in the modal.
@@ -111,6 +111,16 @@
     const lk=moreSeller(x);
     return acc||o.morePos!=='side'?`<div class="${cls}" data-dg-seller>${ic}<span class="dgrid-seller-t"><span>${t}</span>${lk}</span></div>`
       :`<div class="${cls} dgrid-seller--more" data-dg-seller>${ic}<span>${t}</span>${lk}</div>`}
+  /* Seller Authenticated row (15 Dec 2026, Jake's Core PDP 2026 idea, Figma vVJJ1bgaTGCbGd68bsNiVT 1496:11318): o.sellerAuth + a marketplace seller →
+     authenticity icon + "Seller Authenticated by <fascia>" + Learn more (→ DG_delivery.authModal). Sits straight under the seller line; never for the site itself. */
+  function auth(o){const x=sellerOf(o);if(!o.sellerAuth||!x||x.site)return '';
+    return `<div class="dgrid-seller dgrid-auth" data-dg-auth><img src="${IC}authenticity.svg" alt=""><span class="dgrid-seller-t"><span>Seller Authenticated by ${esc(SITE[o.brand]||SITE.debenhams)}</span><button type="button" class="lnk" data-dg-authinfo>Learn more</button></span></div>`}
+  function authModal(o){const n=esc(SITE[o.brand]||SITE.debenhams),lay=o.desk?'mdl--sm':'mdl--up';
+    return `<div class="dopts-layer${lay==='mdl--up'?' dopts-layer--up':''}" data-dg-amodal><div class="mdl-scrim" data-dg-close></div>
+      <div class="mdl ${lay} dseller" role="dialog" aria-modal="true" aria-label="Authenticated sellers"><div class="modal-hd"><span class="mt">Authenticated sellers</span><button class="modal-x" data-dg-close aria-label="Close"></button></div>
+      <div class="mdl-bd"><p class="dauth-p">Every seller on ${n} Marketplace is checked by us before they can sell here. We confirm who they are, their registered business details and their returns policy.</p><p class="dauth-p">You pay ${n}, and your order is covered by the same checkout, payment protection and customer service as everything else you buy from us.</p></div></div></div>`}
+  function openAuth(doc,o){doc.querySelectorAll('[data-dg-amodal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',authModal(o));
+    const m=doc.querySelector('[data-dg-amodal]');m.querySelectorAll('[data-dg-close]').forEach(x=>x.onclick=()=>m.remove())}
   /* the link itself: DS text link CTA; a click fires the cancelable "dg:seller-more" event ({seller}) on the document — the page routes it to the seller's shop */
   const moreSeller=x=>`<a class="lnk-cta dgrid-more" href="#" data-dg-sellermore>More from this seller</a>`;
   /* returns / seller pushed out of the box: one .acc row each, for the PDP accordion set */
@@ -166,9 +176,9 @@
   function wait(o){return `<section class="dgrid dgrid--wait" data-dg data-dg-wait aria-label="Delivery methods"><div class="dgrid-seller is-empty"><img src="${IC}icons-order.svg" alt=""><span>${WAIT}</span></div>${o.retIn!=='acc'?ret(o):''}</section>`}
   /* no delivery to the default address (12 Nov, Jake, from live): title, the line in the bulky-note style (.dgrid-note, not the yellow banner), no methods, no See more */
   const NOADDR='We may not offer delivery to your default delivery address';
-  function noAddr(o){return `<section class="dgrid" data-dg aria-label="Delivery methods"><div class="dgrid-hd"><h2>${TITLE}</h2></div><p class="dgrid-note">${NOADDR}</p>${o.retIn!=='acc'?ret(o):''}${o.sellerIn!=='acc'?seller(o):''}</section>`}
+  function noAddr(o){return `<section class="dgrid" data-dg aria-label="Delivery methods"><div class="dgrid-hd"><h2>${TITLE}</h2></div><p class="dgrid-note">${NOADDR}</p>${o.retIn!=='acc'?ret(o):''}${o.sellerIn!=='acc'?seller(o)+auth(o):''}</section>`}
   function grid(o){if(o.journey&&window.DG_journey)HOME.forEach(m=>{const j=DG_journey.METH.find(x=>x.id===m.id);if(j)m.d=j.days});if(o.sizeFirst&&!o.seller)return wait(o);if(o.scen==='noaddr')return noAddr(o);o=Object.assign({layout:'tabs'},o);const x=o.layout==='tabs'?tabs(o):{hd:'',body:o.layout==='line'?line(o):list(o)};   /* tabs sit top right, on the title line */
-    return `<section class="dgrid${o.layout==='line'?' dgrid--line':''}" data-dg aria-label="Delivery methods">${o.layout==='line'?'':`<div class="dgrid-hd"><h2>${TITLE}</h2>${x.hd}</div>`}${x.body}${o.retIn!=='acc'?ret(o):''}${o.sellerIn!=='acc'?seller(o):''}</section>`}
+    return `<section class="dgrid${o.layout==='line'?' dgrid--line':''}" data-dg aria-label="Delivery methods">${o.layout==='line'?'':`<div class="dgrid-hd"><h2>${TITLE}</h2>${x.hd}</div>`}${x.body}${o.retIn!=='acc'?ret(o):''}${o.sellerIn!=='acc'?seller(o)+auth(o):''}</section>`}
 
   /* ---- modal ---- */
   function sortL(o,l){const s=l.slice();s.sort(o.sort==='speed'?(a,b)=>(a.nom?99:a.d)-(b.nom?99:b.d)||a.p-b.p:(a,b)=>a.p-b.p||(a.nom?99:a.d)-(b.nom?99:b.d));return s}
@@ -199,7 +209,7 @@
     q('[data-dg-more]').forEach(b=>b.onclick=e=>{e.preventDefault();open&&open(b.dataset.dgMore)});
     q('[data-dg-seg]').forEach(b=>b.onclick=()=>{const k=b.dataset.dgSeg;q('[data-dg-seg]').forEach(x=>x.classList.toggle('on',x===b));q('[data-dg-mpanel]').forEach(p=>p.hidden=p.dataset.dgMpanel!==k)});
     q('[data-dg-acc]>.acc-h').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
-    const doc=r.ownerDocument||r;q('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));wireMore(r,o);
+    const doc=r.ownerDocument||r;q('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));q('[data-dg-authinfo]').forEach(b=>b.onclick=()=>openAuth(doc,o));wireMore(r,o);
   }
   /* page drop-in: grid already in the page → See more opens the modal over doc.body; X or the scrim closes it */
   function mount(doc,o){const open=tab=>{doc.querySelectorAll('[data-dg-modal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',modal(o,tab));
@@ -207,6 +217,6 @@
     wire(doc,o,open);return open}
   const bulky=()=>`<p class="dgrid-bulky"><img src="${IC}icons-info.svg" alt="">${BULKY_COPY}</p>`;
   /* only the seller line is re-drawn and re-wired — See more / tabs keep their handlers */
-  function setSeller(doc,o){doc.querySelectorAll('[data-dg-seller]').forEach(n=>{n.outerHTML=seller(o,n.classList.contains('dgrid-seller--acc'))});doc.querySelectorAll('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));doc.querySelectorAll('[data-dg-seller]').forEach(n=>wireMore(n,o))}
-  root.DG_delivery={grid,modal,wire,mount,bulky,acc,methods,rows:rowsList,seller,sellerModal,setSeller,moreSeller,SITE,SELLERS,HOME,COLLECT,CC_LIVE};
+  function setSeller(doc,o){doc.querySelectorAll('[data-dg-auth]').forEach(n=>n.remove());doc.querySelectorAll('[data-dg-seller]').forEach(n=>{const a=n.classList.contains('dgrid-seller--acc');n.outerHTML=seller(o,a)+(a?'':auth(o))});doc.querySelectorAll('[data-dg-authinfo]').forEach(b=>b.onclick=()=>openAuth(doc,o));doc.querySelectorAll('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));doc.querySelectorAll('[data-dg-seller]').forEach(n=>wireMore(n,o))}
+  root.DG_delivery={grid,modal,wire,mount,bulky,acc,methods,rows:rowsList,seller,sellerModal,setSeller,moreSeller,auth,authModal,SITE,SELLERS,HOME,COLLECT,CC_LIVE};
 })(typeof window!=='undefined'?window:globalThis);

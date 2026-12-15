@@ -4,9 +4,13 @@ Brief (Dan Gwynne, Slack, 15 Dec 2026): add a link on the PDP for EMP products f
 
 Live: https://jakerayner96.github.io/debenhamsgroup.design/projects/emp-more-from-seller/
 
+## Jake's Figma ideas (15 Dec)
+Core PDP 2026 vVJJ1bgaTGCbGd68bsNiVT, PDP 1496:11238: the seller box with "Seller Authenticated by Debenhams" + Learn more (1496:11318) and a centred "More From This Seller" text button under the accordions (1496:11371). Both are now the prototype defaults; the Authenticated sellers explainer copy is a placeholder to confirm.
+
 ## What it shows
 - PDP template (`templates/pdp.html`) with a marketplace seller (AMASS ECOMMERCE) and a size picked.
-- Link placement (panel): seller line in the delivery box (default) · under the title · both · off.
+- Link placement (panel, combine any): under the product info (default, Figma) · seller line in the delivery box · under the title.
+- Seller Authenticated row in the delivery box (default on, Figma).
 - Seller line layout: its own line (default) · beside the seller.
 - Seller details modal: "Shop all from <seller>" button.
 - Seller shop: where the link lands, the PLP template titled with the seller.

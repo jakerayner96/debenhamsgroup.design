@@ -562,6 +562,8 @@ const DG_CATALOGUE = [
      {name:'Seller · the site (not a link)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'boohoo',seller:'site'})},
      {name:'Seller · marketplace (link → seller modal) + More from this seller (EMP, 15 Dec)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:'amass'})},
      {name:'Seller · More from this seller beside the seller (o.morePos side)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:'amass',morePos:'side'},446)},
+     {name:'Seller · Seller Authenticated row + Learn more (o.sellerAuth, Figma Core PDP 2026 1496:11318)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:'amass',sellerAuth:true})},
+     {name:'PDP · More From This Seller under the product info (.pdp-more + .bd.txt, Figma 1496:11371)', col:'pdp', html:'<div style="width:358px" class="pdp-more"><button type="button" class="bd txt">More From This Seller</button></div>'},
      {name:'PDP · Sold by line under the title (templates/pdp.html S.moreSeller title)', col:'pdp', html:'<div style="width:358px"><div class="pdp-seller"><span>Sold by <b>AMASS ECOMMERCE</b></span>'+D.moreSeller({name:'AMASS ECOMMERCE'})+'</div></div>'},
      {name:'Seller modal', col:'modal', html:D.sellerModal(o({desk:true,seller:'amass'})).replace(/^[\s\S]*?<div class="mdl /,'<div style="width:512px;max-width:100%" class="mdl ').replace(/<\/div>\s*$/,'')}];})(),
   dev:{title:'—', status:'ours', note:'New 16 Oct 2026 (PDP delivery grid prototype). Live PDP renders the methods from Dynamo; this is the agreed front end.'} },

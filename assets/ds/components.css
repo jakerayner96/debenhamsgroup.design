@@ -1897,6 +1897,11 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 /* PDP seller line under the title (EMP, option): "Sold by <seller>" 14/20 + the same link, wraps under on narrow screens */
 .pdp-seller{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--gap-3,12px);row-gap:var(--gap-1,4px);font-size:14px;line-height:20px;color:var(--text-primary)}
 .pdp-seller b{font-weight:var(--w-strong)}
+/* Seller Authenticated row (Figma 1496:11318): the seller line's layout, authenticity icon (lib/authenticity.svg) · Learn more = underlined link → .dseller modal (.dauth-p 16/22) */
+.dauth-p{margin:0;font-size:16px;line-height:22px;color:var(--text-primary)}
+.dseller .mdl-bd:has(.dauth-p){display:flex;flex-direction:column;gap:var(--gap-4,16px)}
+/* PDP More From This Seller under the product info (Figma 1496:11371): the DS Text only button (.bd.txt), centred under the accordion set */
+.pdp-more{display:flex;justify-content:center}
 .dgrid-retacc{margin:0}.dgrid-retacc a{color:inherit}
 /* Seller modal (.dseller on the DS .mdl): seller name title · label 16 semibold / value 16 regular, gap 4 (16px) between · returns copy */
 .dseller dl{margin:0;display:flex;flex-direction:column;gap:var(--gap-4,16px)}

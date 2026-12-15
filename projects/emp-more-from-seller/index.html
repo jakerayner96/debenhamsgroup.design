@@ -176,7 +176,7 @@ const P={
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com'},
   files:['page.html','README.md'],
   store:'proto-emp-more-from-seller',
-  initial:()=>({page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'grid',morePos:'below',moreModal:true}),
+  initial:()=>({page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'info',sellerAuth:true,morePos:'below',moreModal:true}),
 };
 
 /* panel helpers */
@@ -190,24 +190,27 @@ addEventListener('message',e=>{const d=e.data||{};if(!d.protoCfg||e.source!==fra
 
 const AMASS={owner:'AMASS ECOMMERCE LOGISTICS (UK) LTD',addr:['124-128 City Road','London','London','EC1V 2NX'],vat:'UK GB470288383',co:'15717182'};
 let setCfg=()=>{};
-function renderPanel(host,S,update){const c=S.cfg,m=c.moreSeller,noLine=m==='title'||m==='off';
+function renderPanel(host,S,update){const c=S.cfg,at=String(c.moreSeller??'').replace('both','grid,title').split(',').filter(x=>['grid','title','info'].includes(x)),noLine=!at.includes('grid');
+  const tog=(k,label,sub)=>`<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.07)"><label class="sw"><input type="checkbox" data-at="${k}"${at.includes(k)?' checked':''}><i></i>${label}</label>${sub?`<p style="margin:4px 0 0 38px">${sub}</p>`:''}</div>`;
   setCfg=o=>{const pg=c.page;Object.assign(S.cfg,o);panel();if(o.page&&o.page!==pg){save();frame.src=src()}else update()};
   host.innerHTML=`<h1>${P.title}</h1>
   <p class="intro">EMP (marketplace) products on the PDP get a link to the rest of that seller's range. Dan Gwynne, 15 Dec: start with a simple link, then make it more prominent if the interact rate is high. Tap the link on the page to see where it lands.</p>
   <div class="card"><h3>Page</h3>${radios('page',[['pdp','PDP','An EMP product, sold and sent by a marketplace seller'],['seller','Seller shop','Where the link lands: the PLP filtered to this seller']],c)}</div>
-  <div class="card"><h3>Where the link sits</h3>${radios('moreSeller',[
-      ['grid','Seller line, delivery box','Recommended to start. "Sold and sent by" already names the seller here. Shows once a size is picked'],
-      ['title','Under the title','"Sold by" line above the ratings. Seen without scrolling, before a size is picked'],
-      ['both','Both','Use if the first test shows a high interact rate'],
-      ['off','Off','Today: the seller name only opens the seller details']],c)}</div>
+  <div class="card"><h3>Where the link sits <small>combine any</small></h3>
+    ${tog('info','Under the product info','Your Figma (Core PDP 2026, 1496:11371): centred Text only button "More From This Seller" under the accordions')}
+    ${tog('grid','Seller line, delivery box','"Sold and sent by" already names the seller. Shows once a size is picked')}
+    ${tog('title','Under the title','"Sold by" line above the ratings, seen without scrolling')}
+    ${at.length?'':'<p style="margin:8px 0 0;color:var(--warn)">No link: today, the seller name only opens the seller details.</p>'}</div>
+  <div class="card"><h3>Seller trust</h3>${sw('sellerAuth','Seller Authenticated row in the delivery box',c)}<p style="margin:8px 0 0">Your Figma (1496:11318): shield icon, "Seller Authenticated by Debenhams", Learn more opens an explainer. Copy in the explainer is a placeholder to confirm.</p></div>
   <div class="card"><h3>Seller line layout</h3>${radios('morePos',[['below','Its own line','Under the seller name. Reads as one unit at 390'],['side','Beside the seller','Right of the line on desktop, wraps under on a long name']],c,()=>noLine)}
     ${noLine?'<p style="margin:8px 0 0">Only applies when the link is in the delivery box.</p>':''}</div>
   <div class="card"><h3>Seller details modal</h3>${sw('moreModal','"Shop all from" button in the modal',c)}<p style="margin:8px 0 0">Tap the seller name on the page to open it.</p></div>
   <div class="card"><h3>State</h3>${sw('szOn','Size picked',{szOn:c.sz!=null})}
-    ${c.sz==null&&(m==='grid')?'<p style="margin:8px 0 0;color:var(--warn)">No size picked: the delivery box shows "Select a size to see seller info", so the link is hidden until the customer picks one.</p>':''}
+    ${c.sz==null&&at.includes('grid')?'<p style="margin:8px 0 0;color:var(--warn)">No size picked: the delivery box shows "Select a size to see seller info", so the link is hidden until the customer picks one.</p>':''}
     <label class="f" style="margin-top:10px"><span>Seller name</span><input id="sname" value="${esc(c.sellerName)}"></label></div>
-  <div class="card"><h3>Measuring it</h3><p class="rules" style="margin:0">Every tap fires <b>dg:seller-more</b> with <b>from</b> = grid, title, modal or acc. Interact rate = taps ÷ EMP PDP views. Move to "Both", or a carousel of the seller's range, if it is high.</p></div>`;
+  <div class="card"><h3>Measuring it</h3><p class="rules" style="margin:0">Every tap fires <b>dg:seller-more</b> with <b>from</b> = info, grid, title, modal or acc. Interact rate = taps ÷ EMP PDP views. Every tap reports where it came from (grid, title, info, modal), so placements can be compared. Add a carousel of the seller's range if it is high.</p></div>`;
   bind(host,S,update);
+  host.querySelectorAll('[data-at]').forEach(i=>i.onchange=()=>{const k=i.dataset.at,n=i.checked?at.concat(k):at.filter(x=>x!==k);setCfg({moreSeller:['info','grid','title'].filter(x=>n.includes(x)).join(',')||'off'})});
   host.querySelector('[data-sw="szOn"]').onchange=e=>setCfg({sz:e.target.checked?0:null});
   const n=host.querySelector('#sname');n.onchange=()=>{const v=n.value.trim()||'AMASS ECOMMERCE';setCfg({sellerName:v,seller:v==='AMASS ECOMMERCE'?'amass':Object.assign({name:v},AMASS)})};
 }
