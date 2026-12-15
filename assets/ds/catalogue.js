@@ -560,7 +560,9 @@ const DG_CATALOGUE = [
       {name:'Modal · one list, sectioned', col:'modal', html:mdl({modal:'list'},'home')},
      {name:'Seller · placeholder (no size picked)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:null})},
      {name:'Seller · the site (not a link)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'boohoo',seller:'site'})},
-     {name:'Seller · marketplace (link → seller modal)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:'amass'})},
+     {name:'Seller · marketplace (link → seller modal) + More from this seller (EMP, 15 Dec)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:'amass'})},
+     {name:'Seller · More from this seller beside the seller (o.morePos side)', col:'pdp', html:box({layout:'list',retIn:'box',sellerIn:'box',brand:'debenhams',seller:'amass',morePos:'side'},446)},
+     {name:'PDP · Sold by line under the title (templates/pdp.html S.moreSeller title)', col:'pdp', html:'<div style="width:358px"><div class="pdp-seller"><span>Sold by <b>AMASS ECOMMERCE</b></span>'+D.moreSeller({name:'AMASS ECOMMERCE'})+'</div></div>'},
      {name:'Seller modal', col:'modal', html:D.sellerModal(o({desk:true,seller:'amass'})).replace(/^[\s\S]*?<div class="mdl /,'<div style="width:512px;max-width:100%" class="mdl ').replace(/<\/div>\s*$/,'')}];})(),
   dev:{title:'—', status:'ours', note:'New 16 Oct 2026 (PDP delivery grid prototype). Live PDP renders the methods from Dynamo; this is the agreed front end.'} },
 { slug:'pdp-sticky', name:'PDP sticky Add to bag', group:'PDP modules', tier:'molecule', css:'.pdp-sticky (+ .is-on) · .bd.pri · drop-in assets/ds/pdp-sticky.js DG_pdpSticky.mount(root)', figma:'aIHmkCaTy9c5EWOxAGw0So · PDP / Sticky Add to bag (12 Nov 2026)',
@@ -1090,6 +1092,21 @@ const DG_CATALOGUE = [
   variants:[{name:'Select a size · PLT', html:'<div data-brand="plt" style="width:390px"><div class="mdl mdl--up mdl--compact"><div class="modal-hd"><div class="mt"><span>Select a size</span></div><button class="modal-x" aria-label="Close"></button></div><div class="mdl-bd"><div class="sel-list"><button><span>6</span></button><button><span>8</span><span class="meta">Notify Me</span></button><button class="on"><span>10</span></button><button><span>12</span></button><button><span>14</span></button></div></div></div></div>'},
     {name:'Collection menu · Debenhams', html:'<div data-brand="debenhams" style="width:390px"><div class="mdl mdl--up mdl--compact"><div class="modal-hd"><div class="mt"><span>Sam Birthday</span></div><button class="modal-x" aria-label="Close"></button></div><div class="mdl-bd"><div class="sel-list"><button>Rename</button><button>Share</button><button>Delete</button></div></div></div></div>'}],
   dev:{title:'—', status:'ours', note:'New (Wishlist 2026, 11 Nov 2026).'} },
+
+{ slug:'phone-capture', name:'Phone capture', group:'Overlays & bag', tier:'organism', css:'.phcap · .phcap-hd · .phcap-row · .phcap-fm · .phcap-fine · .phcap--saved · modal .phcap-mdl on the DS .mdl (+ assets/ds/phone-capture.js)', figma:'Not in Figma yet (prototype projects/phone-capture, 15 Dec 2026)',
+  summary:'Asks a signed-in customer we have no number for to add a mobile number. Built from DS parts: text field (tel), optional SMS offers tick box, Save number, saved message. A card on the order confirmation, or the same content in the DS modal.',
+  use:['Order confirmation (templates/checkout.html S.phoneCap card | modal): DG_phoneCap.card(o) under Thank You, or DG_phoneCap.modal(o) on arrival; DG_phoneCap.wire(root,o).','Only when DG_phoneCap.show(o) is true: signed in, no number on the account (o.customer nonum).','Give one reason (o.why delivery | order): delivery updates is the strongest.'],
+  avoid:['Showing it to a guest or a customer who already has a number.','Pre-ticking the SMS offers box, or making marketing consent a condition of saving the number.','Blocking the confirmation: the modal always has Not now and the X.'],
+  anatomy:['Card: 1px --border-subtle, radius default, padding gap 4 (16px) (gap 6 (24px) from 1024), gap 4 (16px) between parts','Title 18 strong, body 14 black','DS .fld type tel, autocomplete tel + Save number .bd pri: stacked on phones, side by side from 600px (button 200)','Optional .chk-row SMS offers, never pre-ticked','Caption 12 grey (T&Cs only)','Error: .fld.invalid + .fld-err “Enter a UK mobile number, like 07123 456789”','Saved: DS .msg--success'],
+  variants:(()=>{const D=root.DG_phoneCap||(typeof require!=='undefined'?(require('./phone-capture.js'),globalThis.DG_phoneCap):null);if(!D)return [];
+    const w=(h,x)=>'<div style="width:'+(x||358)+'px">'+h+'</div>',m=o=>D.modal(Object.assign({brand:'debenhams',desk:true},o)).replace(/^[\s\S]*?<div class="mdl /,'<div style="width:512px;max-width:100%" class="mdl ').replace(/<\/div>\s*$/,'');
+    return [{name:'Card · order confirmation', html:w(D.card({brand:'debenhams'}))},
+      {name:'Card · with SMS offers tick box', html:w(D.card({brand:'debenhams',offers:true}),640)},
+      {name:'Card · error', html:w(D.card({brand:'debenhams',err:true,value:'0161 496 0000'}))},
+      {name:'Card · saved', html:w(D.card({brand:'debenhams',saved:'07123456789'}))},
+      {name:'Card · reason: this and future orders', html:w(D.card({brand:'debenhams',why:'order'}))},
+      {name:'Modal', col:'modal', html:m({offers:true})}];})(),
+  dev:{title:'—', status:'ours', note:'New 15 Dec 2026 (projects/phone-capture). Not in dev yet: needs the account phone field + an SMS consent flag.'} },
 
 { slug:'notify-me', name:'Notify Me', group:'Overlays & bag', tier:'organism', css:'.ntf-prod · .ntf-tx (price = DS .pc-price: .now + .was, .sale when marked down) · .ntf-q · .bd .ico-bell · .ntf-legal (in the DS Modal) · DG_wishlist.html.notify / .confirm', figma:'HoBuVNEhf1qpL61XFipy0f · 1187:359355 (Notify Me · Remove From Wishlist)',
   summary:'Back-in-stock alert for an out-of-stock size: the product, one question, NOTIFY ME, and the marketing consent. Shown only when the customer hasn’t signed up to marketing emails; otherwise the alert is set straight away (template ?marketing=1). Also here: the Remove From Wishlist confirm.',

@@ -20,6 +20,7 @@
    Recommendations (DS Product carousel, banked 2 Nov 2026 from projects/product-carousel): Handpicked For You — the grid, 3 across, in the buy column under BNPL + Subscribe & Save (S.hpRows rows, default 2) ·
    under the page, full width to the page margin (fixed 248px cards, a wider screen shows more): Create The Look (image only; any tap opens the DS Create the Look picker, DG_lookPicker) ·
    We Think You'll Like (Debenhams: 2nd + 4th Sponsored, Mirakl). S.hp / S.look / S.car switch each off. Was: Create The Look · Why Not Treat Yourself? · Recently Viewed (projects/product-carousel spec).
+   EMP products (15 Dec 2026): S.seller + "More from this seller" link (S.moreSeller grid | title | both | off), see SELLER below.
    New PDP features land HERE so every next PDP gets them. Any fascia: ?brand=<slug>. Drop components in via the data-slot hooks. */
 *{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
 body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased}
@@ -81,7 +82,13 @@ const wishIcon=b=>IC+(WISH[b]||'heart-24')+'.svg';
 /* delivery grid (DS delivery.js) = option B, Delivery / Collection tabs (projects/delivery-grid, Jake 29 Oct): fastest + cheapest per tab, badges, returns line */
 /* seller line: grey placeholder until a size is picked, then sold by the fascia ('site'; a marketplace key, e.g. 'amass', makes it a link → seller modal) */
 let SELLER=null;
-const DG_OPTS=()=>({layout:'tabs',tab:'home',retIn:S.dgRet||'box',sellerIn:S.dgSeller||'box',ccLabel:S.dgCC||'Collection',scen:'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:SELLER,journey:!!S.journey});   /* S.journey: dates + returns from DS journey.js (the same as the bag and checkout) */
+/* EMP / marketplace product (15 Dec 2026, projects/emp-more-from-seller): S.seller = a DS SELLERS key ('amass') or {name,owner,addr,vat,co} — picking a size shows that seller, not the site.
+   S.sz = a size index to open with a size already picked. "More from this seller" (Dan Gwynne: start with a simple link, more prominence if the interact rate is high):
+   S.moreSeller 'grid' (default: on the seller line in the delivery box) · 'title' (a "Sold by" line under the title, seller known before a size) · 'both' · 'off'.
+   S.morePos 'below' (default) | 'side' (seller line) · S.moreModal false = no "Shop all from" button in the seller modal. Clicks fire dg:seller-more {seller, from}. */
+const MORE=()=>S.moreSeller||'grid';
+const sellerObj=()=>!S.seller?null:typeof S.seller==='string'?((window.DG_delivery||{}).SELLERS||{})[S.seller]:S.seller;
+const DG_OPTS=()=>({more:MORE()==='grid'||MORE()==='both',morePos:S.morePos||'below',moreModal:S.moreModal!==false&&MORE()!=='off',layout:'tabs',tab:'home',retIn:S.dgRet||'box',sellerIn:S.dgSeller||'box',ccLabel:S.dgCC||'Collection',scen:'std',badges:true,ni:'split',sort:'price',cut:'midnight',modal:'toggle',ret:true,retDays:21,desk:desk(),sheet:'up',brand:S.brand,seller:SELLER,journey:!!S.journey});   /* S.journey: dates + returns from DS journey.js (the same as the bag and checkout) */
 /* Subscribe & Save: the product at 5% off, size = the first size until one is picked; centred modal from 600px, bottom sheet on phones */
 const SNS=P=>({brand:P.brand,name:P.name,price:P.price,img:P.imgs[0],size:(document.querySelector('.sz.on')||{}).textContent||P.sizes[0],colour:P.colour,pct:5});
 const DPLUS=['debenhams','boohoo','boohooman','plt','karenmillen','warehouse'];   /* every fascia but The Brand Room runs Deliver+ (bag-summary.js BAG_LIVE) */
@@ -131,11 +138,12 @@ function page(){const P=(window.DG_PDP_PRODUCTS||{})[S.brand]||DG_PDP_PRODUCTS.d
   const buy=`<div class="buy" data-slot="buy">
       ${d?'':chips}
       <div class="pdp-head"><div class="titles"><span class="brand">${esc(P.brand)}</span><h1 class="name">${esc(P.name)}</h1></div><button class="wish" aria-label="Add to wishlist"><img src="${wishIcon(S.brand)}" alt=""></button></div>
+      ${(()=>{const x=sellerObj();return x&&(MORE()==='title'||MORE()==='both')?`<div class="pdp-seller" data-slot="seller"><span>Sold by <b>${esc(x.name)}</b></span>${DG_delivery.moreSeller(x)}</div>`:''})()}
       ${V('ratings',1).replace(/ style="[^"]*"/,'')}
       ${price(P)}
       <div class="opt-label">Colour: <b>${esc(P.colour)}</b></div>
       <div class="cswatches"><button class="cswatch on" aria-label="${esc(P.colour)}"><img src="${P.imgs[0]}" alt=""></button></div>
-      <div class="sizes"><div class="sizes-head"><span>Size: <b>Select a size</b></span><span class="guide">Size guide</span></div><div class="set">${P.sizes.map(z=>`<button class="sz">${esc(z)}</button>`).join('')}</div></div>
+      <div class="sizes"><div class="sizes-head"><span>Size: <b>${S.sz!=null&&P.sizes[S.sz]?esc(P.sizes[S.sz]):'Select a size'}</b></span><span class="guide">Size guide</span></div><div class="set">${P.sizes.map((z,i)=>`<button class="sz${S.sz===i?' on':''}">${esc(z)}</button>`).join('')}</div></div>
       <div class="pdp-ctas" data-slot="ctas"><button class="bd pri">Add to bag</button><button class="pay pay--paypal"><img src="assets/ds/icons/payments/paypal-wordmark.svg" alt="PayPal"><span class="pp-co">Checkout</span></button><button class="pay pay--apple"><img src="assets/ds/icons/payments/applepay-onblack.svg" alt="Apple Pay"></button></div>
       ${window.DG_aiPromptsHTML?DG_aiPromptsHTML(S.brand,{sku:P.sku||''}):''}
       ${window.DG_memberBoxHTML&&!S.memberOff?DG_memberBoxHTML(S.brand):''}
@@ -166,14 +174,16 @@ function wire(){
   if(window.DG_subscribe){const P=(window.DG_PDP_PRODUCTS||{})[S.brand]||DG_PDP_PRODUCTS.debenhams;document.querySelectorAll('[data-sns-open]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-sns-modal]').forEach(x=>x.remove());document.body.insertAdjacentHTML('beforeend',DG_subscribe.modal(SNS(P),{desk:innerWidth>=600}));DG_subscribe.wire(document.querySelector('[data-sns-modal]'))})}
   document.querySelectorAll('.acc-h').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
   document.querySelectorAll('.sz').forEach(z=>z.onclick=()=>{document.querySelectorAll('.sz').forEach(x=>x.classList.toggle('on',x===z));const l=document.querySelector('.sizes-head b');if(l)l.textContent=z.textContent;
-    if(!SELLER){SELLER='site';if(window.DG_delivery)DG_delivery.setSeller(document,DG_OPTS())}});
+    if(!SELLER){SELLER=S.seller||'site';if(window.DG_delivery)DG_delivery.setSeller(document,DG_OPTS())}});
+  /* the "Sold by" line under the title has its own More from this seller link: the same event as the delivery box one */
+  document.querySelectorAll('[data-slot=seller] [data-dg-sellermore]').forEach(b=>b.onclick=e=>{e.preventDefault();document.dispatchEvent(new CustomEvent('dg:seller-more',{cancelable:true,detail:{seller:sellerObj(),from:'title'}}))});
   document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});
   /* Create the Look: any tap on the rail (not its arrows) opens the DS Create the Look picker, the tapped piece pre-ticked; capture, so it wins over page-level card links */
   if(!wire.look){wire.look=1;document.addEventListener('click',e=>{const lk=e.target.closest('[data-pl="look"]');if(!lk||e.target.closest('.pcar-arr')||!window.DG_lookPicker)return;e.preventDefault();e.stopPropagation();
     const c=e.target.closest('.pc');DG_lookPicker({rows:DG_feedReels(S.brand),pick:c&&c.dataset.i!=null?[+c.dataset.i]:[],round:S.brand==='plt',
       onAdd:items=>document.dispatchEvent(new CustomEvent('dg:added',{detail:{items}}))})},true)}
 }
-function render(){document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);
+function render(){SELLER=S.sz!=null?(S.seller||'site'):S.seller?null:SELLER;document.documentElement.setAttribute('data-brand',S.brand);document.documentElement.classList.toggle('exporting',EXPORTING);
   document.getElementById('app').innerHTML=page();
   if(window.DG_uspMount)DG_uspMount();
   document.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));

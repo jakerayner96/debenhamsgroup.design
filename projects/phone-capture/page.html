@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Phone number capture · page</title>
+</head>
+<body>
+<script>
+/* Phone number capture (15 Dec 2026). Opens templates/checkout.html AS IT STANDS (the projects/conversion pattern) on the order confirmation step
+   with the DS phone capture (S.phoneCap card | modal, S.customer, S.phWhy, S.phOffers — all template options). Saves, closes and Pay are
+   reported back to the shell ({protoCfg}) so the share URL follows. */
+(function(){
+  let S={brand:'debenhams',step:'confirm',phoneCap:'card',customer:'nonum',phWhy:'delivery',phOffers:false};
+  try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
+  const file='templates/checkout.html',sp=new URLSearchParams();sp.set('brand',S.brand);sp.set('s',JSON.stringify(S));
+  const layer=`<script>(function(){const tell=o=>{if(parent!==window)parent.postMessage({protoCfg:o},'*')};
+    document.addEventListener('dg:phone-saved',e=>tell({phSaved:e.detail.number,phErr:false,phVal:''}));
+    document.addEventListener('dg:phone-dismissed',()=>tell({phDone:true}));
+    document.addEventListener('dg:checkout-pay',()=>tell({step:'confirm'}));
+  })()<\/script>`;
+  history.replaceState(null,'',location.pathname+'?'+new URLSearchParams({s:JSON.stringify(S)}).toString());
+  fetch(file,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.text()}).then(h=>{
+    h=h.replace('<base href="../">','<base href="../../">');
+    const pre=`<script>history.replaceState(null,'',location.pathname+'?'+${JSON.stringify(sp.toString())})<\/script>`;
+    h=h.replace(/<\/head>/i,pre+'</head>').replace(/<\/body>(?![\s\S]*<\/body>)/i,layer+'</body>');
+    document.open();document.write(h);document.close();
+  }).catch(err=>{document.body.innerHTML='<p style="font:14px system-ui;padding:24px">Could not open '+file+': '+err.message+'</p>'});
+})();
+</script>
+</body>
+</html>

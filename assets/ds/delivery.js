@@ -17,9 +17,11 @@
    CC_LIVE = what each fascia's live checkout tab says (Home Delivery / …), checked 10 Nov with an own-brand item in a guest bag. null = no collection tab on live.
    Seller line (under the returns line): o.seller null → placeholder "Select a size to see seller info" (grey) · 'site' → sold by the fascia
    itself (o.brand, plain text) · a SELLERS key / object → a marketplace seller, the name is a link that opens the seller modal.
+   More from this seller (15 Dec 2026, EMP): marketplace sellers get a "More from this seller" text link on the seller line (o.morePos 'below' | 'side')
+   and a "Shop all from <seller>" button in the seller modal (o.moreModal false drops it); o.more false = neither. Clicks fire "dg:seller-more" {seller, from}.
    o: {layout, scen:'std'|'cc'|'market'|'market2'|'bulky'|'noaddr' (+ sizeFirst), premier, prog, pr, prBadge:'fastest'|'home', badges, tab, modal, ni:'split'|'mixed',
        sort:'price'|'speed', cut:'midnight'|'12am', more2:'hide'|'show', ret, retDays, pc, known, sheet:'alert'|'up', desk, today:Date, brand, seller,
-       retIn:'box'|'acc', sellerIn:'box'|'acc', ccLabel}
+       retIn:'box'|'acc', sellerIn:'box'|'acc', ccLabel, more, morePos:'below'|'side', moreModal}
    Rows (9 Nov, Jake: the winning option, formats 1, 2 and 4 removed): "Get It By" · Tomorrow / 4th Nov (+ badge) / method · cut-off.
    Size first (12 Nov): o.sizeFirst — until a size is picked the box is only the grey box icon + "Select a size to see seller and delivery info" (+ returns).
    Modal rows (12 Nov, Jake): method name / "Get it by 17th Nov" · cut-off | price — the method leads in the modal.
@@ -102,7 +104,15 @@
   /* Sold and sent by (was "Sold & Delivered by" — one wording on the PDP, bag and checkout, 18 Nov 2026) — box icon (icons-order); grey placeholder until a size is picked. acc = the accordion-row version: text only, no icon */
   function seller(o,acc){if(o.seller===false)return '';const x=sellerOf(o),cls='dgrid-seller'+(acc?' dgrid-seller--acc':''),ic=acc?'':`<img src="${IC}icons-order.svg" alt="">`;
     if(!x)return `<div class="${cls} is-empty" data-dg-seller>${ic}<span>Select a size to see seller info</span></div>`;
-    return `<div class="${cls}" data-dg-seller>${ic}<span>Sold and sent by ${x.site?esc(x.name):`<button type="button" class="lnk" data-dg-sellerinfo>${esc(x.name)}</button>`}</span></div>`}
+    const t=`Sold and sent by ${x.site?esc(x.name):`<button type="button" class="lnk" data-dg-sellerinfo>${esc(x.name)}</button>`}`;
+    /* More from this seller (15 Dec 2026, Dan Gwynne: EMP products, start with a simple link): marketplace sellers only, never the site.
+       o.more !== false → the link · o.morePos 'below' (default: its own line under the seller name; always in the accordion row) | 'side' (right of the line, wraps under on a long name) */
+    if(x.site||o.more===false)return `<div class="${cls}" data-dg-seller>${ic}<span>${t}</span></div>`;
+    const lk=moreSeller(x);
+    return acc||o.morePos!=='side'?`<div class="${cls}" data-dg-seller>${ic}<span class="dgrid-seller-t"><span>${t}</span>${lk}</span></div>`
+      :`<div class="${cls} dgrid-seller--more" data-dg-seller>${ic}<span>${t}</span>${lk}</div>`}
+  /* the link itself: DS text link CTA; a click fires the cancelable "dg:seller-more" event ({seller}) on the document — the page routes it to the seller's shop */
+  const moreSeller=x=>`<a class="lnk-cta dgrid-more" href="#" data-dg-sellermore>More from this seller</a>`;
   /* returns / seller pushed out of the box: one .acc row each, for the PDP accordion set */
   function acc(o,k){const h=k==='seller'?'Seller Information':'Returns';
     const b=k==='seller'?seller(Object.assign({},o,{seller:o.seller===false?null:o.seller}),1)
@@ -113,9 +123,11 @@
     return `<div class="dopts-layer${lay==='mdl--up'?' dopts-layer--up':''}" data-dg-smodal><div class="mdl-scrim" data-dg-close></div>
       <div class="mdl ${lay} dseller" role="dialog" aria-modal="true" aria-label="${esc(x.name)}"><div class="modal-hd"><span class="mt">${esc(x.name)}</span><button class="modal-x" data-dg-close aria-label="Close"></button></div>
       <div class="mdl-bd"><dl>${sec('Owned by:',esc(x.owner))}${sec('Registered address:',(x.addr||[]).map(esc).join('<br>'))}${sec('VAT registration number:',esc(x.vat))}${sec('Registered company number:',esc(x.co))}</dl>
-      <div class="dseller-ret">${retCopy(o)}</div></div></div></div>`}
+      <div class="dseller-ret">${retCopy(o)}</div></div>${o.more!==false&&o.moreModal!==false&&!x.site?`<div class="mdl-ft"><button type="button" class="bd sec" data-dg-sellermore>Shop all from ${esc(x.name)}</button></div>`:''}</div></div>`}
   function openSeller(doc,o){doc.querySelectorAll('[data-dg-smodal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',sellerModal(o));
-    const m=doc.querySelector('[data-dg-smodal]');m.querySelectorAll('[data-dg-close]').forEach(x=>x.onclick=()=>m.remove())}
+    const m=doc.querySelector('[data-dg-smodal]');m.querySelectorAll('[data-dg-close]').forEach(x=>x.onclick=()=>m.remove());wireMore(m,o,()=>m.remove())}
+  function wireMore(r,o,done){r.querySelectorAll('[data-dg-sellermore]').forEach(b=>b.onclick=e=>{e.preventDefault();const doc=r.ownerDocument||r,x=sellerOf(o);
+    if(done)done();doc.dispatchEvent(new CustomEvent('dg:seller-more',{cancelable:true,detail:{seller:x,from:b.closest('[data-dg-smodal]')?'modal':b.closest('.dgrid-seller--acc')?'acc':'grid'}}))})}
   const bulkyNote=o=>o.scen==='bulky'?`<p class="dgrid-note">${BULKY_COPY}</p>`:'';
 
   /* A · live + James's PR (Home Delivery Top Up): "Arrives Tomorrow [Fastest]" / method name | price, fastest first, cheapest last */
@@ -187,7 +199,7 @@
     q('[data-dg-more]').forEach(b=>b.onclick=e=>{e.preventDefault();open&&open(b.dataset.dgMore)});
     q('[data-dg-seg]').forEach(b=>b.onclick=()=>{const k=b.dataset.dgSeg;q('[data-dg-seg]').forEach(x=>x.classList.toggle('on',x===b));q('[data-dg-mpanel]').forEach(p=>p.hidden=p.dataset.dgMpanel!==k)});
     q('[data-dg-acc]>.acc-h').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
-    const doc=r.ownerDocument||r;q('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));
+    const doc=r.ownerDocument||r;q('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));wireMore(r,o);
   }
   /* page drop-in: grid already in the page → See more opens the modal over doc.body; X or the scrim closes it */
   function mount(doc,o){const open=tab=>{doc.querySelectorAll('[data-dg-modal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',modal(o,tab));
@@ -195,6 +207,6 @@
     wire(doc,o,open);return open}
   const bulky=()=>`<p class="dgrid-bulky"><img src="${IC}icons-info.svg" alt="">${BULKY_COPY}</p>`;
   /* only the seller line is re-drawn and re-wired — See more / tabs keep their handlers */
-  function setSeller(doc,o){doc.querySelectorAll('[data-dg-seller]').forEach(n=>{n.outerHTML=seller(o,n.classList.contains('dgrid-seller--acc'))});doc.querySelectorAll('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o))}
-  root.DG_delivery={grid,modal,wire,mount,bulky,acc,methods,rows:rowsList,seller,sellerModal,setSeller,SITE,SELLERS,HOME,COLLECT,CC_LIVE};
+  function setSeller(doc,o){doc.querySelectorAll('[data-dg-seller]').forEach(n=>{n.outerHTML=seller(o,n.classList.contains('dgrid-seller--acc'))});doc.querySelectorAll('[data-dg-sellerinfo]').forEach(b=>b.onclick=()=>openSeller(doc,o));doc.querySelectorAll('[data-dg-seller]').forEach(n=>wireMore(n,o))}
+  root.DG_delivery={grid,modal,wire,mount,bulky,acc,methods,rows:rowsList,seller,sellerModal,setSeller,moreSeller,SITE,SELLERS,HOME,COLLECT,CC_LIVE};
 })(typeof window!=='undefined'?window:globalThis);

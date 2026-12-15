@@ -1888,6 +1888,15 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 .dgrid-seller.is-empty{color:var(--text-secondary)}.dgrid-seller.is-empty img{opacity:.4}
 /* in the accordion set (box = delivery only): the accordion body's own type, no icon */
 .dgrid-seller--acc{display:block;font-size:inherit;line-height:inherit}
+/* More from this seller (15 Dec 2026, EMP): the DS text link CTA on a marketplace seller line — right of the line (.dgrid-seller--more), or under the name (.dgrid-seller-t) */
+.dgrid-seller--more{flex-wrap:wrap;row-gap:var(--gap-1,4px)}
+.dgrid-seller--more>span{flex:0 1 auto;min-width:0}
+.dgrid-seller--more .dgrid-more{margin-left:auto;flex:none}
+.dgrid-seller-t{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gap-1,4px)}
+.dgrid-more{font-size:14px;line-height:20px;text-decoration:underline;text-underline-offset:2px}
+/* PDP seller line under the title (EMP, option): "Sold by <seller>" 14/20 + the same link, wraps under on narrow screens */
+.pdp-seller{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--gap-3,12px);row-gap:var(--gap-1,4px);font-size:14px;line-height:20px;color:var(--text-primary)}
+.pdp-seller b{font-weight:var(--w-strong)}
 .dgrid-retacc{margin:0}.dgrid-retacc a{color:inherit}
 /* Seller modal (.dseller on the DS .mdl): seller name title · label 16 semibold / value 16 regular, gap 4 (16px) between · returns copy */
 .dseller dl{margin:0;display:flex;flex-direction:column;gap:var(--gap-4,16px)}
@@ -3309,6 +3318,24 @@ button.co-tile,label.co-tile{width:100%;box-sizing:border-box;cursor:pointer;fon
 .ck-conf{background:var(--surface-raised);padding:var(--gap-8,32px) var(--gap-4,16px);display:flex;flex-direction:column;gap:var(--gap-6,24px)}
 .ck-conf-hd{display:flex;flex-direction:column;align-items:center;gap:var(--gap-4,16px);text-align:center}
 .ck-conf-hd .ck-p{font-size:16px;line-height:22px}
+/* Phone capture (.phcap, 15 Dec 2026, projects/phone-capture · drop-in assets/ds/phone-capture.js): ask a signed-in customer with no number on the account for a mobile number.
+   Card: 1px subtle keyline, radius default, padding gap 4 (16px) / gap 6 (24px) from 1024, gap 4 (16px) between parts · title 18 strong · body 14 black ·
+   DS .fld (type tel) + Save number (.bd pri) stacked on phones, side by side from 600px (button 200) · optional SMS offers tick box (DS .chk-row, never pre-ticked) ·
+   caption 12 grey (T&Cs only) · saved = DS .msg--success. Modal: the DS .mdl (bottom sheet / mdl--sm), same parts, footer Save number + Not now. */
+.phcap{display:flex;flex-direction:column;gap:var(--gap-4,16px);padding:var(--gap-4,16px);border:1px solid var(--border-subtle);border-radius:var(--radius-default);background:var(--surface-raised);text-align:left}
+.phcap-hd{display:flex;flex-direction:column;gap:var(--gap-1,4px)}
+.phcap-hd h2{margin:0;font-size:18px;line-height:24px;font-weight:var(--w-strong)}
+.phcap-hd p,.phcap-p{margin:0;font-size:14px;line-height:20px;color:var(--text-primary)}
+.phcap-row{display:flex;flex-direction:column;gap:var(--gap-4,16px)}
+.phcap-row>.bd{width:100%}
+.phcap-fm{display:flex;flex-direction:column;gap:var(--gap-4,16px);flex:1;min-width:0}
+.phcap-fm .chk-row{align-items:flex-start;line-height:20px}
+.phcap-fine{margin:0;font-size:12px;line-height:16px;color:var(--text-secondary)}.phcap-fine a{color:inherit}
+.phcap-mdl .mdl-bd{display:flex;flex-direction:column;gap:var(--gap-4,16px)}
+.phcap-mdl .phcap-fine{font-size:12px;line-height:16px;color:var(--text-secondary)}
+.phcap--saved{padding:0;border:0;background:none}
+@media(min-width:600px){.phcap-row{flex-direction:row;align-items:flex-start}.phcap-row>.bd{width:200px;flex:none}}
+@media(min-width:1024px){.phcap{padding:var(--gap-6,24px)}}
 .ck-conf-grid{display:grid;grid-template-columns:1fr;gap:var(--gap-6,24px)}
 .ck-conf-grid h3{margin:0 0 var(--gap-2,8px);font-size:16px;line-height:20px;font-weight:var(--w-strong)}
 .ck-conf-grid address,.ck-conf-grid p{margin:0;font-style:normal;font-size:14px;line-height:20px}

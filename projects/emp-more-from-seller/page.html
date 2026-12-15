@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>More from this seller · page</title>
+</head>
+<body>
+<script>
+/* More from this seller (EMP, 15 Dec 2026). Opens a DS page template AS IT STANDS (the projects/conversion pattern):
+     pdp    → templates/pdp.html with an EMP seller (S.seller), a size picked (S.sz) and the link placement (S.moreSeller / morePos / moreModal — all template options)
+     seller → projects/plp-alignment/plp.html (mode=new), titled with the seller: where "More from this seller" lands
+   The link fires dg:seller-more in the template; this layer tells the shell ({protoCfg:{page:'seller'},reload:true}) or, opened on its own, goes there itself. */
+(function(){
+  let S={brand:'debenhams',page:'pdp',seller:'amass',sellerName:'AMASS ECOMMERCE',sz:0,moreSeller:'grid',morePos:'below',moreModal:true};
+  try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
+  const pg=S.page==='seller'?'seller':'pdp',file=pg==='seller'?'projects/plp-alignment/plp.html':'templates/pdp.html';
+  const sp=new URLSearchParams();sp.set('brand',S.brand);sp.set('s',JSON.stringify(S));if(pg==='seller'){sp.set('mode','new');sp.set('cat','none')}
+  const self=location.pathname+'?'+new URLSearchParams({s:JSON.stringify(S)}).toString();
+  const layer=`<script>(function(){const NAME=${JSON.stringify(S.sellerName||'AMASS ECOMMERCE')},PG=${JSON.stringify(pg)},inFrame=parent!==window;
+    const go=o=>{if(inFrame)parent.postMessage({protoCfg:o,reload:true},'*');else{const s=Object.assign(${JSON.stringify(S)},o);location.href=${JSON.stringify(location.pathname)}+'?s='+encodeURIComponent(JSON.stringify(s))}};
+    if(PG==='pdp'){document.addEventListener('dg:seller-more',e=>{e.preventDefault();go({page:'seller'})});return}
+    /* seller shop: the PLP template, its title and breadcrumb set to the seller (re-applied after any PLP re-render) */
+    const fix=()=>{const h=document.querySelector('.plp-title h1');if(h&&h.textContent!==NAME){h.textContent=NAME;h.style.textTransform=''}
+      const bc=document.querySelector('.bc');if(bc&&!bc.dataset.seller){bc.dataset.seller=1;bc.innerHTML='<a href="#" data-back>Back to product</a><span class="sep">/</span><span class="cur">'+NAME.replace(/[&<>]/g,'')+'</span>'}};
+    document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){e.preventDefault();go({page:'pdp'})}},true);
+    addEventListener('load',()=>{fix();new MutationObserver(fix).observe(document.body,{subtree:true,childList:true,characterData:true})});
+  })()<\/script>`;
+  history.replaceState(null,'',self);
+  fetch(file,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.text()}).then(h=>{
+    h=pg==='seller'?h.replace(/<head>/i,'<head><base href="'+new URL('../plp-alignment/',location.href).href+'">'):h.replace('<base href="../">','<base href="../../">');
+    const pre=`<script>history.replaceState(null,'',location.pathname+'?'+${JSON.stringify(sp.toString())})<\/script>`;
+    h=h.replace(/<\/head>/i,pre+'</head>').replace(/<\/body>(?![\s\S]*<\/body>)/i,layer+'</body>');
+    document.open();document.write(h);document.close();
+  }).catch(err=>{document.body.innerHTML='<p style="font:14px system-ui;padding:24px">Could not open '+file+': '+err.message+'</p>'});
+})();
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@
    components 13557:9667 · order confirmation 6924:3137). Slots into the Master prototype after the Bag. No USP banners, no main nav: the checkout header (header.js 'checkout').
    Every visible piece is a DS component (components.css "Checkout 2026" block + .co-tile, .dmeth, .mpill, .acc-set, .promo, .fld, .chk-row, .rad-row, .pay, .bd.pay,
    .pay-opts, .bag-item, .bs-sum, .msg, .mdl, .pdp-sticky). Nothing is restyled here.
-   ?s={"co":"live"|"new"} (default new) · {"step":"confirm"} order confirmation · {"member":true} active membership (pill) · any fascia ?brand=<slug>.
+   ?s={"co":"live"|"new"} (default new) · {"step":"confirm"} order confirmation (+ {"phoneCap":"card"|"modal"} phone capture, DS phone-capture.js) · {"member":true} active membership (pill) · any fascia ?brand=<slug>.
      live = the Figma board as it stands (the baseline).
      new  = the decluttered conversion version: Your Bag + Order Total → Express Checkout (PayPal · Apple Pay · Klarna) → Delivery as one-line rows
             (Arrives by … · method · Change → the delivery-method modal, membership the only opt-in row there, never pre-selected) → Payment (Card open,
@@ -34,6 +34,7 @@ body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-
 <script src="templates/feed.js"></script>
 <script src="assets/ds/export-masks.js"></script>
 <script src="assets/ds/journey.js"></script>
+<script src="assets/ds/phone-capture.js"></script>
 <script>
 /* in: ?brand=<slug> or ?s={brand,co,step,member,…}; {protoSet} / {protoPing}. out: {protoReady}, {protoPong,h}.
    events (cancelable, for the Master journey layer): dg:checkout-pay (Pay / express pay → else the confirmation step in place) · dg:continue-shopping · dg:edit-bag */
@@ -119,7 +120,7 @@ const radio=(name,val,on,label,id)=>`<label class="rad-row"><input class="ck-in"
 const acc=(k,title,body,sub)=>{const o=!!(S.open||{})[k];return `<div class="acc${o?' open':''}"><button type="button" class="acc-h" data-ck="acc" data-k="${k}" aria-expanded="${o}" aria-controls="ck-acc-${k}">${sub?`<span class="ck-acc-t">${title}<small>${sub}</small></span>`:title}<img src="${LIB}down.svg" alt="" aria-hidden="true"></button><div class="acc-b" id="ck-acc-${k}"><div class="ck-acc-body">${body}</div></div></div>`};
 const priceHTML=x=>x.was?`<span class="sale">${esc(x.price)}</span><s>${esc(x.was)}</s>`:`<b>${esc(x.price)}</b>`;
 /* order line = the DS bag line item (.bag-item), summary size (.bag-item--sum): 2:3 thumb */
-const line=x=>`<div class="bag-item bag-item--sum"><img src="${esc(x.img)}" alt="" loading="${EXPORTING?'eager':'lazy'}"><div class="info"><div class="b">${esc(x.brand)}</div><div class="n">${esc(x.name)}</div><div class="v">Size ${esc(x.size)} · ${esc(x.colour)}</div><div class="q"><span>Qty ${x.qty}</span><span>${priceHTML(x)}</span></div></div></div>`;
+const line=x=>`<div class="bag-item bag-item--sum"><img src="${esc(x.img)}" alt="" loading="${EXPORTING?'eager':'lazy'}"><div class="info"><div class="b">${esc(x.brand)}</div><div class="n">${esc(x.name)}</div><div class="v">Size ${esc(x.size)}, ${esc(x.colour)}</div><div class="q"><span>Qty ${x.qty}</span><span>${priceHTML(x)}</span></div></div></div>`;
 const legal=()=>`<div class="ck-legal">${chk('mkt',S.mkt!==false,`We will share our latest offers, promotions and collections via email and SMS from ${esc(FN[S.brand])} and our family of brands unless you untick this box.`,{lg:1})}
   <p class="ck-fine">We will use your information in accordance with our <a href="#">privacy notice</a>. By continuing I confirm that I am over the age of 18.</p></div>`;
 const payBtn=t=>`<button type="button" class="bd pay" data-ck="paynow">Pay ${gbp(t.tot)}</button>`;
@@ -182,7 +183,7 @@ function c26Bag(t){const o=!!S.bagOpen;
   return `<section class="c26-bag" aria-label="Your Bag"><button type="button" class="c26-bag-h" data-ck="bag" aria-expanded="${o}" aria-controls="c26-bag-b"><span><b>Your Bag (${t.n})</b><span>Order Total: <b>${gbp(t.tot)}</b></span></span><img src="${LIB}down.svg" alt="" aria-hidden="true"${o?' style="transform:rotate(180deg)"':''}></button>
     ${o?`<div class="c26-items" id="c26-bag-b">${c26Items(t)}</div>`:''}${c26Express()}</section>`}
 function c26Items(t){if(J())return DG_journey.sellers(t.I,S.brand).map(g=>`<div class="bag-sec-hd">${ic('order')}<span class="bag-seller">${DG_journey.SOLD} <b>${esc(g.name)}</b></span></div>${g.items.map(c26Item).join('')}`).join('');return `<div class="bag-sec-hd">${ic('order')}<span class="bag-seller">Sold and sent by <b>${esc(FN[S.brand])}</b></span></div>${t.I.map(x=>c26Item(x)).join('')}`}
-const c26Item=x=>`<div class="c26-item"><img src="${esc(x.img)}" alt="" loading="${EXPORTING?'eager':'lazy'}"><div><p><b>${esc(x.brand)}</b> - ${esc(x.name)}</p><p>${esc(x.size)} / ${esc(x.colour)}${x.qty>1?` · Qty ${x.qty}`:''}</p><p class="c26-ip">${x.was?`<b class="sale">${esc(x.price)}</b><s>${esc(x.was)}</s>`:`<b>${esc(x.price)}</b>`}</p></div></div>`;
+const c26Item=x=>`<div class="c26-item"><img src="${esc(x.img)}" alt="" loading="${EXPORTING?'eager':'lazy'}"><div><p><b>${esc(x.brand)}</b> - ${esc(x.name)}</p><p>${esc(x.size)} / ${esc(x.colour)}${x.qty>1?`, Qty ${x.qty}`:''}</p><p class="c26-ip">${x.was?`<b class="sale">${esc(x.price)}</b><s>${esc(x.was)}</s>`:`<b>${esc(x.price)}</b>`}</p></div></div>`;
 /* Delivery & Address (pre-populated) + the Deliver+ checkout banner (14 Aug latest variant) — never pre-ticked */
 function c26Delivery(t){const me=t.me,L=(window.BAG_LIVE||{})[S.brand]||{},hasD=window.DG_hasDplus?DG_hasDplus(S.brand)&&!!L.dplus:!!L.dplus;
   const meth=`<div class="c26-row"><div><p>${esc(me.n)}${me.via?` with ${esc(me.via)}`:''}</p>${c26Price(t.del,J()?t.jwas:me.via||S.member?0:me.was)}</div><button type="button" class="c26-act" data-ck="mopen">Change</button></div>`;
@@ -224,7 +225,7 @@ function c26Payment(t){const pid=payId(),P=PMS().sort((a,b)=>C26_ORDER.indexOf(a
 function jPromo(){const C=S.codes||[],m=S.cmsg;
   return `<div class="promo"><label class="fld"><input id="ck-code" placeholder=" " value="" autocomplete="off"><span class="lbl">Enter promo code...</span></label><button type="button" class="bd sec" data-ck="apply">Apply</button></div>`
     +(m&&m.err?`<div class="msg msg--error" role="alert"><i></i><div class="body">${ic('alert')}<span style="flex:1">${esc(m.t)}</span></div></div>`:'')
-    +C.map(c=>`<div class="msg msg--success"><i></i><div class="body">${ic('tick-circle-outline')}<span style="flex:1"><b>${esc(c)}</b> applied · ${esc((DG_journey.CODES[c]||{}).label||'')}</span><button type="button" class="x" data-ck="rmcode" data-v="${esc(c)}" aria-label="Remove ${esc(c)}"></button></div></div>`).join('')
+    +C.map(c=>`<div class="msg msg--success"><i></i><div class="body">${ic('tick-circle-outline')}<span style="flex:1"><b>${esc(c)}</b> applied, ${esc((DG_journey.CODES[c]||{}).label||'')}</span><button type="button" class="x" data-ck="rmcode" data-v="${esc(c)}" aria-label="Remove ${esc(c)}"></button></div></div>`).join('')
     +(m&&!m.err&&m.t?`<p class="c26-p" role="status">${esc(m.t)}</p>`:'')}
 /* Order Summary — Subtotal · Delivery · opt-ins · Discounts (link, expands to the named lines) · hairline · Order Total; then consent + legal */
 function c26Summary(t){const r=(l,v,c)=>`<div class="c26-r${c?' '+c:''}"><dt>${l}</dt><dd>${v}</dd></div>`,o=!!S.discOpen;
@@ -249,14 +250,28 @@ function methodModal(t){if(!S.mOpen)return '';const m=t.m,d=desk(),lay=d?'mdl--s
     <div class="mdl-ft"><button type="button" class="bd pri" data-ck="mclose">Done</button></div></div></div>`}
 
 /* ================= Order confirmation (Figma 6924:3137) ================= */
+/* Phone capture (15 Dec 2026, projects/phone-capture, DS phone-capture.js): S.phoneCap 'card' (under Thank You) · 'modal' (opens on arrival) · off by default.
+   Shown only to a signed-in customer with no number (S.customer 'nonum', default); 'hasnum' / 'guest' never see it. S.phOffers = optional SMS offers tick box,
+   S.phWhy 'delivery' | 'order' = the reason we give. State: S.phErr + S.phVal (error), S.phSaved (saved), S.phDone (modal closed). */
+const PH=()=>({brand:S.brand,desk:innerWidth>=600,customer:S.customer||'nonum',offers:!!S.phOffers,offersOn:!!S.offersOn,why:S.phWhy||'delivery',saved:S.phSaved||'',err:!!S.phErr,value:S.phVal||''});
+const phOn=()=>S.step==='confirm'&&window.DG_phoneCap&&DG_phoneCap.show(PH());
+function phWire(){if(!phOn()){document.querySelectorAll('[data-phcap-modal]').forEach(n=>n.remove());return}const on=o=>set(Object.assign({phErr:false,phVal:'',offersOn:false},o.err!=null&&o.err?{phErr:true,phVal:o.value,offersOn:o.offersOn}:{phSaved:o.saved}));
+  /* the modal stays mounted across re-renders (only its dialog content is swapped), so it slides up once */
+  const old=document.querySelector('[data-phcap-modal]');
+  if(S.phoneCap==='modal'&&!S.phDone){const t=document.createElement('div');t.innerHTML=DG_phoneCap.modal(PH());
+    if(old)old.querySelector('.mdl').innerHTML=t.querySelector('.mdl').innerHTML;else document.body.appendChild(t.firstElementChild);
+    DG_phoneCap.wire(document.querySelector('[data-phcap-modal]'),Object.assign(PH(),{onChange:on,onClose:()=>set({phDone:true})}))}
+  else if(old)old.remove()
+  const c=document.querySelector('.ck-conf [data-phcap]');if(c)DG_phoneCap.wire(c,Object.assign(PH(),{onChange:on}))}
 function confirmPage(t){const me=t.me,pid=payId(),pm=(PMS().find(x=>x.id===pid)||{l:'Credit Card'});
   const r=(l,v,c)=>`<div class="ck-r${c?' '+c:''}"><dt>${l}</dt><dd>${v}</dd></div>`;
   const rows=[r('Subtotal',gbp(t.sub)),r(`Delivery<small>${esc(me.n)}</small>`,t.del?gbp(t.del):'FREE'),t.mem?r(esc(t.m.name),gbp(t.mem)):'',t.prot?r('Package protection',gbp(t.prot)):'',t.char?r('Charity round-up',gbp(t.char)):'',...t.disc.map(d=>r(esc(d.n),'−'+gbp(d.p),'ck-r--disc'))].join('');
   return `<main class="ck-pg"><section class="ck-conf" aria-labelledby="ck-h-ty"><div class="ck-conf-hd"><h1 class="ck-h1" id="ck-h-ty">Thank You</h1><p class="ck-p"><b>Order Number:</b> DUX010559282</p>
     <p class="ck-p">We sent an email to <b>jake.rayner@email.com</b> with your order confirmation and receipt</p><button type="button" class="bd sec" data-ck="continue">Continue shopping</button></div>
+    ${S.phoneCap==='card'&&phOn()?DG_phoneCap.card(PH()):''}
     <div class="ck-blk"><div class="ck-conf-grid"><div><h3>Delivery Address</h3>${`<address>${ADDR.slice(1,5).map(esc).join('<br>')}</address>`}</div><div><h3>Billing Address</h3><address>${ADDR.slice(1,5).map(esc).join('<br>')}</address></div><div><h3>Payment Method</h3><p>${esc(pm.id==='card'?'Credit Card':pm.l)}</p></div></div></div>
-    ${J()?DG_journey.sellers(t.I,S.brand).map(g=>`<div class="ck-blk"><div class="bag-sec-hd">${ic('order')}<span class="bag-seller">${DG_journey.SOLD} <b>${esc(g.name)}</b></span></div><p class="ck-p">${esc(g.site?arrive(me.days)+' · '+me.n:g.note)}</p>${g.items.map(line).join('')}<p class="ck-p">${DG_journey.returns(g)}</p></div>`).join('')
-      :`<div class="ck-blk"><div class="bag-sec-hd">${ic('order')}<span class="bag-seller">Sold and sent by <b>${esc(FN[S.brand])}</b></span></div><p class="ck-p">${esc(arrive(me.days))} · ${esc(me.n)}</p>${t.I.map(line).join('')}</div>`}
+    ${J()?DG_journey.sellers(t.I,S.brand).map(g=>`<div class="ck-blk"><div class="bag-sec-hd">${ic('order')}<span class="bag-seller">${DG_journey.SOLD} <b>${esc(g.name)}</b></span></div><p class="ck-p">${esc(g.site?arrive(me.days)+', '+me.n:g.note)}</p>${g.items.map(line).join('')}<p class="ck-p">${DG_journey.returns(g)}</p></div>`).join('')
+      :`<div class="ck-blk"><div class="bag-sec-hd">${ic('order')}<span class="bag-seller">Sold and sent by <b>${esc(FN[S.brand])}</b></span></div><p class="ck-p">${esc(arrive(me.days))}, ${esc(me.n)}</p>${t.I.map(line).join('')}</div>`}
     <div class="ck-blk"><dl class="ck-rows" aria-label="Order Summary">${rows}<div class="ck-tot"><dt>Order Total${t.saved?`<span class="ck-saved">You saved ${gbp(t.saved)}</span>`:''}</dt><dd>${gbp(t.tot)}</dd></div></dl></div>
   </section></main><footer data-ftr="${S.brand}"></footer>`}
 
@@ -266,6 +281,7 @@ function render(){document.documentElement.setAttribute('data-brand',S.brand);do
   const t=sums();
   document.getElementById('app').innerHTML=header()+(S.step==='confirm'?confirmPage(t):live()?livePage(t):newPage(t));
   document.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));
+  phWire();
   if(FOCUS){const el=document.getElementById(FOCUS);if(el)el.focus({preventScroll:true});FOCUS=null}
   watchPay();document.dispatchEvent(new CustomEvent('dg:render'))}
 /* sticky Pay bar (mobile): off while the Pay button in the summary is on screen */
