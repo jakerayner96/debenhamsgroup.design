@@ -27,3 +27,7 @@ Figma: Order Confirmation Rokt Content Spots `9r0Kz3va76UVCqXvwnqBxz`, node 2126
 - New default idea: "Complete your profile" card inside the Thank You block, above Continue shopping (`why:'profile'`), field label inside (`field:'float'`) or above (`field:'above'`), Save details full width.
 - Saved: tick + "Your profile has been updated", centred, the card goes.
 - Panel is now one list of ideas plus a Show it saved switch (Jake: "an easy simple toggle through the ideas").
+
+
+## 15 Dec pm: numbered ideas
+Panel = one numbered list of ideas (Jake: easy simple toggle). Opens on mobile 390 Fold unless the link sets a width.

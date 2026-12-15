@@ -22,3 +22,7 @@ Core PDP 2026 vVJJ1bgaTGCbGd68bsNiVT, PDP 1496:11238: the seller box with "Selle
 
 ## Measuring
 `dg:seller-more` → analytics event with `from`. Interact rate = taps ÷ EMP PDP views.
+
+
+## 15 Dec pm: numbered ideas
+Panel = one numbered list of ideas (Jake: easy simple toggle). Opens on mobile 390 Fold unless the link sets a width.

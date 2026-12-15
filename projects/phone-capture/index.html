@@ -201,7 +201,7 @@ function renderPanel(host,S,update){const c=S.cfg,cur=(IDEAS.find(i=>i[0]===c.id
   setCfg=o=>{Object.assign(S.cfg,o);panel();if(o.idea==='modal'||o.phDone===false){save();frame.src=src()}else update()};
   host.innerHTML=`<h1>${P.title}</h1>
   <p class="intro">Order confirmation, signed-in customer with no number on the account. Tap through the ideas. Type a number and save to see the next step.</p>
-  <div class="card"><h3>Ideas</h3>${IDEAS.map(([v,b,d])=>`<button class="opt${cur===v?' on':''}" data-idea="${v}"><span class="r"></span><span class="t"><b>${b}</b><span>${d}</span></span></button>`).join('')}</div>
+  <div class="card"><h3>Ideas</h3>${IDEAS.map(([v,b,d],n)=>`<button class="opt${cur===v?' on':''}" data-idea="${v}"><span class="r"></span><span class="t"><b>${n+1}. ${b}</b><span>${d}</span></span></button>`).join('')}</div>
   <div class="card">${sw('phSavedSw','Show it saved',{phSavedSw:!!c.phSaved})}</div>`;
   host.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const i=IDEAS.find(x=>x[0]===b.dataset.idea);setCfg(Object.assign({idea:i[0]},i[3],fresh))});
   host.querySelector('[data-sw]').onchange=e=>setCfg(e.target.checked?{phErr:false,phVal:'',phSaved:'07123 456789'}:fresh);
@@ -211,6 +211,8 @@ function renderPanel(host,S,update){const c=S.cfg,cur=(IDEAS.find(i=>i[0]===c.id
 let S={brand:new URLSearchParams(location.search).get('brand')||'',w:390,fold:false,by:{}};
 try{const s=JSON.parse(localStorage.getItem(P.store)||'null');if(s)S=Object.assign(S,s,{brand:S.brand||s.brand})}catch(e){}
 if(!P.brands.some(b=>b[0]===S.brand))S.brand=P.brands[0][0];
+/* opens on mobile Fold unless the link says otherwise (Jake 15 Dec) */
+{const q=new URLSearchParams(location.search);if(!q.has('w')&&!q.has('app')){S.w=390;S.fold=true}}
 Object.defineProperty(S,'cfg',{get(){return S.by[S.brand]||(S.by[S.brand]=P.initial(S.brand))},set(v){S.by[S.brand]=v},enumerable:false});
 /* SHARE URL (Jake 12 Nov 2026 — every prototype): the address bar always holds the whole view — fascia, device + width, fold, app, LIVE / NEW,
    the panel shown or hidden, and every setting (page, open chat, options …) as the difference from the fascia's defaults (?s=, pictures left out).
