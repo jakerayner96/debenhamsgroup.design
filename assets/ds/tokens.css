@@ -552,3 +552,4 @@
 /* App header logo optical widths (App Master Prototype BrandLogo, 9 Dec 2026): drawn at nominal height 26, capped 128 wide x 26 tall */
 [data-brand="debenhams"]{--app-logo-w:104px}[data-brand="plt"]{--app-logo-w:114px}[data-brand="boohoo"]{--app-logo-w:97px}
 [data-brand="boohooman"]{--app-logo-w:84px}[data-brand="karenmillen"]{--app-logo-w:128px}[data-brand="warehouse"]{--app-logo-w:125px}
+[data-brand="boohooman"]{--ptab-line:var(--border-subtle);--ptab-case:none;--ptab-w:var(--w-regular)} /* 15 Dec: MAN product tabs stay the Figma 1367:35397 keyline chips; every other fascia follows its CTA */
