@@ -1396,6 +1396,8 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .mdl-layer--up{align-items:flex-end}
 .mdl-layer>.mdl{z-index:3}
 .mdl-scrim.mdl-scrim--still{animation:none}   /* re-rendering an open modal: the scrim stays put, it doesn't fade in again */
+/* PLT app chrome is set in Roboto, the fascia font, everywhere: status bar, nav, number pad, toast (Jake 18 Dec, PLT app OTP) */
+[data-brand="plt"] .app-top,[data-brand="plt"] .app-kbd,[data-brand="plt"] .app-tabbar,[data-brand="plt"] .toast{font-family:var(--font-family-base)}
 /* the iOS number pad (.app-kbd) comes and goes with a slide up window: same 300ms */
 .app-kbd.kbd-anim-up{animation:mdlup .3s ease-in-out both}.app-kbd.kbd-anim-down{animation:mdldown .3s ease-in forwards}
 /* leaving (3 Nov 2026): every modal animates out the way it came — drawer slides back out right, slide up sinks, others fade — and the scrim fades with it,
@@ -2052,7 +2054,7 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
    NavBar on a level 2 menu screen): status 62, then 8, then a 44 row: back circle left (16 in), the page title centred in the FASCIA font,
    16px strong (not SF 17), one line, an optional action circle right (share, filter); an empty <i></i> keeps the title centred when there is
    none. 16 below, so the page starts 130 from the top. */
-.app-top.app-top--title{position:relative;height:auto;padding-bottom:16px;background:var(--surface-sunken,#FAFAFA);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}   /* frosted strip in the fascia's sunken colour (PLT sand #FAF5E7), as the library App / Nav Bar (18 Dec, was the page white: the white glass back button vanished into it) */
+.app-top.app-top--title{position:relative;height:auto;padding-bottom:16px;background:var(--surface-page,#FFF);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}   /* the page colour: page, nav bar and fields all one colour (Jake 18 Dec, PLT app OTP Figma: nav #FFFDF7); the back button lifts off it on --glass-lift */
 .app-top--title .nav button{box-shadow:var(--glass-lift)}
 .app-top--title .nav{height:44px;margin-top:8px;display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
 .app-top--title .nav .ttl{display:block;font-family:var(--font-family-base);font-size:16px;font-weight:var(--w-strong,600);line-height:22px;color:var(--text-primary);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
