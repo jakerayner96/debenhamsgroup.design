@@ -1544,6 +1544,20 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .app-tabbar .tabs{pointer-events:auto;height:62px;display:flex;align-items:center;gap:0;overflow:visible;padding:0 7px;border-radius:999px;box-sizing:border-box;   /* gap / overflow: the DS Tabs component shares the .tabs name and was squeezing the slots */
   background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 10px 40px rgba(0,0,0,.09)}
 .app-tabbar .tab{position:relative;flex:1 1 0;min-width:0;height:51px;display:flex;align-items:center;justify-content:center;background:none;border:0;margin:0;padding:0;cursor:pointer;color:#000}
+/* iOS number pad (.app-kbd · DG_appKeyboard) — the system keyboard for app previews, iOS 26 light: 291 tall, #D1D4DB-ish tray, white keys 8 radius,
+   the "From Messages" one-time code suggestion on top (tap to fill). Drawn for prototypes only: the app gets the real keyboard. Checkout 2026 1970:51862. */
+.app-kbd{position:absolute;left:0;right:0;bottom:0;z-index:calc(var(--z-modal,1000) + 1);height:var(--kbd-h,291px);background:#E3E4E9;border-radius:26px 26px 0 0;box-sizing:border-box;padding:0 6px 34px;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;color:#000;display:flex;flex-direction:column;transform:translateY(0);transition:transform var(--dur-slow,.3s) var(--ease-standard,ease)}
+.app-kbd.off{transform:translateY(100%)}
+.app-kbd .sug{height:45px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.app-kbd .sug::before,.app-kbd .sug::after{content:"";position:absolute;top:14px;width:1px;height:18px;background:#B8BBC2}.app-kbd .sug::before{left:30px}.app-kbd .sug::after{right:30px}
+.app-kbd .sug button{border:0;background:none;padding:4px 24px;font:inherit;text-align:center;cursor:pointer;color:#000}
+.app-kbd .sug small{display:block;font-size:12px;line-height:15px}.app-kbd .sug b{display:block;font-size:16px;line-height:20px;font-weight:400}
+.app-kbd .keys{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:7px 6px;padding-bottom:6px}
+.app-kbd .k{border:0;border-radius:8px;background:#FFF;box-shadow:0 1px 0 rgba(0,0,0,.3);font:inherit;font-size:25px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#000;cursor:pointer;padding:0}
+.app-kbd .k small{font-size:10px;letter-spacing:.14em;font-weight:600;line-height:12px}
+.app-kbd .k:active{background:#BCC0C8}
+.app-kbd .k--fn{background:none;box-shadow:none;font-size:20px}
+.app-kbd .k--fn svg{width:23px;height:17px}
 .app-tabbar .tab.on::before{content:"";position:absolute;inset:0 -4px;border-radius:999px;background:var(--glass-on)}
 .app-tabbar .tab img{position:relative;width:26px;height:26px;display:block}
 .app-tabbar .hi{display:none}
@@ -1560,8 +1574,10 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .auth-h{font-size:24px;line-height:30px;font-weight:var(--w-strong);margin:0}
 .auth-sub{font-size:14px;line-height:20px;margin:calc(var(--gap-2,8px) * -1) 0 0;color:var(--text-primary)}
 .auth-sub b{font-weight:var(--w-strong);overflow-wrap:anywhere}
-.auth-x{width:24px;height:24px;flex:none;border:0;background:none;padding:0;cursor:pointer;position:relative;color:var(--text-primary)}
-.auth-x::before,.auth-x::after{content:"";position:absolute;left:3px;top:11px;width:18px;height:1.5px;background:currentColor;transform:rotate(45deg)}.auth-x::after{transform:rotate(-45deg)}
+/* close = the DS 16px close (icons-close-16, 1pt), never a 24 cross; the tap area grows, not the glyph (fixed 18 Dec, master rule 9 Dec) */
+.auth-x{width:16px;height:30px;flex:none;border:0;background:none;padding:0;cursor:pointer;position:relative;display:grid;place-items:center}
+.auth-x::before{content:"";width:16px;height:16px;background:url("icons/lib/icons-close-16.svg") center/16px 16px no-repeat}
+.auth-x::after{content:"";position:absolute;inset:-14px}
 .auth-fields{display:flex;flex-direction:column;gap:var(--gap-3,12px)}
 .auth .bd{width:100%}
 /* password field: the show / hide eye sits in the field's right edge */
@@ -1600,6 +1616,31 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .auth-modal{position:absolute;inset:0;z-index:var(--z-modal);background:var(--surface-overlay);display:flex;align-items:flex-start;justify-content:center;padding:var(--gap-4,16px)}
 .auth-modal .auth{border-radius:var(--radius-default);box-shadow:var(--shadow-float,0 8px 30px rgba(0,0,0,.2));padding:var(--gap-6,24px)}
 @media(min-width:1024px){.auth-modal{padding-top:var(--gap-20,80px)}}
+/* ---- C-19 Sign in: one-time code (.otp) — "Confirm It's You" (Checkout 2026 WChEtDPH0LcErdYFS9SESn 1970:51862 to 1970:51894).
+   First used: PLT app OTP login after email + password (Dan Gwynne, 18 Dec 2026). In the app it sits in the DS sheet (.sheet--auto, .panel.mdl)
+   above the iOS number pad (.app-kbd), so the "From Messages" code fills it in one tap. States: empty · focus (caret) · typing · checking (spinner
+   + "Signing in...") · invalid (red boxes + message) · resending · expired (.msg--error + Send a new code).
+   Six boxes, gap 2 (8px), 66 tall, fascia radius (PLT square); digit 24 regular; one real input (autocomplete="one-time-code") lies over the row. */
+.otp{display:flex;flex-direction:column;gap:var(--gap-4,16px);font-family:var(--font-family-base);color:var(--text-primary)}
+.otp p{margin:0;font-size:16px;line-height:22px;font-weight:var(--w-regular)}
+.otp p b{display:block;font-weight:var(--w-strong);overflow-wrap:anywhere}
+.otp-field{display:flex;flex-direction:column;gap:var(--gap-2,8px);position:relative}
+.otp-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap-2,8px);position:relative}
+.otp-box{height:66px;display:grid;place-items:center;background:var(--surface-raised);border:1px solid var(--border-control,#B5B5B5);border-radius:var(--radius-lg,8px);box-sizing:border-box;font-size:24px;line-height:1;font-weight:var(--w-regular);color:var(--text-primary);position:relative}
+.otp-box.on{border-color:#000}
+.otp-box.on:empty::after{content:"";width:2px;height:28px;background:#2797FF;border-radius:1px;animation:otp-caret 1s steps(1) infinite}
+@keyframes otp-caret{50%{opacity:0}}
+.otp--invalid .otp-box{border-color:var(--text-error)}
+.otp-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;caret-color:transparent;color:transparent;background:none}
+.otp-hint{font-size:12px;line-height:16px;color:var(--text-secondary,#767676)}   /* tiny caption: the one place grey is allowed */
+.otp-err{font-size:14px;line-height:18px;color:var(--text-error)}
+.otp-status{display:flex;align-items:center;gap:var(--gap-2,8px);font-size:14px;line-height:18px;min-height:18px}
+.otp-status .spin{width:16px;height:16px}
+.otp .lnk-pair{min-height:18px}
+.otp .lnk-cta{font-size:14px;line-height:18px}
+.otp .bd{width:100%}
+/* app sheet with the keyboard up: the sheet sits on the keyboard, its bottom runs under it */
+.sheet--kbd .panel{padding-bottom:calc(var(--kbd-h,291px) + var(--gap-6,24px))}
 /* checkout entry (signed out → checkout): checkout header + guest card first, then the sign in card. Both cards use primary CTAs.
    Mobile: full-width white cards stacked on --surface-sunken, gap 4 (16px) between. ≥1024: two equal cards side by side, max 1356, gap 6 (24px), top padding gap 12 (48px). */
 .co-hd{position:relative;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gap-4,16px);background:var(--surface-raised)}

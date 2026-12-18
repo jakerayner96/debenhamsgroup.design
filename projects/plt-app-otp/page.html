@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="plt">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>PLT app OTP login · page</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/components.css">
+<style>
+/* Page scaffolding only. Every visible piece is a DS component: app chrome (app-chrome.js: .app-top, .app-tabbar, .app-kbd),
+   C-19 Sign in (.auth, .fld, .fld--pw, .lnk-row, .otp), sheet (.sheet--auto + .mdl + .modal-hd / .modal-x), button, spinner, message, toast. */
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--surface-page)}
+body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased}
+#app{position:relative;height:100vh;min-height:640px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface-raised)}
+#app>.scroll{flex:1;overflow-y:auto;min-height:0}
+.app-top--title{flex:none}
+.ghost{padding:var(--gap-4) var(--gap-4);display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap-4) var(--gap-2)}
+.ghost i{display:block;aspect-ratio:2/3;background:var(--surface-media)}.ghost i.w{grid-column:1/-1;aspect-ratio:2/1}
+#app>.app-tabbar{position:absolute;bottom:0;left:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/ds/app-chrome.js"></script>
+<script src="assets/ds/toast.js"></script>
+<script>
+/* ---- page contract with the shell (review-prototype) ----
+   in: ?s=<json state> · {protoSet:state, exporting?} · {protoPing:1}     out: {protoReady:1} · {protoPong:1,h}
+   Taps inside move through the flow locally (L); a change from the panel resets to the panel's screen. */
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const CODE='123456';   // the code "sent" to the customer: any other code shows the error
+let S={brand:'plt',screen:'signin',email:'jane.smith@example.com',expiry:15,kbd:true};
+try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
+let L={},EXPORTING=false,T=[];
+const later=(f,ms)=>T.push(setTimeout(f,ms)),stop=()=>{T.forEach(clearTimeout);T=[]};
+
+/* screen → what the sheet shows. digits = the code typed so far. */
+const PRESET={
+  signin:{},filled:{filled:1},signing:{filled:1,busy:1},
+  otp:{filled:1,sheet:1,digits:''},typing:{filled:1,sheet:1,digits:'12'},checking:{filled:1,sheet:1,digits:'123456',st:'checking'},
+  invalid:{filled:1,sheet:1,digits:'123457',st:'invalid'},resending:{filled:1,sheet:1,digits:'',st:'resending'},resent:{filled:1,sheet:1,digits:'',st:'resent'},
+  expired:{filled:1,sheet:1,digits:'',st:'expired'},done:{done:1}};
+const V=()=>Object.assign({},PRESET[S.screen]||PRESET.signin,L);
+
+function signin(v){const f=!!v.filled;
+  return `${DG_appTop('title',{title:'Sign In'})}<div class="scroll"><div class="auth">
+    <div class="auth-fields">
+      <label class="fld"><input type="email" placeholder=" " autocomplete="email" inputmode="email" value="${f?esc(S.email):''}"><span class="lbl">Email address</span></label>
+      <label class="fld fld--pw"><input type="password" placeholder=" " autocomplete="current-password" value="${f?'••••••••••':''}"><span class="lbl">Password</span><button class="eye" data-act="eye" aria-label="Show password"><img src="assets/ds/icons/lib/icons-show.svg" alt=""></button></label>
+    </div>
+    <p class="auth-sub">If you are a Royalty customer, please sign in to access your unlimited free delivery.</p>
+    <div class="lnk-row" style="justify-content:center"><button class="lnk" data-act="forgot">Forgotten password?</button></div>
+    ${v.busy?'<button class="bd spn" aria-label="Signing in"><i></i><span class="lbl">Sign in</span></button>':'<button class="bd pri" data-act="signin">Sign in</button>'}
+    <p class="auth-alt">New to PrettyLittleThing? <a class="lnk" href="#" data-act="create">Create an account</a></p>
+    <div class="lnk-row" style="justify-content:center"><img src="assets/ds/icons/lib/icons-question.svg" width="20" height="20" alt=""><button class="lnk" data-act="help">Help &amp; FAQs</button></div>
+  </div></div>`}
+
+function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='expired',busy=st==='checking'||st==='resending';
+  const on=busy||bad?-1:Math.min(d.length,5);
+  const boxes=[0,1,2,3,4,5].map(i=>`<span class="otp-box${i===on?' on':''}">${esc(d[i]||'')}</span>`).join('');
+  const status=st==='checking'?'<div class="otp-status"><i class="spin"></i>Signing in…</div>'
+    :st==='resending'?'<div class="otp-status"><i class="spin"></i>Sending a new code…</div>'
+    :'<div class="lnk-pair"><button class="lnk-cta" data-act="resend">Resend code</button></div>';
+  const line=bad?'<span class="otp-err" role="alert">The code you entered is not valid. Check it and try again.</span>'
+    :st==='resent'?`<span class="otp-hint">We’ve sent a new code. It will expire in ${esc(S.expiry)} minutes</span>`
+    :`<span class="otp-hint">This code will expire in ${esc(S.expiry)} minutes</span>`;
+  const body=exp
+    ?`<div class="msg msg--error"><i></i><div class="body"><span>Sorry, this code has expired. Send a new one to sign in.</span></div></div>
+      <p>We’ll send it to<b>${esc(S.email)}</b></p><button class="bd pri" data-act="resend">Send a new code</button>`
+    :`<p>We’ve sent a 6-digit code to<b>${esc(S.email)}</b></p><p>Enter the code to sign in to your account.</p>
+      <div class="otp-field"><div class="otp-row">${boxes}<input class="otp-in" id="otpin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="${esc(d)}"></div>${line}</div>${status}`;
+  return `<div class="sheet sheet--auto${!exp&&S.kbd?' sheet--kbd':''} open" id="sheet"><div class="scrim" data-act="close"></div>
+    <div class="panel mdl" role="dialog" aria-modal="true" aria-labelledby="otpt"><div class="modal-hd"><span class="mt" id="otpt">Confirm It’s You</span><button class="modal-x" data-act="close" aria-label="Close"></button></div>
+    <div class="otp${bad?' otp--invalid':''}">${body}</div></div></div>
+    ${!exp&&S.kbd?DG_appKeyboard({code:CODE}):''}`}
+
+function home(){return `${DG_appTop('home',{brand:'plt'})}<div class="scroll"><div class="ghost"><i class="w"></i>${'<i></i>'.repeat(6)}</div></div>${DG_appTabbar('plt','home')}`}
+
+function render(){const v=V(),app=document.getElementById('app');
+  app.innerHTML=v.done?home():signin(v)+(v.sheet?sheet(v):'');
+  if(v.done&&!EXPORTING&&window.DG_toast)DG_toast({msg:'You’re signed in',ms:4000});
+}
+function go(o){L=Object.assign(V(),o);render()}
+
+/* typing: the drawn keyboard, the Mac keyboard, or the real input (paste / autofill) */
+function type(k){const v=V();if(!v.sheet||['checking','resending','expired'].includes(v.st))return;
+  let d=v.st==='invalid'?'':(v.digits||'');
+  if(k==='del')d=d.slice(0,-1);else if(k==='fill')d=CODE;else if(/^\d$/.test(k)&&d.length<6)d+=k;else return;
+  go({digits:d,st:d.length===6?'checking':''});
+  if(d.length===6){stop();later(()=>d===CODE?go({sheet:0,done:1}):go({st:'invalid'}),1200)}}
+addEventListener('keydown',e=>{if(/^\d$/.test(e.key))type(e.key);else if(e.key==='Backspace')type('del');else return;e.preventDefault()});
+document.addEventListener('input',e=>{if(e.target.id!=='otpin')return;const d=e.target.value.replace(/\D/g,'').slice(0,6);if(d.length===6){L.digits='';type('fill')}});
+
+document.addEventListener('click',e=>{const k=e.target.closest('[data-kbd]');if(k){e.preventDefault();if(k.dataset.kbd)type(k.dataset.kbd);return}
+  const b=e.target.closest('[data-act]');if(!b){if(e.target.closest('a[href="#"],button'))e.preventDefault();return}
+  e.preventDefault();const a=b.dataset.act;stop();
+  ({eye:()=>{const i=b.parentElement.querySelector('input'),on=i.type==='password';i.type=on?'text':'password';if(on&&/•/.test(i.value))i.value='Summer2026!';b.querySelector('img').src=`assets/ds/icons/lib/icons-${on?'hide':'show'}.svg`},
+    signin:()=>{go({filled:1,busy:1});later(()=>go({busy:0,sheet:1,digits:'',st:''}),700)},
+    close:()=>go({sheet:0,digits:'',st:''}),
+    resend:()=>{go({digits:'',st:'resending'});later(()=>go({st:'resent'}),1200)},
+    forgot:()=>DG_toast({msg:'Forgotten password',ms:1800}),create:()=>DG_toast({msg:'Create an account',ms:1800}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800})}[a]||(()=>{}))()});
+
+render();
+addEventListener('message',e=>{const d=e.data||{};
+  if(d.protoSet){stop();S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;L={};render()}
+  if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
+addEventListener('load',()=>parent.postMessage({protoReady:1},'*'));
+</script>
+</body>
+</html>
