@@ -1539,18 +1539,23 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
    No labels on any fascia, PLT included: the app hides the system labels. No home indicator drawn — the device frame has it.
    Wishlist tab is the bookmark on boohooMAN and Karen Millen (DS rule): use tab-bookmark.svg.
    PLT: Home (PLT monogram), Shop, Discover (the filled play square), Wishlist, Bag — no Account tab. */
-:root{--glass-tint:rgba(255,255,255,.65);--glass-rim:rgba(255,255,255,.55);--glass-blur:blur(18px) saturate(180%);--glass-puck:0 1px 12px rgba(0,0,0,.12);--glass-on:rgba(0,0,0,.075)}   /* puck = the app's iOS shadow (opacity .12, radius 6, y 1): radius 6 is a 12px CSS blur, measured on a device 9 Dec. --glass-on = the selected tab pill */
+:root{--glass-tint:rgba(255,255,255,.65);--glass-rim:rgba(255,255,255,.55);--glass-blur:blur(18px) saturate(180%);--glass-puck:0 1px 12px rgba(0,0,0,.12);--glass-on:rgba(0,0,0,.075)}
+:root{--glass-lift:0 8px 18px rgba(22,19,20,.14)}   /* the library App / Nav Bar back button + App / Tab Bar capsule (DROP_SHADOW r18 0,8 #161314 14%), Jake 18 Dec: the flatter puck read as disabled */   /* puck = the app's iOS shadow (opacity .12, radius 6, y 1): radius 6 is a 12px CSS blur, measured on a device 9 Dec. --glass-on = the selected tab pill */
 .app-glass{background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim)}
 /* App toast · glass (12 Nov, Jake): the App Master Prototype's toast on iOS 26 — the system Liquid Glass capsule, 16 in, 16 above the tab bar, 52 min, padding 14 / 20, gap 12, 14/20; action in the brand CTA colour. The white card .toast--app stays for iOS 18 / Android */
 .toast--app.toast--app-glass{border-radius:26px;padding:14px 20px;background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
 .toast--app.toast--app-glass .act{color:var(--btn-primary-bg,var(--text-link))}
+/* DG_toast({app:true}) (18 Dec, PLT app OTP): the glass app toast on a page, 16 in, 16 above the tab bar (toast.js --toast-bottom), rises in, sinks out */
+.toast.toast--app.toast--dock{position:fixed;left:16px;right:16px;top:auto;bottom:var(--toast-bottom,16px);transform:none;z-index:var(--z-toast,1100);font-size:14px;line-height:20px;animation:toastUp .3s ease-out both}
+.toast.toast--app.toast--dock.toast--out{animation:toastDown .28s ease-in forwards}
+.toast--dock .toast-x{display:none}
 /* AI resume FAB · app glass (12 Nov): the app's 44 glass nav bubble on the puck shadow, AI icon 22, the counter dot; rides 12 above a toast / the PDP sticky Add to bag */
 .ai-fab.ai-fab--glass{width:44px;height:44px;background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
 .ai-fab.ai-fab--glass .ai-icon{width:22px;height:22px;--ai-icon-bg:linear-gradient(107deg,var(--ai-glass-a,var(--ai-icon-a,var(--ai-fg))) 0%,var(--ai-glass-b,var(--ai-icon-b,var(--ai-fg))) 100%);--ai-icon-mask:url("icons/ai.svg") center/contain no-repeat}   /* the app header entry point's colour (--ai-glass-*, Debenhams: a touch darker); other fascias fall back to their icon colour */
 .ai-fab.ai-fab--glass>.counter{box-shadow:none}   /* app: a plain dot, no white ring (Jake 12 Nov) */
 .app-tabbar{position:relative;width:100%;height:83px;padding:0 21px 21px;box-sizing:border-box;background:none;pointer-events:none}
 .app-tabbar .tabs{pointer-events:auto;height:62px;display:flex;align-items:center;gap:0;overflow:visible;padding:0 7px;border-radius:999px;box-sizing:border-box;   /* gap / overflow: the DS Tabs component shares the .tabs name and was squeezing the slots */
-  background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 10px 40px rgba(0,0,0,.09)}
+  background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-lift)}
 .app-tabbar .tab{position:relative;flex:1 1 0;min-width:0;height:51px;display:flex;align-items:center;justify-content:center;background:none;border:0;margin:0;padding:0;cursor:pointer;color:#000}
 /* iOS number pad (.app-kbd · DG_appKeyboard) — the system keyboard for app previews, iOS 26 light: 291 tall, #D1D4DB-ish tray, white keys 8 radius,
    the "From Messages" one-time code suggestion on top (tap to fill). .kbd-anim-up / -down move it with a slide up modal. Drawn for prototypes only: the app gets the real keyboard. Checkout 2026 1970:51862. */
@@ -1619,6 +1624,8 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .soc-klarna img{display:block;flex:none}
 /* PLT: square social buttons (0 radius, like every PLT control) and the tiles fill with the field colour (--surface-raised, PLT Background White #FFFDF7) so they sit in the cream card */
 [data-brand="plt"] .soc{border-radius:0;background:var(--surface-raised)}
+/* PLT text fields: no fill of their own, the field is the colour of what it sits on (page, sheet, sand panel), keyline only (Jake 18 Dec, PLT app OTP) */
+[data-brand="plt"] .fld:not(.inactive):not(:has(input:disabled)){background:transparent}
 [data-brand="plt"] .soc-klarna{border-radius:0}
 /* modal context (checkout / header account icon): the same form in a dialog over the dimmed page */
 .auth-modal{position:absolute;inset:0;z-index:var(--z-modal);background:var(--surface-overlay);display:flex;align-items:flex-start;justify-content:center;padding:var(--gap-4,16px)}
@@ -2012,7 +2019,7 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
   background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:var(--glass-puck)}
 .app-top .nav img{width:24px;height:24px}
 .app-top .nav button[aria-label=Back] img{width:18px;height:18px;margin-left:-2px}   /* device: the chevron is 9.67 x 17 (9 Dec); was 22 */
-[data-brand="plt"] .app-top .nav button[aria-label=Back] img{width:14px;height:14px}   /* PLT draws its own smaller chevron (7.33 x 13 on a device) */
+/* PLT back chevron: 18, as every fascia and the library App / Nav Bar (Jake 18 Dec; the 14px PLT override read as disabled) */
 /* Dynamic Island in the status row (.isl, 125 × 37, 14 from the top: Figma App / Status Bar 14315:4649) — draw it when the page is the whole screen (no device frame round it) */
 .app-top .sb{position:relative}.app-top .sb .isl{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:125px;height:37px;border-radius:18.5px;background:#000}
 .app-top.app-top--flow .sb,.app-top.app-top--home .sb,.app-top.app-top--title .sb,.app-top.app-top--search .sb{height:62px;box-sizing:border-box;padding:3px 35px 0 57px}   /* device: time centred on x 74, y 32.5; battery 341 to 362 (9 Dec) */
@@ -2045,7 +2052,8 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
    NavBar on a level 2 menu screen): status 62, then 8, then a 44 row: back circle left (16 in), the page title centred in the FASCIA font,
    16px strong (not SF 17), one line, an optional action circle right (share, filter); an empty <i></i> keeps the title centred when there is
    none. 16 below, so the page starts 130 from the top. */
-.app-top.app-top--title{position:relative;height:auto;padding-bottom:16px;background:var(--surface-page,#FFF)}
+.app-top.app-top--title{position:relative;height:auto;padding-bottom:16px;background:var(--surface-sunken,#FAFAFA);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}   /* frosted strip in the fascia's sunken colour (PLT sand #FAF5E7), as the library App / Nav Bar (18 Dec, was the page white: the white glass back button vanished into it) */
+.app-top--title .nav button{box-shadow:var(--glass-lift)}
 .app-top--title .nav{height:44px;margin-top:8px;display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
 .app-top--title .nav .ttl{display:block;font-family:var(--font-family-base);font-size:16px;font-weight:var(--w-strong,600);line-height:22px;color:var(--text-primary);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-top--title .nav i{width:44px}

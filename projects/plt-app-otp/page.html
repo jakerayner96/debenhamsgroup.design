@@ -57,7 +57,7 @@ function signin(v){const f=!!v.filled;
   </div></div>`}
 
 function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='expired',busy=st==='checking'||st==='resending';
-  const on=busy||bad?-1:Math.min(d.length,5);
+  const on=busy||bad||exp?-1:Math.min(d.length,5);
   const boxes=[0,1,2,3,4,5].map(i=>`<span class="otp-box${i===on?' on':''}">${esc(d[i]||'')}</span>`).join('');
   const status=st==='checking'?'<div class="otp-status"><i class="spin"></i>Signing in…</div>'
     :st==='resending'?'<div class="otp-status"><i class="spin"></i>Sending a new code…</div>'
@@ -65,14 +65,13 @@ function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='
   const line=bad?'<span class="otp-err" role="alert">The code you entered is not valid. Check it and try again.</span>'
     :st==='resent'?`<span class="otp-hint">We’ve sent a new code. It will expire in ${esc(S.expiry)} minutes</span>`
     :`<span class="otp-hint">This code will expire in ${esc(S.expiry)} minutes</span>`;
-  const body=exp
-    ?`<div class="msg msg--error"><i></i><div class="body"><span>Sorry, this code has expired. Send a new one to sign in.</span></div></div>
-      <p>We’ll send it to<b>${esc(S.email)}</b></p><button class="bd pri" data-act="resend">Send a new code</button>`
-    :`<p>We’ve sent a 6-digit code to<b>${esc(S.email)}</b></p><p>Enter the code to sign in to your account.</p>
+  /* expired: the same sheet, code entry and all, with the red banner on top (Jake 18 Dec) */
+  const banner=exp?'<div class="msg msg--error" role="alert"><i></i><div class="body"><span>Sorry, this code has expired. Tap Resend code to get a new one.</span></div></div>':'';
+  const body=`${banner}<p>If the email address entered matches our records, we’ll send you a unique code to sign in to your account. If you don’t receive an email from us shortly, please check your spam folder or if you have entered the correct email address.</p>
       <div class="otp-field"><div class="otp-row">${boxes}<input class="otp-in" id="otpin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="${esc(d)}"></div>${line}</div>${status}`;
   /* DS Modal, mobile slide up (Overlay + animation 8084-23215): scrim fades in, window slides up from the bottom, 300ms ease-in-out;
      the number pad comes with it. Only on the render that opens it (ANIM), never on a keystroke. Leaving: close() below. */
-  const kbd=!exp&&S.kbd,inA=ANIM==='in',outA=ANIM==='out';
+  const kbd=!!S.kbd,inA=ANIM==='in',outA=ANIM==='out';
   const kb=kbd?DG_appKeyboard({code:CODE}).replace('class="app-kbd','class="app-kbd'+(inA?' kbd-anim-up':outA?' kbd-anim-down':'')):'';
   return `<div class="mdl-layer mdl-layer--up" id="sheet"><div class="mdl-scrim${outA?' mdl-scrim--out':inA?'':' mdl-scrim--still'}" data-act="close"></div>
     <div class="mdl mdl--up${kbd?' mdl--kbd':''}${inA?' mdl-anim-up':outA?' mdl-anim-down':''}" role="dialog" aria-modal="true" aria-labelledby="otpt"><div class="modal-hd"><span class="mt" id="otpt">Confirm It’s You</span><button class="modal-x" data-act="close" aria-label="Close"></button></div>
@@ -84,7 +83,7 @@ let ANIM='',WAS=false;
 function render(){const v=V(),app=document.getElementById('app');
   ANIM=v.sheet&&!WAS&&!EXPORTING?'in':'';WAS=!!v.sheet;
   app.innerHTML=v.done?home():signin(v)+(v.sheet?sheet(v):'');
-  if(v.done&&!EXPORTING&&window.DG_toast)DG_toast({msg:'You’re signed in',ms:4000});
+  if(v.done&&!EXPORTING&&window.DG_toast)DG_toast({msg:'You’re signed in',ms:4000,app:true});
 }
 function go(o){L=Object.assign(V(),o);render()}
 /* leave the way it came: window sinks, number pad with it, scrim fades (300ms), then the next state */
@@ -92,8 +91,8 @@ function leave(o){const v=V();if(!v.sheet||EXPORTING)return go(Object.assign({sh
   ANIM='out';document.getElementById('app').innerHTML=signin(v)+sheet(v);later(()=>{WAS=false;go(Object.assign({sheet:0},o))},300)}
 
 /* typing: the drawn keyboard, the Mac keyboard, or the real input (paste / autofill) */
-function type(k){const v=V();if(!v.sheet||['checking','resending','expired'].includes(v.st))return;
-  let d=v.st==='invalid'?'':(v.digits||'');
+function type(k){const v=V();if(!v.sheet||['checking','resending'].includes(v.st))return;
+  let d=v.st==='invalid'||v.st==='expired'?'':(v.digits||'');
   if(k==='del')d=d.slice(0,-1);else if(k==='fill')d=CODE;else if(/^\d$/.test(k)&&d.length<6)d+=k;else return;
   go({digits:d,st:d.length===6?'checking':''});
   if(d.length===6){stop();later(()=>d===CODE?leave({done:1}):go({st:'invalid'}),1200)}}
