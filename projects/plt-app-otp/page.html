@@ -67,7 +67,7 @@ function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='
     :`<span class="otp-hint">This code will expire in ${esc(S.expiry)} minutes</span>`;
   /* expired: the same sheet, code entry and all, with the red banner on top (Jake 18 Dec) */
   const banner=exp?'<div class="msg msg--error" role="alert"><i></i><div class="body"><span>Sorry, this code has expired. Tap Resend code to get a new one.</span></div></div>':'';
-  const body=`${banner}<p>If the email address entered matches our records, we’ll send you a unique code to sign in to your account. If you don’t receive an email from us shortly, please check your spam folder or if you have entered the correct email address.</p>
+  const body=`${banner}<p>We’ve sent a 6-digit code to<b>${esc(S.email)}</b></p>
       <div class="otp-field"><div class="otp-row">${boxes}<input class="otp-in" id="otpin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="${esc(d)}"></div>${line}</div>${status}`;
   /* DS Modal, mobile slide up (Overlay + animation 8084-23215): scrim fades in, window slides up from the bottom, 300ms ease-in-out;
      the number pad comes with it. Only on the render that opens it (ANIM), never on a keystroke. Leaving: close() below. */
