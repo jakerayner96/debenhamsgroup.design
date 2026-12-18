@@ -38,9 +38,14 @@ const later=(f,ms)=>T.push(setTimeout(f,ms)),stop=()=>{T.forEach(clearTimeout);T
 /* screen → what the sheet shows. digits = the code typed so far. */
 const PRESET={
   signin:{},filled:{filled:1},signing:{filled:1,busy:1},
-  otp:{filled:1,sheet:1,digits:''},typing:{filled:1,sheet:1,digits:'12'},checking:{filled:1,sheet:1,digits:'123456',st:'checking'},
-  invalid:{filled:1,sheet:1,digits:'123457',st:'invalid'},resending:{filled:1,sheet:1,digits:'',st:'resending'},resent:{filled:1,sheet:1,digits:'',st:'resent'},
-  expired:{filled:1,sheet:1,digits:'',st:'expired'},done:{done:1}};
+  otp:{filled:1,sheet:1,digits:'',cd:59},typing:{filled:1,sheet:1,digits:'12',cd:52},checking:{filled:1,sheet:1,digits:'123456',st:'checking',cd:48},
+  invalid:{filled:1,sheet:1,digits:'123457',st:'invalid',cd:41},ready:{filled:1,sheet:1,digits:'',cd:0},resending:{filled:1,sheet:1,digits:'',st:'resending'},resent:{filled:1,sheet:1,digits:'',st:'resent',cd:59},
+  expired:{filled:1,sheet:1,digits:'',st:'expired',cd:0},done:{done:1}};
+/* resend wait: a code can't be resent for 60s after it's generated. SENT = when the code went out (ms); WAIT() = seconds left */
+const WAITS=60;let SENT=null;
+const WAIT=()=>SENT==null?0:Math.max(0,WAITS-Math.floor((Date.now()-SENT)/1000));
+const fromPreset=()=>{const c=(PRESET[S.screen]||{}).cd;SENT=c==null?null:Date.now()-(WAITS-c)*1000};
+const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 const V=()=>Object.assign({},PRESET[S.screen]||PRESET.signin,L);
 
 function signin(v){const f=!!v.filled;
@@ -61,6 +66,7 @@ function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='
   const boxes=[0,1,2,3,4,5].map(i=>`<span class="otp-box${i===on?' on':''}">${esc(d[i]||'')}</span>`).join('');
   const status=st==='checking'?'<div class="otp-status"><i class="spin"></i>Signing in…</div>'
     :st==='resending'?'<div class="otp-status"><i class="spin"></i>Sending a new code…</div>'
+    :WAIT()>0?`<div class="otp-wait" id="rsd" aria-live="polite">Resend code in ${mmss(WAIT())}</div>`
     :'<div class="lnk-pair"><button class="lnk-cta" data-act="resend">Resend code</button></div>';
   const line=bad?'<span class="otp-err" role="alert">The code you entered is not valid. Check it and try again.</span>'
     :st==='resent'?`<span class="otp-hint">We’ve sent a new code. It will expire in ${esc(S.expiry)} minutes</span>`
@@ -103,14 +109,16 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-kbd]');if(
   const b=e.target.closest('[data-act]');if(!b){if(e.target.closest('a[href="#"],button'))e.preventDefault();return}
   e.preventDefault();const a=b.dataset.act;stop();
   ({eye:()=>{const i=b.parentElement.querySelector('input'),on=i.type==='password';i.type=on?'text':'password';if(on&&/•/.test(i.value))i.value='Summer2026!';b.querySelector('img').src=`assets/ds/icons/lib/icons-${on?'hide':'show'}.svg`},
-    signin:()=>{go({filled:1,busy:1});later(()=>go({busy:0,sheet:1,digits:'',st:''}),700)},
+    signin:()=>{go({filled:1,busy:1});later(()=>{SENT=Date.now();go({busy:0,sheet:1,digits:'',st:''})},700)},
     close:()=>leave({digits:'',st:''}),
-    resend:()=>{go({digits:'',st:'resending'});later(()=>go({st:'resent'}),1200)},
+    resend:()=>{if(WAIT()>0)return;go({digits:'',st:'resending'});later(()=>{SENT=Date.now();go({st:'resent'})},1200)},
     forgot:()=>DG_toast({msg:'Forgotten password',ms:1800}),create:()=>DG_toast({msg:'Create an account',ms:1800}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800})}[a]||(()=>{}))()});
 
-render();
+fromPreset();render();
+/* tick the countdown in place; when it runs out the link comes back */
+setInterval(()=>{const el=document.getElementById('rsd');if(!el||EXPORTING)return;const t=WAIT();if(t>0)el.textContent='Resend code in '+mmss(t);else render()},1000);
 addEventListener('message',e=>{const d=e.data||{};
-  if(d.protoSet){stop();S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;L={};render()}
+  if(d.protoSet){stop();S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;L={};fromPreset();render()}
   if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
 addEventListener('load',()=>parent.postMessage({protoReady:1},'*'));
 </script>

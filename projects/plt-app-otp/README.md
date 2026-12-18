@@ -12,8 +12,9 @@ Jake: base it on the Checkout 2026 OTP designs (WChEtDPH0LcErdYFS9SESn 1970:5186
 3. Six digits in: "Signing in..." with the spinner.
 4. Right code (123456 in the prototype): the sheet closes, the customer is back in the app, toast "You're signed in".
 5. Wrong code: red boxes and "The code you entered is not valid. Check it and try again." in the sheet. Typing again starts a fresh code.
-6. Resend code: "Sending a new code...", then fresh boxes and "We've sent a new code. It will expire in 15 minutes".
-7. Expired code: error message in the sheet and Send a new code.
+6. Resend wait: a code can't be resent for 60 seconds after it's generated, so the sheet opens on "Resend code in 0:59", counting down, then Resend code becomes a link. Resending starts the wait again.
+7. Resend code: "Sending a new code...", then fresh boxes and "We've sent a new code. It will expire in 15 minutes".
+8. Expired code: error message in the sheet and Send a new code.
 Close (16px X) or tapping the dimmed screen drops the sheet and leaves the form filled.
 
 ## DS

@@ -1655,6 +1655,8 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .otp-status .spin{width:16px;height:16px}
 .otp .lnk-pair{min-height:18px}
 .otp .lnk-cta{font-size:14px;line-height:18px}
+/* resend wait (18 Dec): a new code can't be sent for 60s after one is generated, so the link starts as a countdown, black 14/18, tabular figures, then becomes Resend code */
+.otp-wait{font-size:14px;line-height:18px;color:var(--text-primary);font-variant-numeric:tabular-nums;min-height:18px}
 .otp .bd{width:100%}
 /* slide up modal with the keyboard up (.mdl--up.mdl--kbd): the window sits on the keyboard, its bottom runs under it; the keyboard slides with it */
 .mdl--up.mdl--kbd{padding-bottom:calc(var(--kbd-h,291px) + var(--gap-6,24px))}
