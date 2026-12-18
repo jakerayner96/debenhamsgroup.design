@@ -70,25 +70,33 @@ function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='
       <p>We’ll send it to<b>${esc(S.email)}</b></p><button class="bd pri" data-act="resend">Send a new code</button>`
     :`<p>We’ve sent a 6-digit code to<b>${esc(S.email)}</b></p><p>Enter the code to sign in to your account.</p>
       <div class="otp-field"><div class="otp-row">${boxes}<input class="otp-in" id="otpin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="${esc(d)}"></div>${line}</div>${status}`;
-  return `<div class="sheet sheet--auto${!exp&&S.kbd?' sheet--kbd':''} open" id="sheet"><div class="scrim" data-act="close"></div>
-    <div class="panel mdl" role="dialog" aria-modal="true" aria-labelledby="otpt"><div class="modal-hd"><span class="mt" id="otpt">Confirm It’s You</span><button class="modal-x" data-act="close" aria-label="Close"></button></div>
-    <div class="otp${bad?' otp--invalid':''}">${body}</div></div></div>
-    ${!exp&&S.kbd?DG_appKeyboard({code:CODE}):''}`}
+  /* DS Modal, mobile slide up (Overlay + animation 8084-23215): scrim fades in, window slides up from the bottom, 300ms ease-in-out;
+     the number pad comes with it. Only on the render that opens it (ANIM), never on a keystroke. Leaving: close() below. */
+  const kbd=!exp&&S.kbd,inA=ANIM==='in',outA=ANIM==='out';
+  const kb=kbd?DG_appKeyboard({code:CODE}).replace('class="app-kbd','class="app-kbd'+(inA?' kbd-anim-up':outA?' kbd-anim-down':'')):'';
+  return `<div class="mdl-layer mdl-layer--up" id="sheet"><div class="mdl-scrim${outA?' mdl-scrim--out':inA?'':' mdl-scrim--still'}" data-act="close"></div>
+    <div class="mdl mdl--up${kbd?' mdl--kbd':''}${inA?' mdl-anim-up':outA?' mdl-anim-down':''}" role="dialog" aria-modal="true" aria-labelledby="otpt"><div class="modal-hd"><span class="mt" id="otpt">Confirm It’s You</span><button class="modal-x" data-act="close" aria-label="Close"></button></div>
+    <div class="otp${bad?' otp--invalid':''}">${body}</div></div></div>${kb}`}
 
 function home(){return `${DG_appTop('home',{brand:'plt'})}<div class="scroll"><div class="ghost"><i class="w"></i>${'<i></i>'.repeat(6)}</div></div>${DG_appTabbar('plt','home')}`}
 
+let ANIM='',WAS=false;
 function render(){const v=V(),app=document.getElementById('app');
+  ANIM=v.sheet&&!WAS&&!EXPORTING?'in':'';WAS=!!v.sheet;
   app.innerHTML=v.done?home():signin(v)+(v.sheet?sheet(v):'');
   if(v.done&&!EXPORTING&&window.DG_toast)DG_toast({msg:'You’re signed in',ms:4000});
 }
 function go(o){L=Object.assign(V(),o);render()}
+/* leave the way it came: window sinks, number pad with it, scrim fades (300ms), then the next state */
+function leave(o){const v=V();if(!v.sheet||EXPORTING)return go(Object.assign({sheet:0},o));
+  ANIM='out';document.getElementById('app').innerHTML=signin(v)+sheet(v);later(()=>{WAS=false;go(Object.assign({sheet:0},o))},300)}
 
 /* typing: the drawn keyboard, the Mac keyboard, or the real input (paste / autofill) */
 function type(k){const v=V();if(!v.sheet||['checking','resending','expired'].includes(v.st))return;
   let d=v.st==='invalid'?'':(v.digits||'');
   if(k==='del')d=d.slice(0,-1);else if(k==='fill')d=CODE;else if(/^\d$/.test(k)&&d.length<6)d+=k;else return;
   go({digits:d,st:d.length===6?'checking':''});
-  if(d.length===6){stop();later(()=>d===CODE?go({sheet:0,done:1}):go({st:'invalid'}),1200)}}
+  if(d.length===6){stop();later(()=>d===CODE?leave({done:1}):go({st:'invalid'}),1200)}}
 addEventListener('keydown',e=>{if(/^\d$/.test(e.key))type(e.key);else if(e.key==='Backspace')type('del');else return;e.preventDefault()});
 document.addEventListener('input',e=>{if(e.target.id!=='otpin')return;const d=e.target.value.replace(/\D/g,'').slice(0,6);if(d.length===6){L.digits='';type('fill')}});
 
@@ -97,7 +105,7 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-kbd]');if(
   e.preventDefault();const a=b.dataset.act;stop();
   ({eye:()=>{const i=b.parentElement.querySelector('input'),on=i.type==='password';i.type=on?'text':'password';if(on&&/•/.test(i.value))i.value='Summer2026!';b.querySelector('img').src=`assets/ds/icons/lib/icons-${on?'hide':'show'}.svg`},
     signin:()=>{go({filled:1,busy:1});later(()=>go({busy:0,sheet:1,digits:'',st:''}),700)},
-    close:()=>go({sheet:0,digits:'',st:''}),
+    close:()=>leave({digits:'',st:''}),
     resend:()=>{go({digits:'',st:'resending'});later(()=>go({st:'resent'}),1200)},
     forgot:()=>DG_toast({msg:'Forgotten password',ms:1800}),create:()=>DG_toast({msg:'Create an account',ms:1800}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800})}[a]||(()=>{}))()});
 

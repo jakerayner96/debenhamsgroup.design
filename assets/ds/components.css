@@ -1390,6 +1390,14 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .mdl-stage--fs>.mdl-layer{align-items:stretch}
 .mdl.mdl-anim-fade{animation:mdlfade .3s ease-in-out both}.mdl.mdl-anim-up{animation:mdlup .3s ease-in-out both}
 @keyframes mdlfade{from{opacity:0}to{opacity:1}}@keyframes mdlup{from{transform:translateY(100%)}to{transform:none}}
+/* page layer (18 Dec 2026, PLT app OTP): the same overlay + window on a real page, over everything. .mdl-layer--up anchors the slide up to the bottom.
+   <div class="mdl-layer mdl-layer--up"><div class="mdl-scrim"></div><div class="mdl mdl--up mdl-anim-up">...</div></div> · leaving: .mdl-anim-down + .mdl-scrim--out, remove after 300ms */
+.mdl-layer{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center}
+.mdl-layer--up{align-items:flex-end}
+.mdl-layer>.mdl{z-index:3}
+.mdl-scrim.mdl-scrim--still{animation:none}   /* re-rendering an open modal: the scrim stays put, it doesn't fade in again */
+/* the iOS number pad (.app-kbd) comes and goes with a slide up window: same 300ms */
+.app-kbd.kbd-anim-up{animation:mdlup .3s ease-in-out both}.app-kbd.kbd-anim-down{animation:mdldown .3s ease-in forwards}
 /* leaving (3 Nov 2026): every modal animates out the way it came — drawer slides back out right, slide up sinks, others fade — and the scrim fades with it,
    300ms; the page adds the -out class, then removes the layer when it ends. Never vanishes instantly. */
 .mdl.mdl-anim-side-out{animation:mdlsideout .3s ease-in forwards}.mdl.mdl-anim-down{animation:mdldown .3s ease-in forwards}.mdl.mdl-anim-fade-out{animation:mdlfadeout .3s ease-in forwards}
@@ -1545,8 +1553,8 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
   background:var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-rim);box-shadow:0 10px 40px rgba(0,0,0,.09)}
 .app-tabbar .tab{position:relative;flex:1 1 0;min-width:0;height:51px;display:flex;align-items:center;justify-content:center;background:none;border:0;margin:0;padding:0;cursor:pointer;color:#000}
 /* iOS number pad (.app-kbd · DG_appKeyboard) — the system keyboard for app previews, iOS 26 light: 291 tall, #D1D4DB-ish tray, white keys 8 radius,
-   the "From Messages" one-time code suggestion on top (tap to fill). Drawn for prototypes only: the app gets the real keyboard. Checkout 2026 1970:51862. */
-.app-kbd{position:absolute;left:0;right:0;bottom:0;z-index:calc(var(--z-modal,1000) + 1);height:var(--kbd-h,291px);background:#E3E4E9;border-radius:26px 26px 0 0;box-sizing:border-box;padding:0 6px 34px;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;color:#000;display:flex;flex-direction:column;transform:translateY(0);transition:transform var(--dur-slow,.3s) var(--ease-standard,ease)}
+   the "From Messages" one-time code suggestion on top (tap to fill). .kbd-anim-up / -down move it with a slide up modal. Drawn for prototypes only: the app gets the real keyboard. Checkout 2026 1970:51862. */
+.app-kbd{position:absolute;left:0;right:0;bottom:0;z-index:calc(var(--z-modal,1000) + 4);height:var(--kbd-h,291px);background:#E3E4E9;border-radius:26px 26px 0 0;box-sizing:border-box;padding:0 6px 34px;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;color:#000;display:flex;flex-direction:column;transform:translateY(0);transition:transform var(--dur-slow,.3s) var(--ease-standard,ease)}
 .app-kbd.off{transform:translateY(100%)}
 .app-kbd .sug{height:45px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
 .app-kbd .sug::before,.app-kbd .sug::after{content:"";position:absolute;top:14px;width:1px;height:18px;background:#B8BBC2}.app-kbd .sug::before{left:30px}.app-kbd .sug::after{right:30px}
@@ -1617,7 +1625,7 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .auth-modal .auth{border-radius:var(--radius-default);box-shadow:var(--shadow-float,0 8px 30px rgba(0,0,0,.2));padding:var(--gap-6,24px)}
 @media(min-width:1024px){.auth-modal{padding-top:var(--gap-20,80px)}}
 /* ---- C-19 Sign in: one-time code (.otp) — "Confirm It's You" (Checkout 2026 WChEtDPH0LcErdYFS9SESn 1970:51862 to 1970:51894).
-   First used: PLT app OTP login after email + password (Dan Gwynne, 18 Dec 2026). In the app it sits in the DS sheet (.sheet--auto, .panel.mdl)
+   First used: PLT app OTP login after email + password (Dan Gwynne, 18 Dec 2026). In the app it sits in the DS slide up modal (.mdl-layer--up, .mdl--up, Motion: Overlay + animation 8084-23215)
    above the iOS number pad (.app-kbd), so the "From Messages" code fills it in one tap. States: empty · focus (caret) · typing · checking (spinner
    + "Signing in...") · invalid (red boxes + message) · resending · expired (.msg--error + Send a new code).
    Six boxes, gap 2 (8px), 66 tall, fascia radius (PLT square); digit 24 regular; one real input (autocomplete="one-time-code") lies over the row. */
@@ -1639,8 +1647,8 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .otp .lnk-pair{min-height:18px}
 .otp .lnk-cta{font-size:14px;line-height:18px}
 .otp .bd{width:100%}
-/* app sheet with the keyboard up: the sheet sits on the keyboard, its bottom runs under it */
-.sheet--kbd .panel{padding-bottom:calc(var(--kbd-h,291px) + var(--gap-6,24px))}
+/* slide up modal with the keyboard up (.mdl--up.mdl--kbd): the window sits on the keyboard, its bottom runs under it; the keyboard slides with it */
+.mdl--up.mdl--kbd{padding-bottom:calc(var(--kbd-h,291px) + var(--gap-6,24px))}
 /* checkout entry (signed out → checkout): checkout header + guest card first, then the sign in card. Both cards use primary CTAs.
    Mobile: full-width white cards stacked on --surface-sunken, gap 4 (16px) between. ≥1024: two equal cards side by side, max 1356, gap 6 (24px), top padding gap 12 (48px). */
 .co-hd{position:relative;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gap-4,16px);background:var(--surface-raised)}
