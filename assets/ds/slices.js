@@ -5,10 +5,10 @@
    Every slice type is tagged LIVE (in the DS Figma library today, aIHmkCaTy9c5EWOxAGw0So "Content components" 13561:10293, and on the live sites)
    or NEW (from Figma "Homepage 2.0" Hd0yRD6JgyyyJMWhWzFcNe, Designs 69:4875, profiles 1 to 6).
    API:  DG_SLICES                     the type registry: {id:{name, st:'live'|'new', grp, fig, d (defaults), f (panel fields), it (items), r (render)}}
-         DG_skHTML(blocks, ctx)        → the page container with its slices. ctx = {brand, desk, gap:0|4|8, edge:'inset'|'bleed', img(kind,i), prods(n,seed), sel, guides}
+         DG_skHTML(blocks, ctx)        → the page container with its slices. ctx = {brand, desk, gap:0|4|8, edge:'inset'|'bleed', img(kind,i), prods(n,seed), sel, guides, still (exporting: video as its poster)}
          DG_slHTML(block, ctx, k)      → one slice
          DG_slConf(block)              → the block's settings merged over its type defaults
-         DG_slItem(block, i, ctx)      → item i: {i:img, t, s, c, p} from the block's overrides, then the type's default copy, then the brand pool
+         DG_slItem(block, i, ctx)      → item i: {i:img (o.im on mobile when set), t, s, c, p} from the block's overrides, then the type's default copy, then the brand pool
          DG_skMount(root)              wires countdowns, before/after, takeover switch, scratch card, paging arrows (idempotent)
    A block = {id, t:type, ...only the settings that differ from its defaults, o:{index:{i,t,s,c}}}. CSS: components.css "Content page skeleton". */
 (function(root){
@@ -20,7 +20,7 @@
   root.DG_slConf=conf;
   const item=(b,i,c)=>{const t=T[b.t]||{},it=t.it||{},o=((b.o||{})[i])||{},base=((it.copy||[])[i%Math.max(1,(it.copy||[]).length)])||{};
     const kind=typeof it.kind==='function'?it.kind(conf(b),i):(it.kind||'tall');
-    const img=o.i||(c&&c.img?c.img(kind,(it.from||0)+i+(b.seed||0)+((c.k||0)*3)):'');   /* each slice starts further into the pool */
+    const img=(c&&!c.desk&&o.im)||o.i||(c&&c.img?c.img(kind,(it.from||0)+i+(b.seed||0)+((c.k||0)*3)):'');   /* each slice starts further into the pool */
     return {i:img,t:o.t!=null?o.t:base.t||'',s:o.s!=null?o.s:base.s||'',c:o.c!=null?o.c:base.c||'',p:o.p!=null?o.p:base.p||'',w:base.w||'',kind}};
   root.DG_slItem=item;
   const items=(b,c,n)=>Array.from({length:n},(_,i)=>item(b,i,c));
@@ -44,12 +44,15 @@
      LIVE — the DS Figma content library (aIHmkCaTy9c5EWOxAGw0So 13561:10293) and the five live home pages
      ===================================================================================================== */
   def('banner',{name:'Image banner',st:'live',grp:'Banners',fig:'11216:10018',
-    note:'Small / Medium / Large. Image only or Text + Image. Text left or centre. The hero is the Large size.',
-    d:{size:'l',text:1,align:'l'},
-    f:[['size','seg','Size',[['s','Small'],['m','Medium'],['l','Large']]],['text','toggle','Text on image'],F.align],
-    it:{n:1,keys:['i','t','s','c'],kind:c=>c.size==='l'?'hero':'wide',copy:[{t:'The Winter Edit',s:'New season layers, from the brands you love',c:'Shop now'}]},
-    r:(b,c)=>{const x=conf(b),it=item(b,0,c);
-      return `<a class="sl-ban sl-ban--${x.size} sl-ban--a${x.align}${x.text?' sl-ban--tx':''}" href="#">${media(it.i,'',it.t,c.k<2)}<div class="sl-ban-in">${x.text?copy({t:it.t,s:it.s},{d:x.size==='l'}):''}${btn(it.c,'inv',1)}</div></a>`}});
+    note:'Small / Medium / Large, or Natural (the image\'s own shape, for art with the copy in it). Image only or Text + Image. Text left or centre. 1 to 6 slides (the live hero carousel).',
+    d:{size:'l',text:1,align:'l',n:1},
+    f:[['size','seg','Size',[['s','Small'],['m','Medium'],['l','Large'],['n','Natural']]],['text','toggle','Text on image'],F.align,['n','count','Slides',1,6]],
+    it:{max:6,keys:['i','t','s','c'],kind:c=>c.size==='l'?'hero':'wide',copy:[{t:'The Winter Edit',s:'New season layers, from the brands you love',c:'Shop now'}]},
+    r:(b,c)=>{const x=conf(b),n=Math.max(1,Math.min(6,+x.n||1));
+      const one=(it,i)=>`<a class="sl-ban sl-ban--${x.size} sl-ban--a${x.align}${x.text?' sl-ban--tx':''}" href="#">${media(it.i,'',it.t,c.k<2&&!i)}<div class="sl-ban-in">${x.text?copy({t:it.t,s:it.s},{d:x.size==='l'}):''}${btn(it.c,'inv',1)}</div></a>`;
+      if(n<2)return one(item(b,0,c),0);
+      /* Slides: the live hero carousel. One slide in view, arrows + "1 of n" (never dots) */
+      return `<div class="sl-banc" data-banc><div class="sl-banc-t">${items(b,c,n).map(one).join('')}</div><div class="sl-banc-nav"><button class="sl-arr" data-slide="-1" aria-label="Previous slide"><img src="assets/ds/icons/lib/icons-left.svg" alt=""></button><span class="sl-banc-n" data-banc-n>1 of ${n}</span><button class="sl-arr" data-slide="1" aria-label="Next slide"><img src="assets/ds/icons/lib/icons-right.svg" alt=""></button></div></div>`}});
 
   def('solid',{name:'Solid banner',st:'live',grp:'Banners',fig:'11225:10058',
     note:'Copy on a colour. Small or Medium, left or centre.',
@@ -77,12 +80,12 @@
 
   def('tiles',{name:'Card tiles',st:'live',grp:'Tiles and carousels',fig:'8479:1858, 8538:2183, 8475:1807, 8538:3547',
     note:'Fixed carousel (3 to 6 across) or Paging on desktop, Scrolling carousel (1.5 or 2.5 in view) or a 2-up grid on mobile. Card: Image, Title or Discount + Title.',
-    d:{title:'Shop by category',sub:'',card:'title',n:4,mob:'s25',desk:'fixed',panel:0},
+    d:{title:'Shop by category',sub:'',card:'title',n:4,mob:'s25',desk:'fixed',panel:0,fit:'crop'},
     f:[F.title,F.sub,['card','seg','Card',[['image','Image'],['title','Title'],['discount','Discount']]],['n','count','Cards',2,8],
-      ['mob','seg','Mobile',[['s15','Scroll 1.5'],['s25','Scroll 2.5'],['grid','Grid']]],['desk','seg','Desktop',[['fixed','Fixed'],['paging','Paging']]],['panel','toggle','On a colour panel']],
+      ['mob','seg','Mobile',[['s15','Scroll 1.5'],['s25','Scroll 2.5'],['grid','Grid'],['stack','Stack']]],['desk','seg','Desktop',[['fixed','Fixed'],['paging','Paging']]],['fit','seg','Image',[['crop','3:4'],['n','Natural']]],['panel','toggle','On a colour panel']],
     it:{max:8,keys:['i','t','s'],kind:'tall',copy:[{t:'Dresses'},{t:'Coats'},{t:'Knitwear'},{t:'Boots'},{t:'Beauty'},{t:'Home'},{t:'Gifts'},{t:'Sale'}]},
     r:(b,c)=>{const x=conf(b),n=x.n,X=items(b,c,n),per=x.desk==='paging'?Math.min(4,n):n;
-      const card=it=>`<a class="sl-card sl-card--${x.card}" href="#">${media(it.i,'',it.t)}${x.card==='title'?`<span class="sl-card-t">${esc(it.t)}</span>`:x.card==='discount'?`<span class="sl-card-d"><small>Up to</small><b>${esc(it.s||'40% off')}</b><span>${esc(it.t)}</span></span><span class="sl-card-x">+ Extra 10% off</span>`:''}</a>`;
+      const card=it=>`<a class="sl-card sl-card--${x.card}${x.fit==='n'?' sl-card--n':''}" href="#">${media(it.i,'',it.t)}${x.card==='title'?`<span class="sl-card-t">${esc(it.t)}</span>`:x.card==='discount'?`<span class="sl-card-d"><small>Up to</small><b>${esc(it.s||'40% off')}</b><span>${esc(it.t)}</span></span><span class="sl-card-x">+ Extra 10% off</span>`:''}</a>`;
       return `<div class="sl-tiles sl-tiles--m-${x.mob} sl-tiles--d-${x.desk}${x.panel?' sl-tiles--panel sl--dark':''}" style="--n:${n};--per:${per}">${head(x,{link:x.desk==='paging'?'':''})}<div class="sl-track">${X.map(card).join('')}</div>${x.desk==='paging'&&n>per?`<div class="sl-pager"><button class="sl-arr" data-page="-1" aria-label="Previous"><img src="assets/ds/icons/lib/icons-left.svg" alt=""></button><button class="sl-arr" data-page="1" aria-label="Next"><img src="assets/ds/icons/lib/icons-right.svg" alt=""></button></div>`:''}</div>`}});
 
   def('roundels',{name:'Roundels strip',st:'live',grp:'Tiles and carousels',fig:'8469:1649, 8469:2295',
@@ -97,7 +100,7 @@
     note:'The DS Product carousel (carousel.js). Cards keep the page gap.',
     d:{title:'Trending now',sub:'',tabs:'',seed:0},
     f:[F.title,F.sub,['tabs','text','Tabs (comma separated)']],
-    r:(b,c)=>{const x=conf(b),P=c.prods?c.prods(10,x.seed+c.k*3):[];
+    r:(b,c)=>{const x=conf(b),P=x.items&&x.items.length?x.items:c.prods?c.prods(10,x.seed+c.k*3):[];   /* items = real products (the live rail), else the feed */
       return root.DG_pcarHTML?root.DG_pcarHTML({size:x.tabs?'lg':'md',title:x.title,sub:x.sub,tabs:x.tabs?String(x.tabs).split(',').map(t=>t.trim()).filter(Boolean).slice(0,4):null,items:P,full:true,bleed:false,gap:c.gap,eager:c.eager,round:c.brand==='plt',info:'noswatch'}):''}});
 
   def('brandstrip',{name:'Brand strip',st:'live',grp:'Brands',fig:'8551:2525',
@@ -132,11 +135,13 @@
 
   def('video',{name:'Video banner',st:'live',grp:'Banners',fig:'Live sites (Debenhams, boohooMAN, PLT home video)',
     note:'A full-width film that plays muted, with a pause button. Copy optional.',
-    d:{text:0},
-    f:[['text','toggle','Text on video']],
+    d:{text:0,size:'l'},
+    f:[['size','seg','Size',[['l','Large'],['n','Natural']]],['text','toggle','Text on video']],
     it:{n:1,keys:['i','t','c'],kind:'hero',copy:[{t:'Christmas. For everyone',c:'Watch and shop'}]},
     r:(b,c)=>{const x=conf(b),it=item(b,0,c);
-      return `<div class="sl-ban sl-ban--l sl-ban--al${x.text?' sl-ban--tx':''} sl-vid">${media(it.i,'',it.t,c.k<2)}<div class="sl-ban-in">${x.text?copy({t:it.t,c:it.c},{d:1}):''}</div><button class="sl-vid-b" aria-label="Pause video"><img src="assets/ds/icons/lib/icons-pause.svg" alt=""></button></div>`}});
+      const o=(b.o||{})[0]||{},v=(!c.desk&&o.vm)||o.v,still=c.still||!v;   /* o.v / o.vm = the film (desktop / mobile); the poster is the still for exports */
+      const m=still?media(it.i,'',it.t,c.k<2):`<span class="sl-m">${it.i?`<img src="${esc(src(it.i))}" alt="" loading="eager">`:''}<video src="${esc(v)}"${it.i?` poster="${esc(src(it.i))}"`:''} muted autoplay loop playsinline preload="auto"></video></span>`;
+      return `<div class="sl-ban sl-ban--${x.size||'l'} sl-ban--al${x.text?' sl-ban--tx':''} sl-vid">${m}<div class="sl-ban-in">${x.text?copy({t:it.t,c:it.c},{d:1}):''}</div>${still?'':'<button class="sl-vid-b" data-vid aria-label="Pause video"><img src="assets/ds/icons/lib/icons-pause.svg" alt=""></button>'}</div>`}});
 
   def('competition',{name:'Competition banner',st:'live',grp:'Engagement',fig:'9994:13417',
     note:'Image, the prize, an email field and the terms. Shows the thank you state once entered.',
@@ -318,10 +323,13 @@
         const v={Days:Math.floor(s/86400),Hours:Math.floor(s%86400/3600),Minutes:Math.floor(s%3600/60),Seconds:s%60};
         el.querySelectorAll('[data-cdu]').forEach(u=>u.textContent=String(v[u.dataset.cdu]).padStart(u.dataset.cdu==='Days'?1:2,'0'))})},1000);
     if(rt.__sk)return;rt.__sk=1;
+    rt.addEventListener('scroll',e=>{const tr=e.target;if(!tr.classList||!tr.classList.contains('sl-banc-t'))return;const n=tr.children.length,i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));const l=tr.parentNode.querySelector('[data-banc-n]');if(l)l.textContent=(i+1)+' of '+n},true);
     rt.addEventListener('input',e=>{const r=e.target.closest('[data-ba] input[type=range]');if(r)r.closest('[data-ba]').style.setProperty('--pos',r.value+'%')});
     rt.addEventListener('click',e=>{const t=e.target;
       const sw=t.closest('[data-take-sw]');if(sw){const on=!sw.classList.contains('on'),box=sw.closest('[data-take]');sw.classList.toggle('on',on);sw.setAttribute('aria-pressed',on);sw.querySelector('span').textContent=on?'On':'Off';box.classList.toggle('on',on);const m=box.querySelector('.sl-m');if(m)m.hidden=!on;e.preventDefault();return}
       const sc=t.closest('[data-scr-card]');if(sc){sc.classList.add('done');e.preventDefault();return}
       const d=t.closest('[data-dot]');if(d){const h=d.closest('.sl-hot');h.querySelectorAll('[data-dot],[data-dotc]').forEach(x=>x.classList.toggle('on',(x.dataset.dot||x.dataset.dotc)===d.dataset.dot));e.preventDefault();return}
+      const sl=t.closest('[data-slide]');if(sl){const tr=sl.closest('[data-banc]').querySelector('.sl-banc-t');tr.scrollBy({left:+sl.dataset.slide*tr.clientWidth,behavior:'smooth'});e.preventDefault();return}
+      const vb=t.closest('[data-vid]');if(vb){const v=vb.parentNode.querySelector('video');if(v){if(v.paused){v.play();vb.setAttribute('aria-label','Pause video')}else{v.pause();vb.setAttribute('aria-label','Play video')}}e.preventDefault();return}
       const p=t.closest('[data-page]');if(p){const tr=p.closest('.sl-tiles').querySelector('.sl-track');tr.scrollBy({left:+p.dataset.page*tr.clientWidth,behavior:'smooth'});e.preventDefault()}})};
 })(window);

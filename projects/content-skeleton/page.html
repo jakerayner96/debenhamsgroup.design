@@ -30,12 +30,13 @@ body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-
 <script src="projects/plp-alignment/data.js"></script>
 <script src="templates/feed.js"></script>
 <script src="assets/ds/slices.js"></script>
+<script src="projects/content-skeleton/live-pages.js"></script>
 <script src="projects/content-skeleton/data.js"></script>
 <script>
 /* ---- page contract with the shell ----
    in:  ?s=<json state>, postMessage {protoSet:state, exporting?:bool}, {protoPing:1}
-   out: {protoReady:1}, {protoPong:1,h}, {csSel:id} a slice was clicked
-   state = {brand, ver 'live'|'new', gap 0|4|8, edge inset|bleed, guides 0|1, blocks:[…], sel, pic_<id>: data URL} */
+   out: {protoReady:1}, {protoPong:1,h}, {csSel:id} a slice was clicked; in: {csGo:type} scroll to that component (Components view)
+   state = {brand, ver 'live'|'new'|'all' (all = every component), gap 0|4|8, edge inset|bleed, guides 0|1, blocks:[…], sel, pic_<id>: data URL} */
 const app=document.getElementById('app');
 let S={brand:'debenhams',ver:'new',gap:4,edge:'bleed',guides:0,blocks:null,sel:''},EXPORTING=false,LASTSEL='';
 try{const q=new URLSearchParams(location.search);const s=q.get('s');if(s)S=Object.assign(S,JSON.parse(s));if(q.get('brand'))S.brand=q.get('brand')}catch(e){}
@@ -46,9 +47,12 @@ function render(){if(!CS.B[S.brand])S.brand='debenhams';
   const H=document.documentElement;H.setAttribute('data-brand',S.brand);H.classList.toggle('exporting',EXPORTING);
   if(S.ver==='live'){app.innerHTML=`<p class="live-cap">Today: ${CS.B[S.brand].name} home, live on 21 Dec 2026 (${desk()?'desktop 1440':'mobile 390'})</p><img class="live-shot" src="projects/content-skeleton/img/live/${S.brand}-${desk()?'desktop':'mobile'}.jpg" alt="The live home page">`;return}
   const d=desk(),all=(window.PRODUCTS_ALL||{})[S.brand]||[];
-  const ctx={brand:S.brand,desk:d,gap:+S.gap,edge:S.edge,guides:!!S.guides&&!EXPORTING,sel:EXPORTING?'':S.sel,eager:EXPORTING,
+  const ctx={brand:S.brand,desk:d,gap:+S.gap,edge:S.edge,guides:!!S.guides&&!EXPORTING,sel:EXPORTING?'':S.sel,eager:EXPORTING,still:EXPORTING,
     img:CS.img(S.brand,d),prods:(n,seed)=>window.DG_feed?DG_feed(S.brand,all.length?(seed||0)%all.length:0,n,1):[]};
-  app.innerHTML=header()+DG_skHTML(S.blocks||CS.B[S.brand].page,ctx)+`<footer data-ftr="${S.brand}"></footer>`;
+  const ALL=S.ver==='all';   /* Components view: every slice type with its defaults, grouped, labelled */
+  if(ALL){ctx.guides=!EXPORTING;ctx.sel=''}
+  const G=[...new Set(Object.values(DG_SLICES).map(t=>t.grp))],list=ALL?G.flatMap(g=>Object.keys(DG_SLICES).filter(k=>DG_SLICES[k].grp===g)).map(k=>({id:'all-'+k,t:k})):(S.blocks||CS.B[S.brand].page);
+  app.innerHTML=header()+DG_skHTML(list,ctx)+`<footer data-ftr="${S.brand}"></footer>`;
   app.querySelectorAll('img[data-pic]').forEach(im=>{const v=S[im.dataset.pic];if(v)im.src=v});   /* uploads come by message */
   if(window.DG_uspMount)DG_uspMount();
   document.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));
@@ -64,6 +68,7 @@ app.addEventListener('click',e=>{const a=e.target.closest('a[href="#"]');if(a)e.
 let rz,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if((lw>=1024)!==desk()){lw=innerWidth;render()}},150)});
 addEventListener('message',e=>{const d=e.data||{};
   if(d.protoSet){S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;render()}
+  if(d.csGo){const el=app.querySelector('.sk>[data-t="'+d.csGo+'"]');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}
   if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
 addEventListener('load',()=>parent.postMessage({protoReady:1},'*'));
 </script>

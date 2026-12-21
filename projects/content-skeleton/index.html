@@ -123,7 +123,7 @@ body.fold .device iframe{box-shadow:none}
 }
 /* ---- Content pages: component library, slice list, editor (from the App Menu configurator) ---- */
 .device{position:relative}
-.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal{display:flex;flex-direction:column;gap:8px}
 .grp{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}.grp:first-of-type{margin-top:2px}
 .pi{position:relative;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#161616;color:#D8D8D8;font-size:11.5px;text-align:left;cursor:grab;min-height:40px}
 .pi span{flex:1;min-width:0;line-height:1.25}
@@ -174,6 +174,18 @@ body.fold .device iframe{box-shadow:none}
 .lnk{color:var(--accent);font-size:11px;padding:0}
 .card .rw+.rw{margin-top:8px}
 
+/* palette: one column, wireframe on top, then name + Live/New, then the note */
+.pi{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;min-height:0}
+.pi .wf{display:block;background:#0B0B0B;color:#9A9A9A;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.pi .wf svg{display:block;width:100%;height:auto;aspect-ratio:2/1}
+.pi:hover .wf{color:#FFF}
+.pi .pn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 2px}
+.pi .pn b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.pi .pd{display:block;padding:0 10px 10px;font-size:11px;line-height:1.35;color:#B4B4B4}
+.ly .g{width:36px;height:18px}.ly .g svg{width:36px;height:18px}
+.hint{margin:0 0 4px;font-size:11.5px;color:#B4B4B4}
+#allc{margin-right:8px}#allc.on{background:var(--ink);color:#000;border-color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -181,6 +193,7 @@ body.fold .device iframe{box-shadow:none}
   <button class="ib" id="pnlbtn" title="Hide the panel ( [ )" aria-label="Hide the panel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
   <span class="ttl" id="ttl">Content pages</span>
   <div class="mid">
+    <button class="chip" id="allc" title="Every component on one page">Components</button>
     <span class="chips" id="brands"></span>
     <span class="div"></span>
     <span class="seg" id="ver"><button data-v="live">Today</button><button data-v="new" class="on">Skeleton</button></span>
@@ -221,6 +234,7 @@ body.fold .device iframe{box-shadow:none}
 <div id="exp" hidden><div class="box"><span class="sp"></span><span id="exptxt">Exporting…</span></div></div>
 <div id="hidden"></div>
 <script src="../../assets/ds/slices.js"></script>
+<script src="live-pages.js"></script>
 <script src="data.js"></script>
 <script>
 /* ======================= PROJECT CONFIG: Content pages (content skeleton) ======================= */
@@ -228,7 +242,7 @@ const P={
   name:'content-skeleton',title:'Content pages',page:'page.html',
   brands:[['debenhams','Debenhams'],['karenmillen','Karen Millen'],['boohoo','boohoo'],['boohooman','boohooMAN'],['plt','PLT']],
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com'},
-  files:['page.html','data.js','../../assets/ds/slices.js'],
+  files:['page.html','live-pages.js','data.js','../../assets/ds/slices.js'],
   store:'proto-content-skeleton',
   /* a fascia starts on its live home (data.js page), at its live spacing. Blocks keep only what differs from the type defaults. */
   initial:b=>({gap:CS.B[b].gap,edge:CS.B[b].edge,guides:0,blocks:JSON.parse(JSON.stringify(CS.B[b].page))}),
@@ -243,19 +257,53 @@ const cur=()=>blocks().find(b=>b.id===SEL);
 function setProp(b,k,v){if(!b)return;if(JSON.stringify(v)===JSON.stringify((T[b.t].d||{})[k]))delete b[k];else b[k]=v}
 function setItem(b,i,k,v){if(!b)return;b.o=b.o||{};b.o[i]=b.o[i]||{};b.o[i][k]=v}
 const nItems=b=>{const it=T[b.t].it;if(!it)return 0;if(it.n)return it.n;const c=DG_slConf(b);return Math.min(c.n||it.max||0,it.max||99)};
-/* palette glyphs: a small drawing of each slice type */
-const sv=x=>`<svg viewBox="0 0 28 20" fill="currentColor">${x}</svg>`,r=(x,y,w,h,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"${o?` opacity="${o}"`:''}/>`;
-const G={banner:sv(r(1,3,26,14)+r(3,11,9,3,.35)),solid:sv(r(1,3,26,14,.45)+r(8,8,12,2)+r(10,12,8,2)),half:sv(r(1,3,13,14)+r(14,3,13,14,.45)),countdown:sv(r(1,3,13,14)+r(16,8,2,4)+r(19.5,8,2,4)+r(23,8,2,4)),
-  tiles:sv(r(1,4,6,12)+r(8,4,6,12)+r(15,4,6,12)+r(22,4,5,12,.5)),roundels:sv('<circle cx="5" cy="10" r="4"/><circle cx="14" cy="10" r="4"/><circle cx="23" cy="10" r="4"/>'),products:sv(r(1,3,7,10)+r(10.5,3,7,10)+r(20,3,7,10)+r(1,14,5,1.5)+r(10.5,14,5,1.5)+r(20,14,5,1.5)),
-  brandstrip:sv(r(1,7,5,5)+r(8,7,5,5)+r(15,7,5,5)+r(22,7,5,5)),brandgrid:sv(r(2,3,7,6)+r(10.5,3,7,6)+r(19,3,7,6)+r(2,11,7,6)+r(10.5,11,7,6)+r(19,11,7,6)),debrief:sv(r(1,2,26,16)+'<rect x="9" y="4" width="10" height="2" fill="#161616"/><rect x="3" y="8" width="6" height="8" fill="#161616"/><rect x="11" y="8" width="6" height="8" fill="#161616"/><rect x="19" y="8" width="6" height="8" fill="#161616"/>'),
-  text:sv(r(6,6,16,2.5)+r(4,10.5,20,1.5,.6)+r(6,13.5,16,1.5,.6)),video:sv(r(1,3,26,14)+'<path d="M12 7l6 3-6 3z" fill="#161616"/>'),competition:sv(r(1,3,13,14)+r(16,6,10,2)+r(16,10,10,3,.5)+r(16,14,6,2)),
-  herorail:sv(r(1,1,26,12)+r(3,9,6,9,.6)+r(11,9,6,9,.6)+r(19,9,6,9,.6)),takeover:sv(r(1,2,26,11)+r(10,15,8,3,.5)),dealgrid:sv(r(1,1,12.5,7)+r(14.5,1,12.5,7)+r(1,9,12.5,7)+r(14.5,9,12.5,7)+r(1,17,26,2.5,.5)),
-  split:sv(r(1,2,12,16)+r(14,2,6,7.5)+r(21,2,6,7.5)+r(14,10.5,6,7.5)+r(21,10.5,6,7.5)),rewards:sv(r(1,3,26,14,.35)+r(8,7,12,4)+r(10,13,8,2)),creator:sv('<circle cx="5" cy="5" r="3.5"/>'+r(1,10,8,9)+r(10,10,8,9)+r(19,10,8,9,.5)),
-  hotspot:sv(r(1,2,26,16,.45)+'<circle cx="8" cy="8" r="2"/><circle cx="18" cy="12" r="2"/>'),marquee:sv(r(0,3,10,3)+r(12,3,5,3,.5)+r(19,3,9,3)+r(0,9,6,3,.5)+r(8,9,12,3)+r(22,9,6,3,.5)+r(0,15,12,3)+r(14,15,6,3,.5)),editorial:sv(r(1,3,13,14)+r(16,6,10,2.5)+r(16,10,8,1.5,.6)+r(16,13,6,2)),
-  quiz:sv(r(1,3,26,14,.45)+r(5,7,14,2.5)+r(5,11.5,9,3)),ugc:sv(r(1,1,12.5,8.5)+r(14.5,1,12.5,8.5)+r(1,10.5,12.5,8.5)+r(14.5,10.5,12.5,8.5)),pills:sv(r(1,3,8,3.5)+r(10,3,10,3.5)+r(21,3,6,3.5)+r(4,8.5,10,3.5)+r(15,8.5,9,3.5)+r(1,14,7,3.5)+r(9,14,12,3.5)),
-  beforeafter:sv(r(1,3,13,14)+r(14,3,13,14,.45)+r(13.5,1,1,18)),membership:sv(r(1,3,12.5,14,.45)+r(14.5,3,12.5,14)),hub:sv(r(1,2,8,10)+r(10,2,8,10)+r(19,2,8,10,.5)+r(1,14,6,2)+r(10,14,6,2)),
-  wordlist:sv(r(6,2,16,3)+r(4,7,20,3,.5)+r(8,12,12,3)+r(6,17,16,2,.5)),scratch:sv(r(1,3,26,14,.35)+r(6,7,16,7)),reviews:sv(r(1,2,8,10)+r(10,2,8,10)+r(19,2,8,10)+r(1,14,8,1.5,.6)+r(10,14,8,1.5,.6)+r(19,14,8,1.5,.6)),
-  assistant:sv(r(1,3,26,14,.35)+r(4,6,14,2.5)+r(4,11,7,3)+r(12,11,7,3)),routine:sv(r(1,2,8,8)+r(10,2,8,8)+r(19,2,8,8)+r(1,11,8,7,.5)+r(10,11,8,7,.5)+r(19,11,8,7,.5))};
+/* palette wireframes: a simplified drawing of each slice type, 120 x 60. m = picture, t = text line, h = title, b = button, p = panel */
+const W=x=>`<svg viewBox="0 0 120 60" fill="none">${x}</svg>`;
+const m=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="currentColor" opacity=".22"/>`,
+  mc=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor" opacity=".22"/>`,
+  p=(x,y,w,h,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="currentColor" opacity="${o||.1}"/>`,
+  t=(x,y,w,o)=>`<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="currentColor" opacity="${o||.55}"/>`,
+  h=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="4" rx="1" fill="currentColor"/>`,
+  hd=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="1" fill="currentColor"/>`,
+  b=(x,y,w,f)=>f?`<rect x="${x}" y="${y}" width="${w}" height="6" rx="1" fill="currentColor"/>`:`<rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="5" rx="1" stroke="currentColor"/>`,
+  o=(x,y,w,hh,r)=>`<rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="${hh-1}" rx="${r||1}" stroke="currentColor" opacity=".7"/>`,
+  c=(cx,cy,r,f)=>`<circle cx="${cx}" cy="${cy}" r="${r}" ${f?'fill="currentColor"':'stroke="currentColor"'}/>`,
+  star=(x,y)=>`<path d="M${x} ${y-2.2}l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="currentColor"/>`,
+  card=(x,y,w,hh)=>m(x,y,w,hh-9)+t(x,y+hh-6,w*.8)+t(x,y+hh-2,w*.45,1);   /* product card: image, name, price */
+const G={
+  banner:W(m(0,0,120,60)+hd(8,30,52)+t(8,41,36,.8)+b(8,47,24,1)),
+  solid:W(p(0,10,120,40,.35)+h(36,19,48)+t(28,28,64,.8)+b(46,35,28,1)),
+  half:W(m(0,4,60,52)+p(60,4,60,52,.1)+h(68,18,40)+t(68,27,44)+t(68,32,30)+b(68,40,26)),
+  countdown:W(p(0,6,120,48,.12)+h(34,12,52)+[20,42,64,86].map(x=>o(x,22,16,15)+h(x+4,27.5,8)).join('')+[20,42,64,86].map(x=>t(x+3,40,10,.5)).join('')+b(46,46,28,1)),
+  tiles:W(h(4,3,34)+[0,30.5,61,91.5].map(x=>m(x,11,28.5,46)+t(x+6,33,16.5,1)).join('')),
+  roundels:W([12,36,60,84,108].map(x=>mc(x,24,10)+t(x-7,40,14)).join('')),
+  products:W(h(4,2,40)+o(4,9,18,6,3)+o(24,9,22,6,3)+o(48,9,16,6,3)+[0,30.5,61,91.5].map(x=>card(x,18,28.5,42)).join('')),
+  brandstrip:W([0,24.5,49,73.5,98].map(x=>o(x,20,22,20)+h(x+5,28,12)).join('')),
+  brandgrid:W([0,30.5,61,91.5].map(x=>o(x,6,28.5,22)+h(x+8,15,12.5)+o(x,32,28.5,22)+h(x+8,41,12.5)).join('')),
+  debrief:W(p(0,0,120,60,.14)+hd(36,5,48)+t(44,15,32)+[6,43,80].map(x=>m(x,21,34,24)+t(x,48,30,1)+t(x,53,22)).join('')),
+  text:W(h(30,14,60)+t(18,24,84)+t(22,29,76)+t(30,34,60)+b(46,42,28)),
+  video:W(m(0,0,120,60)+'<path d="M53 20l16 10-16 10z" fill="currentColor"/>'+c(110,50,5)+'<rect x="108.3" y="47.5" width="1.2" height="5" fill="currentColor"/><rect x="110.6" y="47.5" width="1.2" height="5" fill="currentColor"/>'),
+  competition:W(m(0,4,56,52)+t(64,12,20,.8)+h(64,18,46)+t(64,27,44)+t(64,32,36)+o(64,39,48,8)+b(64,49,26,1)),
+  herorail:W(m(0,0,120,36)+hd(8,8,44)+t(8,19,30,.8)+[6,34,62,90].map(x=>p(x,26,26,32,.6)+m(x+2,28,22,18)+t(x+2,49,18,1)+t(x+2,53,10,1)).join('')),
+  takeover:W(p(0,0,120,10,.35)+h(48,3,24)+m(0,10,120,36)+hd(8,30,40)+o(34,50,26,7,3.5)+o(60,50,26,7,3.5)+p(60.5,50.5,25,6,.5)),
+  dealgrid:W(h(4,2,40)+[70,82,94,106].map(x=>o(x,0,10,9)).join('')+[0,30.5,61,91.5].map(x=>card(x,14,28.5,40)+p(x+2,16,12,5,.8)).join('')+p(0,56,120,4,.35)),
+  split:W(m(0,2,58,56)+h(6,44,32)+t(6,51,24,.8)+[62,92].map(x=>card(x,2,27,27)+card(x,31,27,27)).join('')),
+  rewards:W(p(0,4,120,52,.12)+c(26,30,15)+'<path d="M26 15a15 15 0 0 1 14.3 19.6" stroke="currentColor" stroke-width="3"/>'+h(20,28,12)+h(52,14,52)+t(52,23,44)+p(52,32,56,4,.25)+p(52,32,36,4,.9)+b(52,42,30,1)),
+  creator:W(c(10,9,7,1)+h(22,4,34)+t(22,11,24)+[0,30.5,61,91.5].map(x=>card(x,20,28.5,40)).join('')),
+  hotspot:W(m(0,0,120,60)+c(30,22,4)+c(30,22,1.5,1)+c(70,38,4)+c(70,38,1.5,1)+c(96,16,4)+c(96,16,1.5,1)+p(74,42,40,14,.7)+m(76,44,8,10)+t(87,46,22,1)+t(87,51,14,1)),
+  marquee:W(hd(-8,6,40)+hd(38,6,30)+hd(74,6,54)+'<rect x="-4" y="26" width="44" height="7" rx="1" stroke="currentColor"/><rect x="46" y="26" width="34" height="7" rx="1" stroke="currentColor"/><rect x="86" y="26" width="40" height="7" rx="1" stroke="currentColor"/>'+hd(4,46,34)+hd(44,46,48)+hd(98,46,30)),
+  editorial:W(m(0,4,64,52)+t(72,14,22,.8)+h(72,20,42)+t(72,29,40)+t(72,34,34)+t(72,44,20,1)+'<path d="M95 43l2 2-2 2" stroke="currentColor"/>'),
+  quiz:W(p(0,4,120,52,.12)+t(10,12,24,.8)+h(10,18,64)+o(10,29,30,9,4.5)+o(44,29,30,9,4.5)+o(78,29,30,9,4.5)+b(10,44,34,1)+m(96,8,18,18)),
+  ugc:W([0,30.5,61,91.5].map(x=>m(x,4,28.5,52)+t(x+3,50,18,1)).join('')),
+  pills:W(h(4,4,38)+[[4,14,26],[33,14,34],[70,14,22],[95,14,22],[4,26,36],[43,26,24],[70,26,32],[4,38,24],[31,38,38],[72,38,26]].map(([x,y,w])=>o(x,y,w,9,4.5)).join('')),
+  beforeafter:W(m(0,0,60,60)+p(60,0,60,60,.08)+t(6,52,16,1)+t(98,52,16,1)+'<line x1="60" y1="0" x2="60" y2="60" stroke="currentColor" stroke-width="1.2"/>'+c(60,30,6,1)+'<path d="M58 28l-2 2 2 2M62 28l2 2-2 2" stroke="#161616"/>'),
+  membership:W([0,41,82].map((x,i)=>o(x,4,38,52)+h(x+5,10,20)+hd(x+5,18,16)+t(x+5,30,26)+t(x+5,35,22)+t(x+5,40,24)+b(x+5,46,28,i===1)).join('')),
+  hub:W(t(4,4,18,1)+t(28,4,18)+t(52,4,18)+'<rect x="4" y="8" width="18" height="1" fill="currentColor"/>'+[0,41,82].map(x=>m(x,14,38,30)+t(x,48,32,1)+t(x,53,24)).join('')),
+  wordlist:W(hd(34,4,52)+'<rect x="34" y="13" width="52" height="1" fill="currentColor"/>'+hd(26,20,68)+hd(40,34,40)+hd(30,48,60)),
+  scratch:W(p(0,4,120,52,.12)+h(10,10,46)+t(10,18,34)+'<rect x="66" y="10" width="46" height="40" rx="2" fill="currentColor" opacity=".45"/>'+'<path d="M72 40c6-10 12 4 18-6s10 2 16-8" stroke="#161616" stroke-width="3" stroke-linecap="round"/>'+b(10,40,30,1)),
+  reviews:W(h(4,2,46)+[0,41,82].map(x=>o(x,10,38,48)+[5,10,15,20,25].map(d=>star(x+d,17)).join('')+t(x+4,23,30)+t(x+4,28,26)+m(x+4,34,30,14)+t(x+4,52,18,1)).join('')),
+  assistant:W(p(0,4,120,52,.12)+c(14,16,5)+h(24,14,44)+o(8,26,104,11,5.5)+t(14,31,40,.6)+c(104,31.5,3.5,1)+o(8,42,32,8,4)+o(44,42,36,8,4)+o(84,42,28,8,4)),
+  routine:W([0,41,82].map((x,i)=>c(x+9,8,6)+t(x+5,7,8,1)+card(x,18,38,40)).join('')+'<line x1="15" y1="8" x2="50" y2="8" stroke="currentColor" opacity=".5"/><line x1="56" y1="8" x2="91" y2="8" stroke="currentColor" opacity=".5"/>')};
 const XI='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const UP='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M2.5 13.5h11"/></svg>';
 const badge=st=>`<em class="stb stb--${st}">${st==='live'?'Live':'New'}</em>`;
@@ -284,8 +332,15 @@ function renderPanel(host,S,update){
   const c=S.cfg,L=blocks(),B=CS.B[S.brand],rer=()=>{if(S.ver==='live'){S.ver='new';verUI()}panel();update()};
   const grps=[...new Set(Object.values(T).map(t=>t.grp))];
   const lib=grps.map(g=>{const ks=Object.keys(T).filter(k=>T[k].grp===g&&(FILTER==='all'||T[k].st===FILTER));if(!ks.length)return '';
-    return `<p class="grp">${g}</p><div class="pal">${ks.map(k=>`<button class="pi" draggable="true" data-add="${k}" title="${esc(T[k].note||'')}"><i class="g">${G[k]||G.banner}</i><span>${esc(T[k].name)}</span>${badge(T[k].st)}</button>`).join('')}</div>`}).join('');
+    return `<p class="grp">${g}</p><div class="pal">${ks.map(k=>`<button class="pi" draggable="true" data-add="${k}" title="${esc(T[k].note||'')}"><i class="wf">${G[k]||G.banner}</i><span class="pn"><b>${esc(T[k].name)}</b>${badge(T[k].st)}</span><span class="pd">${esc(T[k].note||'')}</span></button>`).join('')}</div>`}).join('');
   const nl=Object.values(T).filter(t=>t.st==='live').length,nn=Object.values(T).filter(t=>t.st==='new').length;
+  const ALL=S.ver==='all';
+  if(ALL){host.innerHTML=`<div class="ph"><h1>All components</h1></div><p class="intro">Every component, ${Object.keys(T).length} in all, with its defaults, in the ${esc(B.name)} style. Pick a fascia to restyle them. Tap Components again to go back to the page.</p>
+  <div class="card"><h3>Page</h3><div class="rw"><span>Spacing</span><span class="seg sm" data-pg="gap">${[0,4,8].map(v=>`<button data-v="${v}"${+c.gap===v?' class="on"':''}>${v}px</button>`).join('')}</span></div></div>
+  <div class="card"><h3>Components <span class="seg sm" data-filter>${[['all','All'],['live','Live '+nl],['new','New '+nn]].map(([v,l])=>`<button data-v="${v}"${FILTER===v?' class="on"':''}>${l}</button>`).join('')}</span></h3><p class="hint">${ALL?'Click a component to jump to it on the page.':'Click to add under the selected slice, or drag onto the list or the page.'}</p>${lib}</div>`;host.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+      if(d.add){frame.contentWindow.postMessage({csGo:d.add},'*');return}
+      const fl=t.closest('[data-filter]');if(fl&&d.v){FILTER=d.v;panel();return}
+      const pg=t.closest('[data-pg]');if(pg&&d.v!==undefined){c.gap=+d.v;panel();update()}};host.onchange=host.oninput=null;return}
   host.innerHTML=`<div class="ph"><h1>Content pages</h1><label class="sw">Show skeleton<input type="checkbox" data-guides${c.guides?' checked':''}><i></i></label></div>
   <p class="intro">One spacing value runs the whole page: between slices, between cards, and at the edge. Drag components in, drag to reorder, click one to edit it.</p>
   ${S.ver==='live'?`<p class="warn">Today = the live ${esc(B.name)} home, scraped 21 Dec. Switch to Skeleton to edit.</p>`:''}
@@ -294,10 +349,10 @@ function renderPanel(host,S,update){
     <div class="rw"><span>Edge</span><span class="seg sm" data-pg="edge">${[['bleed','Bleed'],['inset','Inset']].map(([v,l])=>`<button data-v="${v}"${c.edge===v?' class="on"':''}>${l}</button>`).join('')}</span></div>
     <p class="live">Live ${esc(B.name)} today: ${esc(B.live)}</p>
     <button class="lnk" data-reset>Reset to the live page</button></div>
-  <div class="card"><h3>Components <span class="seg sm" data-filter>${[['all','All'],['live','Live '+nl],['new','New '+nn]].map(([v,l])=>`<button data-v="${v}"${FILTER===v?' class="on"':''}>${l}</button>`).join('')}</span></h3>${lib}</div>
   <div class="card"><h3>Page slices <small>${L.length}</small></h3>
-    <div class="lay" id="lay">${L.map((b,k)=>{const on=b.id===SEL,t=T[b.t];if(!t)return '';const tt=b.title||((b.o||{})[0]||{}).t||'';
-      return `<div class="ly${on?' on':''}" data-id="${b.id}"><div class="ly-h" draggable="true"><i class="grip"></i><i class="g">${G[b.t]||G.banner}</i><b>${esc(t.name)}${tt?`<small>${esc(tt)}</small>`:''}</b>${badge(t.st)}<button class="x" data-del="${b.id}" aria-label="Remove" title="Remove">${XI}</button></div>${on?`<div class="ly-b">${editor(b,k)}</div>`:''}</div>`}).join('')||'<p class="empty">Drag a component here</p>'}</div></div>`;
+    <div class="lay" id="lay">${L.map((b,k)=>{const on=b.id===SEL,t=T[b.t];if(!t)return '';const tt=b.title||((b.o||{})[0]||{}).t||b.lbl||'';
+      return `<div class="ly${on?' on':''}" data-id="${b.id}"><div class="ly-h" draggable="true"><i class="grip"></i><i class="g">${G[b.t]||G.banner}</i><b>${esc(t.name)}${tt?`<small>${esc(tt)}</small>`:''}</b>${badge(t.st)}<button class="x" data-del="${b.id}" aria-label="Remove" title="Remove">${XI}</button></div>${on?`<div class="ly-b">${editor(b,k)}</div>`:''}</div>`}).join('')||'<p class="empty">Drag a component here</p>'}</div></div>
+  <div class="card"><h3>Components <span class="seg sm" data-filter>${[['all','All'],['live','Live '+nl],['new','New '+nn]].map(([v,l])=>`<button data-v="${v}"${FILTER===v?' class="on"':''}>${l}</button>`).join('')}</span></h3><p class="hint">${ALL?'Click a component to jump to it on the page.':'Click to add under the selected slice, or drag onto the list or the page.'}</p>${lib}</div>`;
   host.onclick=e=>{const t=e.target.closest('button,.ly-h');if(!t||!host.contains(t))return;const d=t.dataset,b=cur();
     if(d.add){const nb={id:uid(),t:d.add};const A=blocks(),i=SEL?A.findIndex(x=>x.id===SEL)+1:A.length;A.splice(i,0,nb);SEL=nb.id;PICK=null;rer();return}
     if(d.del){const A=blocks(),i=A.findIndex(x=>x.id===d.del);if(i>=0)A.splice(i,1);if(SEL===d.del)SEL='';PICK=null;rer();return}
@@ -336,7 +391,7 @@ function drop(idx){const A=blocks(),d=DRAG;dend();if(!d||idx<0)return;
 function upload(file,cb){const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const png=/png|webp|gif|svg/.test(file.type),m=png?900:1400,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');
   cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
   const key='pic_'+uid();S.cfg[key]=cv.toDataURL(png?'image/png':'image/jpeg',.86);cb(key)};im.src=rd.result};rd.readAsDataURL(file)}
-function verUI(){document.querySelectorAll('#ver button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.ver||'new')))}
+function verUI(){document.querySelectorAll('#ver button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.ver||'new')));const a=document.getElementById('allc');if(a)a.classList.toggle('on',S.ver==='all')}
 /* ==================================================================================================== */
 
 
@@ -348,7 +403,7 @@ Object.defineProperty(S,'cfg',{get(){return S.by[S.brand]||(S.by[S.brand]=P.init
    the panel shown or hidden, and every setting (page, open chat, options …) as the difference from the fascia's defaults (?s=, pictures left out).
    Set it up, copy the URL from the browser, send it: it opens exactly like that for them. A link wins over what this browser had saved. */
 function cfgDiff(){const d=P.initial(S.brand)||{},c=S.cfg||{},o={};for(const k in c){const v=c[k];if(typeof v==='string'&&(v.startsWith('data:')||v.length>3000))continue;if(JSON.stringify(v)!==JSON.stringify(d[k]))o[k]=v}return o}
-function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);if(S.app)q.set('app','1');else q.set('w',String(S.w||0));if(S.fold)q.set('fold','1');if(S.ver==='live')q.set('ver','live');
+function syncURL(){try{const q=new URLSearchParams();q.set('brand',S.brand);if(S.app)q.set('app','1');else q.set('w',String(S.w||0));if(S.fold)q.set('fold','1');if(S.ver&&S.ver!=='new')q.set('ver',S.ver);
   try{if(ui&&ui.nopanel)q.set('panel','0')}catch(e){}const d=cfgDiff();if(Object.keys(d).length)q.set('s',JSON.stringify(d));history.replaceState(null,'','?'+q.toString()+location.hash)}catch(e){}}
 (()=>{const q=new URLSearchParams(location.search);if(!q.has('w')&&!q.has('app')&&!q.has('s'))return;   /* an old ?brand= link keeps what this browser saved */
   S.app=q.get('app')==='1';if(q.has('w'))S.w=+q.get('w')||0;S.fold=q.get('fold')==='1';S.ver=q.get('ver')||'new';
@@ -397,10 +452,11 @@ preset.value=[390,402,440,768,1024,1280,1440].includes(S.w)?String(S.w):'0';
 setBrand(S.brand);
 /* ---- Content pages wiring: Today / Skeleton, messages from the page, dropping a component on the page ---- */
 document.querySelectorAll('#ver button').forEach(b=>b.onclick=()=>{S.ver=b.dataset.v;verUI();panel();save();update()});
+$('#allc').onclick=()=>{S.ver=S.ver==='all'?'new':'all';PICK=null;verUI();panel();save();update()};   /* every component on one page */
 verUI();
 addEventListener('message',e=>{const d=e.data||{};if(e.source!==frame.contentWindow)return;
   if(d.protoReady)frame.contentWindow.postMessage({protoSet:state()},'*');   /* the full state, uploads included */
-  if(d.csSel!==undefined&&d.csSel!==SEL){SEL=d.csSel;PICK=null;panel();update();const q=document.querySelector('.ly.on');if(q)q.scrollIntoView({block:'nearest'})}});
+  if(d.csSel!==undefined&&d.csSel!==SEL&&S.ver!=='all'){SEL=d.csSel;PICK=null;panel();update();const q=document.querySelector('.ly.on');if(q)q.scrollIntoView({block:'nearest'})}});
 addEventListener('dragend',dend);
 const dz=$('#dropz'),dl=$('#dropl');
 dz.ondragover=e=>{if(!DRAG)return;e.preventDefault();const fr=frame.getBoundingClientRect(),y=e.clientY-fr.top;let bl=[],ly=160;
@@ -410,6 +466,12 @@ dz.ondragover=e=>{if(!DRAG)return;e.preventDefault();const fr=frame.getBoundingC
   DROP=idx;dl.style.top=(Math.max(0,Math.min(fr.height-3,ly))+(fr.top-dz.getBoundingClientRect().top)-1)+'px';dl.hidden=false};
 dz.ondragleave=()=>{dl.hidden=true};
 dz.ondrop=e=>{e.preventDefault();drop(DROP)};
+
+/* dragging from the library (under the slice list): the panel scrolls when the pointer nears its top or bottom edge */
+(()=>{const pn=document.querySelector('.panel');if(!pn)return;let tm=0,v=0;const stop=()=>{v=0;clearInterval(tm);tm=0};
+  pn.addEventListener('dragover',e=>{if(!DRAG)return;const r=pn.getBoundingClientRect(),y=e.clientY;v=y<r.top+80?-Math.ceil((r.top+80-y)/4):y>r.bottom-80?Math.ceil((y-(r.bottom-80))/4):0;
+    if(v&&!tm)tm=setInterval(()=>{if(!v||!DRAG)return stop();pn.scrollTop+=v},16);if(!v&&tm)stop()});
+  pn.addEventListener('dragleave',e=>{if(!pn.contains(e.relatedTarget))stop()});addEventListener('dragend',stop);addEventListener('drop',stop)})();
 
 /* ---------- Export: one zip — full-page 390 + 1440 PNGs, config.json, the page code ---------- */
 const status=$('#status'),exp=$('#exp'),exptxt=$('#exptxt');

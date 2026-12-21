@@ -1,7 +1,7 @@
 /* Content skeleton: per-fascia content and the default page of each fascia. Shared by the shell (index.html) and the page (page.html).
    Paths are from the repo root. A block = {id, t, ...settings that differ from the type defaults (assets/ds/slices.js), o:{index:{i,t,s,c}}}.
    gap / edge = each fascia's live spacing, scraped 21 Dec 2026 (README): Debenhams 4px spacer slices, boohooMAN 2 to 8, KM / boohoo / PLT 0; every site 0 side margin.
-   page = the live home's slice order (desktop, 21 Dec), rebuilt from skeleton slices with live text on clean imagery. */
+   page = the live home (live-pages.js: the live slices, art and copy, scraped 21 Dec); the hand-built pages below are the fallback. */
 (function(w){
 const H='assets/ds/img/home2/',N='assets/ds/nav/',PL='projects/plp-alignment/img/',LV='projects/usp-banner/img/home/';
 const hw=a=>a.map(x=>H+x+'.webp'),seq=(p,a,b,ext)=>Array.from({length:b-a+1},(_,i)=>p+(a+i)+(ext||'.jpg'));
@@ -84,6 +84,9 @@ const B={
    {id:'p10',t:'tiles',title:'',card:'title',n:2,mob:'grid',seed:12,o:O('Christmas','Gifts')},
    {id:'p11',t:'text',title:'About us',sub:'PrettyLittleThing is the generation-defining style source for every kind of IT girl.',cta:'',bg:'none'}]}
 };
+/* the default page of each fascia = its live home, converted (live-pages.js, generated from the 21 Dec scrape). The hand-built pages above stay as the fallback. */
+const LIVE=w.CS_LIVE||{};Object.keys(B).forEach(k=>{if(LIVE[k]&&LIVE[k].length)B[k].page=LIVE[k]});
+const liveImgs=k=>{const a=[];(LIVE[k]||[]).forEach(b=>{Object.values(b.o||{}).forEach(o=>{if(o.i)a.push(o.i);if(o.im)a.push(o.im)})});return a};
 /* image pools by kind: hero (desktop = wide when the fascia has it), wide, tall, sq, face, logo */
 function pool(b,kind,desk){const x=B[b]||B.debenhams;
   if(kind==='logo')return x.logos;if(kind==='face')return x.face||x.tall;
@@ -91,5 +94,5 @@ function pool(b,kind,desk){const x=B[b]||B.debenhams;
   return x.tall}
 w.CS={B,pool,
   img:(b,desk)=>(kind,i)=>{const p=pool(b,kind,desk);return p[((i%p.length)+p.length)%p.length]},
-  all:b=>{const x=B[b]||B.debenhams;return [...new Set([].concat(x.wide||[],x.tall,x.face||[]))]}};
+  all:b=>{const x=B[b]||B.debenhams;return [...new Set([].concat(liveImgs(b),x.wide||[],x.tall,x.face||[]))]}};   /* the picker: live art first */
 })(window);
