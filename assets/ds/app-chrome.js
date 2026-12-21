@@ -6,7 +6,7 @@
      DG_appTop('flow',  {})                       → .app-top.app-top--flow   back + share, in flow (Core PDP app, Figma 11:1470)
      DG_appTop('float', {})                       → .app-top                 back + share floating over a full-bleed gallery
      DG_appTabbar(brand, sel)                     → .app-tabbar (PLT: .app-tabbar--plt). sel = home | shop | bag | wishlist | account | discover
-     DG_appKeyboard({code})                       → .app-kbd   iOS number pad; code = the "From Messages" one-time code suggestion (18 Dec, PLT app OTP).
+     DG_appKeyboard({code,from})                  → .app-kbd   iOS number pad; code = the one-time code suggestion, from = 'Messages' (default) | 'Mail' (18 + 21 Dec, PLT OTP).
                                                   Keys carry data-kbd="0".."9" | "del" | "fill" for the page to wire up.
    Options: base = path to the repo root ('' when the page has <base href> at the root), island = draw the Dynamic Island (default true).
    Rules: wishlist is the bookmark on boohooMAN, Karen Millen and The Brand Room. PLT has no Account tab. Nav icons are DS lib icons (1pt).
@@ -40,7 +40,8 @@
   root.DG_appKeyboard=(o={})=>{
     const L=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ']];
     const del='<svg viewBox="0 0 23 17" fill="none" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M7 1h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H7L1 8.5z"/><path d="m11 5.5 6 6m0-6-6 6"/></svg>';
-    const sug=o.code?`<button data-kbd="fill" aria-label="Fill code ${esc(o.code)} from Messages"><small>From Messages</small><b>${esc(o.code)}</b></button>`:'';
+    const from=o.from||'Messages';   // where iOS found the code: 'Messages' (text) or 'Mail' (email), 21 Dec
+    const sug=o.code?`<button data-kbd="fill" aria-label="Fill code ${esc(o.code)} from ${esc(from)}"><small>From ${esc(from)}</small><b>${esc(o.code)}</b></button>`:'';
     return `<div class="app-kbd${o.off?' off':''}" data-app-kbd><div class="sug">${sug}</div><div class="keys">${L.map(([n,l])=>`<button class="k" data-kbd="${n}">${n}${l?`<small>${l}</small>`:''}</button>`).join('')}`
       +`<button class="k k--fn" data-kbd="" aria-hidden="true" tabindex="-1">+ * #</button><button class="k" data-kbd="0">0</button><button class="k k--fn" data-kbd="del" aria-label="Delete">${del}</button></div></div>`;
   };

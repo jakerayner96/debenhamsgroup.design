@@ -3,53 +3,68 @@
 <head>
 <meta charset="UTF-8"><link rel="icon" href="/debenhamsgroup.design/assets/brands/favicon-project.svg?v=1" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="../../">
-<title>PLT app OTP login · page</title>
+<title>PLT OTP login, page</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ds/tokens.css">
 <link rel="stylesheet" href="assets/ds/components.css">
 <style>
-/* Page scaffolding only. Every visible piece is a DS component: app chrome (app-chrome.js: .app-top, .app-tabbar, .app-kbd),
-   C-19 Sign in (.auth, .fld, .fld--pw, .lnk-row, .otp), sheet (.sheet--auto + .mdl + .modal-hd / .modal-x), button, spinner, message, toast. */
+/* Page scaffolding only. Every visible piece is a DS component: app chrome (app-chrome.js: .app-top, .app-tabbar, .app-kbd), web header (header.js) + footer (footer.js),
+   C-19 Sign in (.auth, .fld, .fld--pw, .lnk-row, .otp), modal (.mdl-layer + .mdl--up / .mdl--sm, .modal-hd / .modal-x), link pair, button, spinner, message, toast. */
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--surface-page)}
 body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased}
+/* one viewport-tall frame on every device, so the number pad and the slide up sit on the bottom of the screen; the page scrolls inside */
 #app{position:relative;height:100vh;min-height:640px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface-raised)}
 #app>.scroll{flex:1;overflow-y:auto;min-height:0}
 .app-top--title{flex:none}
 .ghost{padding:var(--gap-4) var(--gap-4);display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap-4) var(--gap-2)}
 .ghost i{display:block;aspect-ratio:2/3;background:var(--surface-media)}.ghost i.w{grid-column:1/-1;aspect-ratio:2/1}
+@media(min-width:1024px){.ghost{grid-template-columns:repeat(4,1fr);padding:var(--gap-8) 40px;max-width:1440px;margin:0 auto}.ghost i.w{aspect-ratio:4/1}}
 #app>.app-tabbar{position:absolute;bottom:0;left:0}
+html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(assets/ds/icons/lib/icons-down.svg) center/contain no-repeat}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="assets/ds/app-chrome.js"></script>
+<script src="assets/ds/header.js"></script>
+<script src="assets/ds/footer.js"></script>
 <script src="assets/ds/toast.js"></script>
 <script>
 /* ---- page contract with the shell (review-prototype) ----
    in: ?s=<json state> · {protoSet:state, exporting?} · {protoPing:1}     out: {protoReady:1} · {protoPong:1,h}
+   state.app = the native app (glass chrome); otherwise the website, mobile web under 1024, desktop from 1024.
    Taps inside move through the flow locally (L); a change from the panel resets to the panel's screen. */
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const CODE='123456';   // the code "sent" to the customer: any other code shows the error
-let S={brand:'plt',screen:'signin',email:'jane.smith@example.com',expiry:15,kbd:true};
+let S={brand:'plt',app:true,screen:'signin',email:'jane.smith@example.com',phone:'+44******1372',expiry:15,kbd:true};
 try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
 let L={},EXPORTING=false,T=[];
 const later=(f,ms)=>T.push(setTimeout(f,ms)),stop=()=>{T.forEach(clearTimeout);T=[]};
+const APP=()=>!!S.app,DESK=()=>!S.app&&innerWidth>=1024;
 
-/* screen → what the sheet shows. digits = the code typed so far. */
+/* screen → what the page shows. digits = the code typed so far, ch = where the code went: email (default) or sms (21 Dec, Best App Ever 2806:1083) */
 const PRESET={
   signin:{},filled:{filled:1},signing:{filled:1,busy:1},
   otp:{filled:1,sheet:1,digits:'',cd:59},typing:{filled:1,sheet:1,digits:'12',cd:52},checking:{filled:1,sheet:1,digits:'123456',st:'checking',cd:48},
   invalid:{filled:1,sheet:1,digits:'123457',st:'invalid',cd:41},ready:{filled:1,sheet:1,digits:'',cd:0},resending:{filled:1,sheet:1,digits:'',st:'resending'},resent:{filled:1,sheet:1,digits:'',st:'resent',cd:59},
-  expired:{filled:1,sheet:1,digits:'',st:'expired',cd:0},done:{done:1}};
-/* resend wait: a code can't be resent for 60s after it's generated. SENT = when the code went out (ms); WAIT() = seconds left */
+  expired:{filled:1,sheet:1,digits:'',st:'expired',cd:0},
+  smssending:{filled:1,sheet:1,digits:'',st:'smssending',cd:44},sms:{filled:1,sheet:1,digits:'',ch:'sms'},
+  smsinvalid:{filled:1,sheet:1,digits:'123457',st:'invalid',ch:'sms'},smsexpired:{filled:1,sheet:1,digits:'',st:'expired',ch:'sms'},
+  done:{done:1}};
+/* resend wait: an email code can't be resent for 60s after it's generated. SENT = when the code went out (ms); WAIT() = seconds left.
+   Send code to the phone is there straight away (a different channel); once the code is on text there is no resend at all. */
 const WAITS=60;let SENT=null;
 const WAIT=()=>SENT==null?0:Math.max(0,WAITS-Math.floor((Date.now()-SENT)/1000));
 const fromPreset=()=>{const c=(PRESET[S.screen]||{}).cd;SENT=c==null?null:Date.now()-(WAITS-c)*1000};
 const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 const V=()=>Object.assign({},PRESET[S.screen]||PRESET.signin,L);
 
-function signin(v){const f=!!v.filled;
-  return `${DG_appTop('title',{title:'Sign In'})}<div class="scroll"><div class="auth">
+/* web chrome: the DS header (each fascia's live header) and footer */
+const webTop=()=>{const dev=DESK()?'desktop':'mobile';return window.DG_headerHTML?`<header class="hd${DESK()?' hd--desktop':''}" data-hd-brand="${S.brand}" data-hd-kind="main" data-hd-device="${dev}">${DG_headerHTML(S.brand,'main',dev)}</header>`:''};
+const webFoot=()=>`<footer data-ftr="${S.brand}"></footer>`;
+
+function form(v){const f=!!v.filled;
+  return `<div class="auth">${APP()?'':'<div class="auth-hd"><h1 class="auth-h">Sign In</h1></div>'}
     <div class="auth-fields">
       <label class="fld"><input type="email" placeholder=" " autocomplete="email" inputmode="email" value="${f?esc(S.email):''}"><span class="lbl">Email address</span></label>
       <label class="fld fld--pw"><input type="password" placeholder=" " autocomplete="current-password" value="${f?'••••••••••':''}"><span class="lbl">Password</span><button class="eye" data-act="eye" aria-label="Show password"><img src="assets/ds/icons/lib/icons-show.svg" alt=""></button></label>
@@ -59,66 +74,80 @@ function signin(v){const f=!!v.filled;
     ${v.busy?'<button class="bd spn" aria-label="Signing in"><i></i><span class="lbl">Sign in</span></button>':'<button class="bd pri" data-act="signin">Sign in</button>'}
     <p class="auth-alt">New to PrettyLittleThing? <a class="lnk" href="#" data-act="create">Create an account</a></p>
     <div class="lnk-row" style="justify-content:center"><img src="assets/ds/icons/lib/icons-question.svg" width="20" height="20" alt=""><button class="lnk" data-act="help">Help &amp; FAQs</button></div>
-  </div></div>`}
+  </div>`}
+const signin=v=>APP()
+  ?`${DG_appTop('title',{title:'Sign In'})}<div class="scroll">${form(v)}</div>`
+  :`<div class="scroll">${webTop()}<main class="auth-pg">${form(v)}</main>${webFoot()}</div>`;
 
-function sheet(v){const d=v.digits||'',st=v.st||'',bad=st==='invalid',exp=st==='expired',busy=st==='checking'||st==='resending';
+function sheet(v){const d=v.digits||'',st=v.st||'',sms=v.ch==='sms',bad=st==='invalid',exp=st==='expired',busy=['checking','resending','smssending'].includes(st);
   const on=busy||bad||exp?-1:Math.min(d.length,5);
   const boxes=[0,1,2,3,4,5].map(i=>`<span class="otp-box${i===on?' on':''}">${esc(d[i]||'')}</span>`).join('');
+  /* email: Resend code (after the 60s wait) | Send code to <phone>. Text: no links, no route to resend (Jake 21 Dec) */
+  const resend=WAIT()>0?`<span class="otp-wait" id="rsd" aria-live="polite">Resend code in ${mmss(WAIT())}</span>`:'<button class="lnk-cta" data-act="resend">Resend code</button>';
   const status=st==='checking'?'<div class="otp-status"><i class="spin"></i>Signing in…</div>'
     :st==='resending'?'<div class="otp-status"><i class="spin"></i>Sending a new code…</div>'
-    :WAIT()>0?`<div class="otp-wait" id="rsd" aria-live="polite">Resend code in ${mmss(WAIT())}</div>`
-    :'<div class="lnk-pair"><button class="lnk-cta" data-act="resend">Resend code</button></div>';
+    :st==='smssending'?`<div class="otp-status"><i class="spin"></i>Sending a code to ${esc(S.phone)}…</div>`
+    :sms?'':`<div class="lnk-pair">${resend}<span class="lnk-div"></span><button class="lnk-cta" data-act="sms">Send code to ${esc(S.phone)}</button></div>`;
   const line=bad?'<span class="otp-err" role="alert">The code you entered is not valid. Check it and try again.</span>'
     :st==='resent'?`<span class="otp-hint">We’ve sent a new code. It will expire in ${esc(S.expiry)} minutes</span>`
     :`<span class="otp-hint">This code will expire in ${esc(S.expiry)} minutes</span>`;
-  /* expired: the same sheet, code entry and all, with the red banner on top (Jake 18 Dec) */
-  const banner=exp?'<div class="msg msg--error" role="alert"><i></i><div class="body"><span>Sorry, this code has expired. Tap Resend code to get a new one.</span></div></div>':'';
-  const body=`${banner}<p>We’ve sent a 6-digit code to<b>${esc(S.email)}</b></p>
+  /* expired: the same modal, code entry and all, with the red banner on top (Jake 18 Dec). On text there's no resend, so the way back is to sign in again */
+  const banner=exp?`<div class="msg msg--error" role="alert"><i></i><div class="body"><span>${sms?'Sorry, this code has expired. Close this and sign in again to get a new code.':'Sorry, this code has expired. Tap Resend code to get a new one.'}</span></div></div>`:'';
+  const to=sms?`<p class="otp-to--inline">We’ve sent a 6-digit code to <b>${esc(S.phone)}</b></p>`:`<p>We’ve sent a 6-digit code to<b>${esc(S.email)}</b></p>`;
+  const body=`${banner}${to}
       <div class="otp-field"><div class="otp-row">${boxes}<input class="otp-in" id="otpin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="${esc(d)}"></div>${line}</div>${status}`;
-  /* DS Modal, mobile slide up (Overlay + animation 8084-23215): scrim fades in, window slides up from the bottom, 300ms ease-in-out;
-     the number pad comes with it. Only on the render that opens it (ANIM), never on a keystroke. Leaving: close() below. */
-  const kbd=!!S.kbd,inA=ANIM==='in',outA=ANIM==='out';
-  const kb=kbd?DG_appKeyboard({code:CODE}).replace('class="app-kbd','class="app-kbd'+(inA?' kbd-anim-up':outA?' kbd-anim-down':'')):'';
-  return `<div class="mdl-layer mdl-layer--up" id="sheet"><div class="mdl-scrim${outA?' mdl-scrim--out':inA?'':' mdl-scrim--still'}" data-act="close"></div>
-    <div class="mdl mdl--up${kbd?' mdl--kbd':''}${inA?' mdl-anim-up':outA?' mdl-anim-down':''}" role="dialog" aria-modal="true" aria-labelledby="otpt"><div class="modal-hd"><span class="mt" id="otpt">Confirm It’s You</span><button class="modal-x" data-act="close" aria-label="Close"></button></div>
+  /* DS Modal (Overlay + animation 8084-23215). App + mobile web: slide up, scrim fades in, window slides from the bottom, 300ms ease-in-out, the number pad with it.
+     Desktop: the centred .mdl--sm, window and scrim fade in together. Only on the render that opens it (ANIM), never on a keystroke. */
+  const desk=DESK(),kbd=!desk&&!!S.kbd,inA=ANIM==='in',outA=ANIM==='out';
+  const win=desk?`mdl mdl--sm${inA?' mdl-anim-fade':outA?' mdl-anim-fade-out':''}`:`mdl mdl--up${kbd?' mdl--kbd':''}${inA?' mdl-anim-up':outA?' mdl-anim-down':''}`;
+  const kb=kbd?DG_appKeyboard({code:CODE,from:sms?'Messages':'Mail'}).replace('class="app-kbd','class="app-kbd'+(inA?' kbd-anim-up':outA?' kbd-anim-down':'')):'';
+  return `<div class="mdl-layer${desk?'':' mdl-layer--up'}" id="sheet"><div class="mdl-scrim${outA?' mdl-scrim--out':inA?'':' mdl-scrim--still'}" data-act="close"></div>
+    <div class="${win}" role="dialog" aria-modal="true" aria-labelledby="otpt"><div class="modal-hd"><span class="mt" id="otpt">Confirm It’s You</span><button class="modal-x" data-act="close" aria-label="Close"></button></div>
     <div class="otp${bad?' otp--invalid':''}">${body}</div></div></div>${kb}`}
 
-function home(){return `${DG_appTop('home',{brand:'plt'})}<div class="scroll"><div class="ghost"><i class="w"></i>${'<i></i>'.repeat(6)}</div></div>${DG_appTabbar('plt','home')}`}
+const home=()=>APP()
+  ?`${DG_appTop('home',{brand:'plt'})}<div class="scroll"><div class="ghost"><i class="w"></i>${'<i></i>'.repeat(6)}</div></div>${DG_appTabbar('plt','home')}`
+  :`<div class="scroll">${webTop()}<div class="ghost"><i class="w"></i>${'<i></i>'.repeat(DESK()?8:6)}</div>${webFoot()}</div>`;
 
 let ANIM='',WAS=false;
-function render(){const v=V(),app=document.getElementById('app');
+function paint(html){const app=document.getElementById('app');app.innerHTML=html;
+  document.documentElement.classList.toggle('exporting',EXPORTING);
+  app.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand))}   /* DS footer C-08 */
+function render(){const v=V();
   ANIM=v.sheet&&!WAS&&!EXPORTING?'in':'';WAS=!!v.sheet;
-  app.innerHTML=v.done?home():signin(v)+(v.sheet?sheet(v):'');
-  if(v.done&&!EXPORTING&&window.DG_toast)DG_toast({msg:'You’re signed in',ms:4000,app:true});
+  paint(v.done?home():signin(v)+(v.sheet?sheet(v):''));
+  if(v.done&&!EXPORTING&&window.DG_toast)DG_toast(APP()?{msg:'You’re signed in',ms:4000,app:true}:{msg:'You’re signed in',ms:4000});
 }
 function go(o){L=Object.assign(V(),o);render()}
-/* leave the way it came: window sinks, number pad with it, scrim fades (300ms), then the next state */
+/* leave the way it came (slide down / fade out, 300ms), then the next state */
 function leave(o){const v=V();if(!v.sheet||EXPORTING)return go(Object.assign({sheet:0},o));
-  ANIM='out';document.getElementById('app').innerHTML=signin(v)+sheet(v);later(()=>{WAS=false;go(Object.assign({sheet:0},o))},300)}
+  ANIM='out';paint(signin(v)+sheet(v));later(()=>{WAS=false;go(Object.assign({sheet:0},o))},300)}
 
 /* typing: the drawn keyboard, the Mac keyboard, or the real input (paste / autofill) */
-function type(k){const v=V();if(!v.sheet||['checking','resending'].includes(v.st))return;
+function type(k){const v=V();if(!v.sheet||['checking','resending','smssending'].includes(v.st))return;
   let d=v.st==='invalid'||v.st==='expired'?'':(v.digits||'');
   if(k==='del')d=d.slice(0,-1);else if(k==='fill')d=CODE;else if(/^\d$/.test(k)&&d.length<6)d+=k;else return;
   go({digits:d,st:d.length===6?'checking':''});
   if(d.length===6){stop();later(()=>d===CODE?leave({done:1}):go({st:'invalid'}),1200)}}
-addEventListener('keydown',e=>{if(/^\d$/.test(e.key))type(e.key);else if(e.key==='Backspace')type('del');else return;e.preventDefault()});
+addEventListener('keydown',e=>{if(!V().sheet)return;if(/^\d$/.test(e.key))type(e.key);else if(e.key==='Backspace')type('del');else if(e.key==='Escape')leave({digits:'',st:'',ch:''});else return;e.preventDefault()});
 document.addEventListener('input',e=>{if(e.target.id!=='otpin')return;const d=e.target.value.replace(/\D/g,'').slice(0,6);if(d.length===6){L.digits='';type('fill')}});
 
 document.addEventListener('click',e=>{const k=e.target.closest('[data-kbd]');if(k){e.preventDefault();if(k.dataset.kbd)type(k.dataset.kbd);return}
   const b=e.target.closest('[data-act]');if(!b){if(e.target.closest('a[href="#"],button'))e.preventDefault();return}
   e.preventDefault();const a=b.dataset.act;stop();
   ({eye:()=>{const i=b.parentElement.querySelector('input'),on=i.type==='password';i.type=on?'text':'password';if(on&&/•/.test(i.value))i.value='Summer2026!';b.querySelector('img').src=`assets/ds/icons/lib/icons-${on?'hide':'show'}.svg`},
-    signin:()=>{go({filled:1,busy:1});later(()=>{SENT=Date.now();go({busy:0,sheet:1,digits:'',st:''})},700)},
-    close:()=>leave({digits:'',st:''}),
+    signin:()=>{go({filled:1,busy:1});later(()=>{SENT=Date.now();go({busy:0,sheet:1,digits:'',st:'',ch:''})},700)},
+    close:()=>leave({digits:'',st:'',ch:''}),
     resend:()=>{if(WAIT()>0)return;go({digits:'',st:'resending'});later(()=>{SENT=Date.now();go({st:'resent'})},1200)},
-    forgot:()=>DG_toast({msg:'Forgotten password',ms:1800}),create:()=>DG_toast({msg:'Create an account',ms:1800}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800})}[a]||(()=>{}))()});
+    sms:()=>{go({digits:'',st:'smssending'});later(()=>go({st:'',ch:'sms'}),1200)},
+    forgot:()=>DG_toast({msg:'Forgotten password',ms:1800,app:APP()}),create:()=>DG_toast({msg:'Create an account',ms:1800,app:APP()}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800,app:APP()})}[a]||(()=>{}))()});
 
 fromPreset();render();
 /* tick the countdown in place; when it runs out the link comes back */
 setInterval(()=>{const el=document.getElementById('rsd');if(!el||EXPORTING)return;const t=WAIT();if(t>0)el.textContent='Resend code in '+mmss(t);else render()},1000);
+let rz,wasDesk=DESK();addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(DESK()!==wasDesk){wasDesk=DESK();WAS=!!V().sheet;render()}},150)});
 addEventListener('message',e=>{const d=e.data||{};
-  if(d.protoSet){stop();S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;L={};fromPreset();render()}
+  if(d.protoSet){stop();S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;L={};fromPreset();wasDesk=DESK();render()}
   if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
 addEventListener('load',()=>parent.postMessage({protoReady:1},'*'));
 </script>

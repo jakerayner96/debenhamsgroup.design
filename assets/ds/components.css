@@ -1641,6 +1641,7 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .otp{display:flex;flex-direction:column;gap:var(--gap-4,16px);font-family:var(--font-family-base);color:var(--text-primary)}
 .otp p{margin:0;font-size:16px;line-height:22px;font-weight:var(--w-regular)}
 .otp p b{display:block;font-weight:var(--w-strong);overflow-wrap:anywhere}
+.otp p.otp-to--inline b{display:inline}   /* a short target (the masked phone) stays on the copy line: “We’ve sent a 6-digit code to +44******1372” (21 Dec, Best App Ever 2806:1083) */
 .otp-field{display:flex;flex-direction:column;gap:var(--gap-2,8px);position:relative}
 .otp-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap-2,8px);position:relative}
 .otp-box{height:66px;display:grid;place-items:center;background:var(--surface-raised);border:1px solid var(--border-control,#B5B5B5);border-radius:var(--radius-lg,8px);box-sizing:border-box;font-size:24px;line-height:1;font-weight:var(--w-regular);color:var(--text-primary);position:relative}
@@ -1653,7 +1654,7 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .otp-err{font-size:14px;line-height:18px;color:var(--text-error)}
 .otp-status{display:flex;align-items:center;gap:var(--gap-2,8px);font-size:14px;line-height:18px;min-height:18px}
 .otp-status .spin{width:16px;height:16px}
-.otp .lnk-pair{min-height:18px}
+.otp .lnk-pair{min-height:18px;align-items:center;flex-wrap:wrap;row-gap:var(--gap-2,8px)}.otp .lnk-pair .lnk-div{align-self:stretch}   /* Resend code | Send code to <phone> (21 Dec) */
 .otp .lnk-cta{font-size:14px;line-height:18px}
 /* resend wait (18 Dec): a new code can't be sent for 60s after one is generated, so the link starts as a countdown, black 14/18, tabular figures, then becomes Resend code */
 .otp-wait{font-size:14px;line-height:18px;color:var(--text-primary);font-variant-numeric:tabular-nums;min-height:18px}
