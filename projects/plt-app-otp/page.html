@@ -27,6 +27,8 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(assets/ds/ic
 <div id="app"></div>
 <script src="assets/ds/app-chrome.js"></script>
 <script src="assets/ds/header.js"></script>
+<script src="assets/ds/usp-live.js"></script>
+<script src="assets/ds/usp.js"></script>
 <script src="assets/ds/footer.js"></script>
 <script src="assets/ds/toast.js"></script>
 <script>
@@ -36,7 +38,7 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(assets/ds/ic
    Taps inside move through the flow locally (L); a change from the panel resets to the panel's screen. */
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const CODE='123456';   // the code "sent" to the customer: any other code shows the error
-let S={brand:'plt',app:true,screen:'signin',email:'jane.smith@example.com',phone:'+44******1372',expiry:15,kbd:true};
+let S={brand:'plt',app:true,screen:'signin',email:'jane.smith@example.com',phone:'+44******1372',expiry:15,kbd:true,layout:'live'};
 try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
 let L={},EXPORTING=false,T=[];
 const later=(f,ms)=>T.push(setTimeout(f,ms)),stop=()=>{T.forEach(clearTimeout);T=[]};
@@ -60,7 +62,7 @@ const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 const V=()=>Object.assign({},PRESET[S.screen]||PRESET.signin,L);
 
 /* web chrome: the DS header (each fascia's live header) and footer */
-const webTop=()=>{const dev=DESK()?'desktop':'mobile';return window.DG_headerHTML?`<header class="hd${DESK()?' hd--desktop':''}" data-hd-brand="${S.brand}" data-hd-kind="main" data-hd-device="${dev}">${DG_headerHTML(S.brand,'main',dev)}</header>`:''};
+const webTop=()=>{const dev=DESK()?'desktop':'mobile';return (window.DG_headerHTML?`<header class="hd${DESK()?' hd--desktop':''}" data-hd-brand="${S.brand}" data-hd-kind="main" data-hd-device="${dev}">${DG_headerHTML(S.brand,'main',dev)}</header>`:'')+`<div data-usp-banners data-usp-auto="${EXPORTING?0:5}"></div>`};   /* DS USP banners (usp-live.js + usp.js), as live */
 const webFoot=()=>`<footer data-ftr="${S.brand}"></footer>`;
 
 function form(v){const f=!!v.filled;
@@ -75,9 +77,25 @@ function form(v){const f=!!v.filled;
     <p class="auth-alt">New to PrettyLittleThing? <a class="lnk" href="#" data-act="create">Create an account</a></p>
     <div class="lnk-row" style="justify-content:center"><img src="assets/ds/icons/lib/icons-question.svg" width="20" height="20" alt=""><button class="lnk" data-act="help">Help &amp; FAQs</button></div>
   </div>`}
+/* web, as live PLT /login (Jake 21 Dec): Sign In card with email + password (Sign in triggers the code) beside the "New to PrettyLittleThing?" create account card (.auth-grid) */
+function formLive(v){const f=!!v.filled;
+  return `<div class="auth-grid"><div class="auth"><div class="auth-hd"><h1 class="auth-h">Sign In</h1></div>
+    <p class="auth-sub">Enter your email and password. We’ll then send you a 6-digit code to confirm it’s you.</p>
+    <div class="auth-fields">
+      <label class="fld"><input type="email" placeholder=" " autocomplete="email" inputmode="email" value="${f?esc(S.email):''}"><span class="lbl">Email address</span></label>
+      <label class="fld fld--pw"><input type="password" placeholder=" " autocomplete="current-password" value="${f?'••••••••••':''}"><span class="lbl">Password</span><button class="eye" data-act="eye" aria-label="Show password"><img src="assets/ds/icons/lib/icons-show.svg" alt=""></button></label>
+    </div>
+    <div class="lnk-row"><button class="lnk" data-act="forgot">Forgotten password?</button></div>
+    ${v.busy?'<button class="bd spn" aria-label="Signing in"><i></i><span class="lbl">Sign in</span></button>':'<button class="bd pri" data-act="signin">Sign in</button>'}
+    <p class="auth-sub" style="margin:0">If you are a Royalty customer, please sign in to access your unlimited free delivery.</p>
+    <button class="soc" data-act="klarna"><span class="ic ic--21"><img src="assets/ds/icons/lib/social-klarna.svg" alt=""></span><span class="soc-lbl">Continue with Klarna</span></button>
+  </div>
+  <div class="auth"><div class="auth-hd"><h2 class="auth-h">New to PrettyLittleThing?</h2></div>
+    <p class="auth-sub">Create an account to check out faster in the future and receive emails about your orders, new products, events and special offers!</p>
+    <button class="bd pri" data-act="create">Create an account</button></div></div>`}
 const signin=v=>APP()
   ?`${DG_appTop('title',{title:'Sign In'})}<div class="scroll">${form(v)}</div>`
-  :`<div class="scroll">${webTop()}<main class="auth-pg">${form(v)}</main>${webFoot()}</div>`;
+  :`<div class="scroll">${webTop()}<main class="auth-pg">${S.layout==='single'?form(v):formLive(v)}</main>${webFoot()}</div>`;
 
 function sheet(v){const d=v.digits||'',st=v.st||'',sms=v.ch==='sms',bad=st==='invalid',exp=st==='expired',busy=['checking','resending','smssending'].includes(st);
   const on=busy||bad||exp?-1:Math.min(d.length,5);
@@ -112,7 +130,8 @@ const home=()=>APP()
 let ANIM='',WAS=false;
 function paint(html){const app=document.getElementById('app');app.innerHTML=html;
   document.documentElement.classList.toggle('exporting',EXPORTING);
-  app.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand))}   /* DS footer C-08 */
+  app.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));   /* DS footer C-08 */
+  if(!APP()&&window.DG_uspMount)DG_uspMount()}   /* DS footer C-08 */
 function render(){const v=V();
   ANIM=v.sheet&&!WAS&&!EXPORTING?'in':'';WAS=!!v.sheet;
   paint(v.done?home():signin(v)+(v.sheet?sheet(v):''));
@@ -140,7 +159,7 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-kbd]');if(
     close:()=>leave({digits:'',st:'',ch:''}),
     resend:()=>{if(WAIT()>0)return;go({digits:'',st:'resending'});later(()=>{SENT=Date.now();go({st:'resent'})},1200)},
     sms:()=>{go({digits:'',st:'smssending'});later(()=>go({st:'',ch:'sms'}),1200)},
-    forgot:()=>DG_toast({msg:'Forgotten password',ms:1800,app:APP()}),create:()=>DG_toast({msg:'Create an account',ms:1800,app:APP()}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800,app:APP()})}[a]||(()=>{}))()});
+    forgot:()=>DG_toast({msg:'Forgotten password',ms:1800,app:APP()}),klarna:()=>DG_toast({msg:'Continue with Klarna',ms:1800}),create:()=>DG_toast({msg:'Create an account',ms:1800,app:APP()}),help:()=>DG_toast({msg:'Help & FAQs',ms:1800,app:APP()})}[a]||(()=>{}))()});
 
 fromPreset();render();
 /* tick the countdown in place; when it runs out the link comes back */

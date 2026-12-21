@@ -178,7 +178,7 @@ const P={
   domains:{plt:'prettylittlething.com'},
   files:['page.html','README.md'],
   store:'proto-plt-app-otp',
-  initial:()=>({screen:'signin',email:'jane.smith@example.com',phone:'+44******1372',expiry:15,kbd:true}),
+  initial:()=>({screen:'signin',email:'jane.smith@example.com',phone:'+44******1372',expiry:15,kbd:true,layout:'live'}),
 };
 
 /* panel helpers */
@@ -208,6 +208,7 @@ function renderPanel(host,S,update){const c=S.cfg;
   setCfg=o=>{Object.assign(S.cfg,o);panel();update()};
   host.innerHTML=`<h1>${P.title}</h1>
   <p class="intro">App, mobile web and desktop (top bar), after email + password. Tap Sign in: the code goes to the email first; Send code to the phone switches to a text, with no resend after that. Type any 6 digits, or tap the keyboard’s suggested code. The right code is 123456; anything else shows the error.</p>
+  <div class="card"><h3>Web sign in page</h3>${radios('layout',[['live','Two cards (as live)','Sign In with email + password beside New to PrettyLittleThing? Create an account'],['single','One card','The app form on the web page']],c)}</div>
   <div class="card"><h3>Screen</h3>${radios('screen',SCREENS,c)}</div>
   <div class="card"><h3>Options</h3>${sw('kbd','Show the number pad (app + mobile web)',c)}
     <div class="f"><span>Email</span><input data-in="email" value="${esc(c.email)}"></div>
