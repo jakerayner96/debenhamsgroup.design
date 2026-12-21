@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="debenhams">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Content skeleton, page</title>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Geologica:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Jost:wght@300;400;500;600&family=Archivo:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/components.css">
+<style>
+/* Page scaffolding only: DS header (header.js) + USP banners (usp.js) + the DS page skeleton (.sk, slices.js) + DS footer (footer.js).
+   "Today" (ver=live) shows the live home as scraped on 21 Dec 2026 (img/live), for comparison. */
+*{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-smoothing:antialiased}
+.live-shot{display:block;width:100%;height:auto}
+.live-cap{margin:0;padding:8px 16px;background:#000;color:#FFF;font:600 12px/16px var(--font-family-base)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/ds/header.js"></script>
+<script src="assets/ds/nav-live.js"></script>
+<script src="assets/ds/nav.js"></script>
+<script src="assets/ds/usp-live.js"></script>
+<script src="assets/ds/usp.js"></script>
+<script src="assets/ds/footer.js"></script>
+<script src="assets/ds/carousel.js"></script>
+<script src="assets/ds/export-masks.js"></script>
+<script src="projects/plp-alignment/data.js"></script>
+<script src="templates/feed.js"></script>
+<script src="assets/ds/slices.js"></script>
+<script src="projects/content-skeleton/data.js"></script>
+<script>
+/* ---- page contract with the shell ----
+   in:  ?s=<json state>, postMessage {protoSet:state, exporting?:bool}, {protoPing:1}
+   out: {protoReady:1}, {protoPong:1,h}, {csSel:id} a slice was clicked
+   state = {brand, ver 'live'|'new', gap 0|4|8, edge inset|bleed, guides 0|1, blocks:[…], sel, pic_<id>: data URL} */
+const app=document.getElementById('app');
+let S={brand:'debenhams',ver:'new',gap:4,edge:'bleed',guides:0,blocks:null,sel:''},EXPORTING=false,LASTSEL='';
+try{const q=new URLSearchParams(location.search);const s=q.get('s');if(s)S=Object.assign(S,JSON.parse(s));if(q.get('brand'))S.brand=q.get('brand')}catch(e){}
+const desk=()=>innerWidth>=1024;
+function header(){const dev=desk()?'desktop':'mobile';
+  return `<header class="hd${desk()?' hd--desktop':''}${((window.DG_HEADER||{})[S.brand]||{}).inv?' hd--inv':''}" data-hd-brand="${S.brand}" data-hd-kind="main" data-hd-device="${dev}">${window.DG_headerHTML?DG_headerHTML(S.brand,'main',dev):''}</header><div data-usp-banners data-usp-auto="${EXPORTING?0:5}"></div>`}
+function render(){if(!CS.B[S.brand])S.brand='debenhams';
+  const H=document.documentElement;H.setAttribute('data-brand',S.brand);H.classList.toggle('exporting',EXPORTING);
+  if(S.ver==='live'){app.innerHTML=`<p class="live-cap">Today: ${CS.B[S.brand].name} home, live on 21 Dec 2026 (${desk()?'desktop 1440':'mobile 390'})</p><img class="live-shot" src="projects/content-skeleton/img/live/${S.brand}-${desk()?'desktop':'mobile'}.jpg" alt="The live home page">`;return}
+  const d=desk(),all=(window.PRODUCTS_ALL||{})[S.brand]||[];
+  const ctx={brand:S.brand,desk:d,gap:+S.gap,edge:S.edge,guides:!!S.guides&&!EXPORTING,sel:EXPORTING?'':S.sel,eager:EXPORTING,
+    img:CS.img(S.brand,d),prods:(n,seed)=>window.DG_feed?DG_feed(S.brand,all.length?(seed||0)%all.length:0,n,1):[]};
+  app.innerHTML=header()+DG_skHTML(S.blocks||CS.B[S.brand].page,ctx)+`<footer data-ftr="${S.brand}"></footer>`;
+  app.querySelectorAll('img[data-pic]').forEach(im=>{const v=S[im.dataset.pic];if(v)im.src=v});   /* uploads come by message */
+  if(window.DG_uspMount)DG_uspMount();
+  document.querySelectorAll('[data-ftr]').forEach(el=>window.DG_footer&&DG_footer(el,S.brand));
+  DG_skMount(app);
+  if(S.sel&&S.sel!==LASTSEL){const el=app.querySelector('[data-block="'+S.sel+'"]');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  LASTSEL=S.sel||'';
+  document.dispatchEvent(new CustomEvent('dg:render'))}
+render();
+const tell=m=>{if(parent!==window)parent.postMessage(m,'*')};
+app.addEventListener('click',e=>{const a=e.target.closest('a[href="#"]');if(a)e.preventDefault();
+  if(e.target.closest('[data-take-sw],[data-scr-card],[data-dot],[data-page],input,button'))return;
+  const b=e.target.closest('[data-block]');if(b)tell({csSel:b.dataset.block})});
+let rz,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if((lw>=1024)!==desk()){lw=innerWidth;render()}},150)});
+addEventListener('message',e=>{const d=e.data||{};
+  if(d.protoSet){S=Object.assign(S,d.protoSet);EXPORTING=!!d.exporting;render()}
+  if(d.protoPing)parent.postMessage({protoPong:1,h:document.documentElement.scrollHeight},'*')});
+addEventListener('load',()=>parent.postMessage({protoReady:1},'*'));
+</script>
+</body>
+</html>
