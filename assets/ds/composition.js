@@ -13,7 +13,7 @@
     recycled:0,micro:true,weave:'CN',dye:'CN',make:'CN',packRecycled:30,updated:'28/12/2026'};
   const COUNTRY={CN:{en:'China',fr:'Chine'},TR:{en:'Turkey',fr:'Turquie'},IN:{en:'India',fr:'Inde'},BD:{en:'Bangladesh',fr:'Bangladesh'},PT:{en:'Portugal',fr:'Portugal'},GB:{en:'United Kingdom',fr:'Royaume-Uni'},MA:{en:'Morocco',fr:'Maroc'}};
   const T={
-    en:{link:'Show more information about the product and packaging',title:'About This Product',
+    en:{link:'Show more product and packaging information',title:'About This Product',
       sheet:'Product sheet: environmental qualities and characteristics',comp:'Composition',
       prod:'Environmental qualities and characteristics of the product',pack:'Environmental qualities and characteristics of the packaging',
       rec:'Recycled material',noRec:'Contains no recycled material',hasRec:n=>`Contains ${n}% recycled material`,

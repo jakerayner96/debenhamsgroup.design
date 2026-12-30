@@ -7,7 +7,7 @@ Jake (30 Dec): not a new accordion. A link inside Product Details & Care, in our
 Live: https://jakerayner96.github.io/debenhamsgroup.design/projects/product-composition/
 
 ## What it shows
-- PDP template (`templates/pdp.html`) with `S.comp`: Product Details & Care opens with the fabric, care and the link "Show more information about the product and packaging".
+- PDP template (`templates/pdp.html`) with `S.comp`: Product Details & Care opens with the fabric, care and the link "Show more product and packaging information".
 - The link opens the DS modal, title About This Product. Two options (Jake 30 Dec):
   1. Pop-up, as the seller info: desktop `.mdl--sm` (512, centred), mobile `.mdl--alert` (centred, 16 margins). Default.
   2. Slide out: desktop `.mdl--side` (480, from the right, as ASOS FR), mobile the DS slide up (`.mdl--up`).
