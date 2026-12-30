@@ -172,11 +172,11 @@ const P={
   name:'product-composition',                       // zip / file prefix
   title:'Product composition',
   page:'page.html',                      // the page that renders the design; reads ?s=<json>, listens for {protoSet:state}
-  brands:[['debenhams','Debenhams'],['boohoo','boohoo'],['boohooman','boohooMAN'],['plt','PLT'],['karenmillen','Karen Millen'],['warehouse','Warehouse'],['brandroom','Brand Room']],
+  brands:[['debenhams','Debenhams'],['boohoo','boohoo'],['boohooman','boohooMAN'],['plt','PLT'],['karenmillen','Karen Millen']],   /* the main 5 (Jake 30 Dec) */
   domains:{debenhams:'debenhams.com',boohoo:'boohoo.com',boohooman:'boohooman.com',plt:'prettylittlething.com',karenmillen:'karenmillen.com',warehouse:'warehousefashion.com',brandroom:'thebrandroom.com'},
   files:['page.html','README.md'],
   store:'proto-product-composition',
-  initial:()=>({comp:true,compOpen:true,compLang:'en',compStyle:'side',compShow:false,look:false,bundle:false}),
+  initial:()=>({comp:true,compOpen:true,compLang:'en',compStyle:'pop',compShow:false,look:false,bundle:false}),
 };
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 function radios(k,opts,cfg){return opts.map(([v,b,d])=>`<button class="opt${cfg[k]===v?' on':''}" data-k="${k}" data-v="${esc(JSON.stringify(v))}"><span class="r"></span><span class="t"><b>${b}</b>${d?`<span>${d}</span>`:''}</span></button>`).join('')}
@@ -187,7 +187,7 @@ function renderPanel(host,S,update){const c=S.cfg;
   host.innerHTML=`<h1>${P.title}</h1>
   <p class="intro">France: the product sheet (environmental qualities of the product and its packaging) from the weekly file. A link at the end of Product Details &amp; Care opens it in the DS modal, the same pattern as the seller modal. Tap the link on the page.</p>
   <div class="card"><h3>Sheet</h3>${radios('compShow',[[false,'Closed','The link in Product Details &amp; Care'],[true,'Open','The modal up over the PDP']],c)}</div>
-  <div class="card"><h3>Desktop modal</h3>${radios('compStyle',[['side','Slide out','Full height drawer from the right, 480 (as ASOS FR)'],['pop','Pop-up','Centred small modal, 512 (as the seller modal)']],c)}<p style="margin:8px 0 0">Mobile and app are always the slide up, as the seller modal.</p></div>
+  <div class="card"><h3>Modal</h3>${radios('compStyle',[['pop','1. Pop-up','As the seller info: centred on desktop (512) and on mobile'],['side','2. Slide out','Desktop from the side (480, as ASOS FR), mobile the DS slide up']],c)}</div>
   <div class="card"><h3>Language</h3>${radios('compLang',[['en','English',''],['fr','French','The copy for the FR site']],c)}</div>`;
   host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;set({[k]:JSON.parse(b.dataset.v)});if(k!=='compShow'||!S.cfg.compShow)goTo()});
 }

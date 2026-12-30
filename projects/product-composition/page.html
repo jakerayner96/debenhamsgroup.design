@@ -10,7 +10,7 @@
 /* Product composition (FR, 30 Dec 2026). Opens the DS PDP template AS IT STANDS with S.comp on (link in Product Details & Care → DS modal).
    The template's own options: S.compLang, S.compStyle, S.compShow, S.compOpen. The page tells the shell when the sheet opens / closes so the URL follows. */
 (function(){
-  let S={brand:'debenhams',comp:true,compOpen:true,compLang:'en',compStyle:'side',compShow:false,look:false,bundle:false};
+  let S={brand:'debenhams',comp:true,compOpen:true,compLang:'en',compStyle:'pop',compShow:false,look:false,bundle:false};
   try{const q=new URLSearchParams(location.search).get('s');if(q)S=Object.assign(S,JSON.parse(q))}catch(e){}
   const sp=new URLSearchParams();sp.set('brand',S.brand);sp.set('s',JSON.stringify(S));
   const layer=`<script>(function(){if(parent===window)return;

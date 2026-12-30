@@ -8,9 +8,9 @@ Live: https://jakerayner96.github.io/debenhamsgroup.design/projects/product-comp
 
 ## What it shows
 - PDP template (`templates/pdp.html`) with `S.comp`: Product Details & Care opens with the fabric, care and the link "Show more information about the product and packaging".
-- The link opens the DS modal, title About This Product:
-  - desktop: Slide out (`.mdl--side`, 480, as ASOS FR, default) or Pop-up (`.mdl--sm`, as the seller modal)
-  - mobile / app: the slide up (`.mdl--up`), as the seller modal
+- The link opens the DS modal, title About This Product. Two options (Jake 30 Dec):
+  1. Pop-up, as the seller info: desktop `.mdl--sm` (512, centred), mobile `.mdl--alert` (centred, 16 margins). Default.
+  2. Slide out: desktop `.mdl--side` (480, from the right, as ASOS FR), mobile the DS slide up (`.mdl--up`).
 - Sheet: Composition, the product's qualities (recycled material, plastic microfibres, traceability: weaving, dyeing and printing, making), the packaging's (recycled material, disposal), last updated.
 - Copy in English or French (the FR wording follows the AGEC labels).
 

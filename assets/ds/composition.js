@@ -1,9 +1,9 @@
 /* DS drop-in: Product composition (30 Dec 2026, Charlotte Atkinson for FR, projects/product-composition).
    France (AGEC anti-waste law) needs a product sheet on the PDP with the environmental qualities of the product and its packaging,
    from a file uploaded weekly. On the PDP (templates/pdp.html S.comp): a text link at the end of the Product Details & Care accordion
-   opens the sheet in the DS modal, the same pattern as the seller modal (tap a seller name):
-     desktop o.style 'side' = slide out (.mdl--side, 480, flush right, as ASOS FR, default) · 'pop' = pop-up (.mdl--sm, as the seller modal)
-     mobile = the DS slide up (.mdl--up), as the seller modal
+   opens the sheet in the DS modal (Jake, 30 Dec: two options):
+     o.style 'pop'  = Option 1, pop-up, as the seller info modal: desktop .mdl--sm (512, centred) · mobile .mdl--alert (centred, 16 margins)
+     o.style 'side' = Option 2, slide out: desktop .mdl--side (480, flush right, as ASOS FR) · mobile the DS slide up (.mdl--up)
    Copy in en or fr (o.lang). Data: o.data = {fabric, recycled, micro, weave, dye, make, packRecycled, updated} (defaults below = a sample row of the weekly file).
    API: DG_composition.link(o) · .sheet(o) · .modal(o) · .open(doc,o) · .mount(doc,o). Close = the DS 16px .modal-x, X or a tap outside. */
 (function(root){
@@ -48,8 +48,8 @@
       <p class="comp-upd">${t.upd}: ${esc(d.updated)}</p></div>`}
   /* 'link': the text link at the end of Product Details & Care */
   const link=o=>`<p class="comp-lnk"><button type="button" class="lnk" data-comp-open>${L(o).link}</button></p>`;
-  function modal(o){const t=L(o),desk=!!(o&&o.desk),side=desk&&o.style!=='pop',lay=side?'mdl--side mdl-anim-side':desk?'mdl--sm':'mdl--up';
-    return `<div class="${side?'mdl-layer mdl-layer--side':'dopts-layer'+(desk?'':' dopts-layer--up')}" data-comp-modal><div class="mdl-scrim" data-comp-close></div>
+  function modal(o){const t=L(o),desk=!!(o&&o.desk),pop=o&&o.style==='pop',side=desk&&!pop,lay=side?'mdl--side mdl-anim-side':desk?'mdl--sm':pop?'mdl--alert':'mdl--up';
+    return `<div class="${side?'mdl-layer mdl-layer--side':'dopts-layer'+(desk||pop?'':' dopts-layer--up')}" data-comp-modal><div class="mdl-scrim" data-comp-close></div>
       <div class="mdl ${lay} comp-mdl" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
         <div class="modal-hd"><span class="mt">${t.title}</span><button class="modal-x" data-comp-close aria-label="Close"></button></div>
         <div class="mdl-bd">${sheet(o)}</div></div></div>`}

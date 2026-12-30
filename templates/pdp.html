@@ -21,7 +21,7 @@
    under the page, full width to the page margin (fixed 248px cards, a wider screen shows more): Create The Look (image only; any tap opens the DS Create the Look picker, DG_lookPicker) ·
    We Think You'll Like (Debenhams: 2nd + 4th Sponsored, Mirakl). S.hp / S.look / S.car switch each off. Was: Create The Look · Why Not Treat Yourself? · Recently Viewed (projects/product-carousel spec).
    Product composition (30 Dec 2026, FR AGEC sheet, projects/product-composition): S.comp = a text link at the end of Product Details & Care → DS modal
-   (desktop S.compStyle 'side' slide out | 'pop' pop-up · mobile slide up), S.compLang 'en' | 'fr' (assets/ds/composition.js).
+   (S.compStyle 'pop' = pop-up, desktop small + mobile alert, as the seller info · 'side' = desktop slide out + mobile slide up), S.compLang 'en' | 'fr' (assets/ds/composition.js).
    EMP products (15 Dec 2026): S.seller + "More from this seller" link (S.moreSeller grid | title | both | off), see SELLER below.
    New PDP features land HERE so every next PDP gets them. Any fascia: ?brand=<slug>. Drop components in via the data-slot hooks. */
 *{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
@@ -124,7 +124,7 @@ const C=window.DG_CATALOGUE||[],V=(slug,i=0)=>{const c=C.find(x=>x.slug===slug);
 const strip=h=>h.replace(/ style="width:[^"]*"/,'');
 const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
 /* Product composition (FR): the link sits in Product Details & Care (S.compOpen opens that row), the sheet opens in the DS modal */
-const COMP=()=>({lang:S.compLang==='fr'?'fr':'en',style:S.compStyle==='pop'?'pop':'side',desk:desk(),data:Object.assign({},(window.DG_composition||{}).DATA,S.compData||{})});
+const COMP=()=>({lang:S.compLang==='fr'?'fr':'en',style:S.compStyle==='side'?'side':'pop',desk:desk(),data:Object.assign({},(window.DG_composition||{}).DATA,S.compData||{})});
 function accSet(P){const rows=[['At a Glance',P.glance?`<ul class="glance glance--chips">${P.glance.map(g=>`<li><i>✓</i>${esc(g)}</li>`).join('')}</ul>`:'',true],
     ['Description',`${esc(P.name)}.${P.glance?' '+esc(P.glance.join('. '))+'.':''}`],
     ['Product Details &amp; Care',S.comp&&window.DG_composition?`<p>${esc(COMP().data.fabric[COMP().lang])}</p><p>Machine wash according to the instructions on the care label.</p>${DG_composition.link(COMP())}`:'Fabric and care from the product feed.',!!S.compOpen],
