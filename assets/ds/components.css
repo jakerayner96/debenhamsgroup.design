@@ -2007,6 +2007,10 @@ html.exporting .ftr-chev{-webkit-mask:none;mask:none;background:url(icons/lib/ic
 .dopts-layer--up,.sns-layer--up,.vs-layer--up,.bag-layer--up,.wl-layer--up{align-items:flex-end;padding:var(--gap-14,56px) 0 0}
 .dopts-layer>.mdl,.sns-layer>.mdl,.vs-layer>.mdl,.bag-layer>.mdl,.wl-layer>.mdl{z-index:3;max-height:100%;animation:mdlfade .3s ease-in-out both}
 .dopts-layer--up>.mdl,.sns-layer--up>.mdl,.vs-layer--up>.mdl,.bag-layer--up>.mdl,.wl-layer--up>.mdl{animation-name:mdlup}
+/* leaving (30 Dec 2026, fix): the DS exit classes win inside these layers too. The layer rule above outranked .mdl-anim-fade-out / .mdl-anim-down,
+   so closing replayed the entrance (the window blinked out and faded or slid back in) instead of fading or sinking away, 300ms ease-in, as every DS modal */
+:is(.dopts-layer,.sns-layer,.vs-layer,.bag-layer,.wl-layer)>.mdl.mdl-anim-fade-out{animation:mdlfadeout .3s ease-in forwards}
+:is(.dopts-layer,.sns-layer,.vs-layer,.bag-layer,.wl-layer)>.mdl.mdl-anim-down{animation:mdldown .3s ease-in forwards}
 .dopts .mdl-bd{overflow-y:auto;gap:var(--gap-4,16px)}
 .dopts .mdl-bd [hidden]{display:none}
 .dopts [data-dg-mpanel]{display:flex;flex-direction:column;gap:var(--gap-4,16px)}

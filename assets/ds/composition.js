@@ -55,7 +55,7 @@
         <div class="mdl-bd">${sheet(o)}</div></div></div>`}
   function open(doc,o){doc.querySelectorAll('[data-comp-modal]').forEach(n=>n.remove());doc.body.insertAdjacentHTML('beforeend',modal(o));
     const m=doc.querySelector('[data-comp-modal]'),w=m.querySelector('.mdl'),sc=m.querySelector('.mdl-scrim');
-    const close=()=>{w.classList.remove('mdl-anim-side');w.style.animation='none';void w.offsetWidth;w.style.animation='';w.classList.add(w.classList.contains('mdl--side')?'mdl-anim-side-out':w.classList.contains('mdl--up')?'mdl-anim-down':'mdl-anim-fade-out');sc.classList.add('mdl-scrim--out');setTimeout(()=>m.remove(),300)};
+    const close=()=>{w.classList.remove('mdl-anim-side');w.classList.add(w.classList.contains('mdl--side')?'mdl-anim-side-out':w.classList.contains('mdl--up')?'mdl-anim-down':'mdl-anim-fade-out');sc.classList.add('mdl-scrim--out');setTimeout(()=>m.remove(),300)};   /* leaves the way it came (DS rule, 3 Nov): slide out back right, slide up sinks, pop-up fades; scrim fades with it */
     m.querySelectorAll('[data-comp-close]').forEach(x=>x.onclick=close);
     doc.dispatchEvent(new CustomEvent('dg:comp-open',{detail:{lang:(o&&o.lang)||'en'}}));return m}
   function mount(doc,o){doc.querySelectorAll('[data-comp-open]').forEach(b=>b.onclick=e=>{e.preventDefault();open(doc,typeof o==='function'?o():o)})}
