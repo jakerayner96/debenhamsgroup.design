@@ -20,6 +20,8 @@
    Recommendations (DS Product carousel, banked 2 Nov 2026 from projects/product-carousel): Handpicked For You — the grid, 3 across, in the buy column under BNPL + Subscribe & Save (S.hpRows rows, default 2) ·
    under the page, full width to the page margin (fixed 248px cards, a wider screen shows more): Create The Look (image only; any tap opens the DS Create the Look picker, DG_lookPicker) ·
    We Think You'll Like (Debenhams: 2nd + 4th Sponsored, Mirakl). S.hp / S.look / S.car switch each off. Was: Create The Look · Why Not Treat Yourself? · Recently Viewed (projects/product-carousel spec).
+   Product composition (30 Dec 2026, FR AGEC sheet, projects/product-composition): S.comp = a text link at the end of Product Details & Care → DS modal
+   (desktop S.compStyle 'side' slide out | 'pop' pop-up · mobile slide up), S.compLang 'en' | 'fr' (assets/ds/composition.js).
    EMP products (15 Dec 2026): S.seller + "More from this seller" link (S.moreSeller grid | title | both | off), see SELLER below.
    New PDP features land HERE so every next PDP gets them. Any fascia: ?brand=<slug>. Drop components in via the data-slot hooks. */
 *{box-sizing:border-box}html,body{margin:0;background:var(--surface-page)}
@@ -61,6 +63,7 @@ body{font-family:var(--font-family-base);color:var(--text-primary);-webkit-font-
 <script src="assets/ds/carousel.js"></script>
 <script src="assets/ds/gallery.js"></script>
 <script src="assets/ds/bundle.js"></script>
+<script src="assets/ds/composition.js"></script>
 <script src="assets/ds/export-masks.js"></script>
 <script src="assets/ds/toast.js"></script>
 <script src="assets/ds/pdp-sticky.js"></script>
@@ -120,9 +123,11 @@ function price(p){return `<div class="price-blk price-blk--pdp"><div class="pric
 const C=window.DG_CATALOGUE||[],V=(slug,i=0)=>{const c=C.find(x=>x.slug===slug);return c&&c.variants[i]?c.variants[i].html:''};
 const strip=h=>h.replace(/ style="width:[^"]*"/,'');
 const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
+/* Product composition (FR): the link sits in Product Details & Care (S.compOpen opens that row), the sheet opens in the DS modal */
+const COMP=()=>({lang:S.compLang==='fr'?'fr':'en',style:S.compStyle==='pop'?'pop':'side',desk:desk(),data:Object.assign({},(window.DG_composition||{}).DATA,S.compData||{})});
 function accSet(P){const rows=[['At a Glance',P.glance?`<ul class="glance glance--chips">${P.glance.map(g=>`<li><i>✓</i>${esc(g)}</li>`).join('')}</ul>`:'',true],
     ['Description',`${esc(P.name)}.${P.glance?' '+esc(P.glance.join('. '))+'.':''}`],
-    ['Product Details &amp; Care','Fabric and care from the product feed.'],
+    ['Product Details &amp; Care',S.comp&&window.DG_composition?`<p>${esc(COMP().data.fabric[COMP().lang])}</p><p>Machine wash according to the instructions on the care label.</p>${DG_composition.link(COMP())}`:'Fabric and care from the product feed.',!!S.compOpen],
     ['Delivery','Every way to get this item, and its price, is in Delivery Methods above.'],
     ['Returns',DG_OPTS().retIn==='acc'?'-':'Eligible for return within 21 days. Exclusions apply.',0,'ret'],
     ['Seller Information',DG_OPTS().sellerIn==='acc'?'-':'',0,'seller'],
@@ -179,6 +184,8 @@ function wire(){
   /* gallery: DS gallery.js — endless (last image → first, first → last; arrows, swipe, thumbs), off while exporting */
   if(window.DG_gallery)DG_gallery(document.querySelector('.pdp-gal'),{endless:!EXPORTING});
   if(window.DG_bundle)DG_bundle.wire(document);
+  if(window.DG_composition&&S.comp)DG_composition.mount(document,COMP)
+  if(window.DG_composition&&S.comp&&S.compShow){DG_composition.open(document,COMP());document.querySelectorAll('[data-comp-modal] .mdl').forEach(m=>EXPORTING&&(m.style.animation='none'))}   /* S.compShow: open with the sheet up (shareable view, exports) */
   if(window.DG_delivery)DG_delivery.mount(document,DG_OPTS());
   if(window.DG_pdpSticky)DG_pdpSticky.mount(document);   /* sticky Add to bag once the buy button scrolls away, phones (12 Nov) */
   if(window.DG_subscribe){const P=(window.DG_PDP_PRODUCTS||{})[S.brand]||DG_PDP_PRODUCTS.debenhams;document.querySelectorAll('[data-sns-open]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-sns-modal]').forEach(x=>x.remove());document.body.insertAdjacentHTML('beforeend',DG_subscribe.modal(SNS(P),{desk:innerWidth>=600}));DG_subscribe.wire(document.querySelector('[data-sns-modal]'))})}

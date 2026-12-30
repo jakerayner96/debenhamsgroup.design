@@ -1416,6 +1416,25 @@ span.bell{display:block;background:var(--text-disabled);-webkit-mask:url(icons/l
 .mdl-opt .rad-row{padding:0;font-weight:var(--w-mid)}.mdl-opt .tx p{margin:0;font-size:14px}
 .mdl .mdl-bd p{color:var(--text-primary)}
 .mdl-faq{display:flex;flex-direction:column;gap:30px}.mdl-faq .acc-h{font-weight:var(--w-mid,500)}
+/* .mdl-layer--side (30 Dec 2026): the page layer for the desktop drawer (.mdl--side): flush right, full height */
+.mdl-layer--side{justify-content:flex-end;align-items:stretch}
+/* ---- Product composition (30 Dec 2026, FR AGEC product sheet, assets/ds/composition.js, projects/product-composition) ----
+   A text link at the end of the Product Details & Care accordion opens the sheet in the DS modal, typed as the seller modal (.dseller):
+   desktop slide out (.mdl--side, as ASOS FR) or pop-up (.mdl--sm, as the seller modal) · mobile slide up (.mdl--up).
+   Body = the seller modal type: label 16/22 strong, value 16/22 regular, gap 4 (16px) · sections gap 6 (24px) with a divider · last updated = the 12px caption */
+.comp{display:flex;flex-direction:column;gap:var(--gap-6,24px);font-size:16px;line-height:22px;color:var(--text-primary)}
+.comp p{margin:0}
+.comp-lede{font-weight:var(--w-strong,600)}
+.comp-sec{display:flex;flex-direction:column;gap:var(--gap-4,16px);padding-top:var(--gap-6,24px);border-top:var(--border-w,1px) solid var(--border-subtle)}
+.comp-sec h3{margin:0;font-size:16px;line-height:22px;font-weight:var(--w-strong,600)}
+.comp-sec dl{margin:0;display:flex;flex-direction:column;gap:var(--gap-4,16px)}
+.comp-row dt{font-weight:var(--w-strong,600)}
+.comp-row dd{margin:0;font-weight:var(--w-regular,300)}
+.comp-upd{font-size:12px;line-height:16px;color:var(--text-secondary)}
+.comp-mdl .mdl-bd{overflow-y:auto;min-height:0;overscroll-behavior:contain}   /* a long sheet scrolls under the pinned title, every type */
+.comp-lnk{margin:var(--gap-3,12px) 0 0}
+.comp-lnk .lnk{font:inherit;color:var(--text-primary);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;text-align:left;cursor:pointer}   /* the accordion body's own size and weight, underlined (the Learn more / returns link style) */
+.comp-lnk .lnk:hover{text-decoration:none}
 
 .bag-item{display:grid;grid-template-columns:99px 1fr;gap:16px;min-height:149px}
 .bag-item img{width:99px;height:auto;aspect-ratio:var(--ratio-product);object-fit:cover;background:var(--surface-media)}
